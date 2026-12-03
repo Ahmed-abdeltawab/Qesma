@@ -1,0 +1,39 @@
+/* Qisma semantic theme tokens */
+:root, [data-theme="light"] {
+ color-scheme: light;
+ --qisma-brand: #093D38;
+ --qisma-accent: #00B982;
+ --qisma-logo-accent: #008F68;
+ --qisma-bg: #F5F9F7;
+ --qisma-surface: #FFFFFF;
+ --qisma-text: #093D38;
+ --qisma-muted: #45665E;
+ --qisma-border: #C8DDD4;
+ --qisma-primary: #093D38;
+ --qisma-on-primary: #FFFFFF;
+ --qisma-link: #007A58;
+ --qisma-focus: #008F68;
+ --qisma-success-bg: #C7F8DE;
+ --qisma-success-text: #093D38;
+}
+[data-theme="dark"], .dark {
+ color-scheme: dark;
+ --qisma-brand: #FFFFFF;
+ --qisma-accent: #42E8B0;
+ --qisma-logo-accent: #42E8B0;
+ --qisma-bg: #092622;
+ --qisma-surface: #103B35;
+ --qisma-text: #F5F9F7;
+ --qisma-muted: #A9C9BE;
+ --qisma-border: #365B51;
+ --qisma-primary: #42E8B0;
+ --qisma-on-primary: #093D38;
+ --qisma-link: #42E8B0;
+ --qisma-focus: #42E8B0;
+ --qisma-success-bg: #174D40;
+ --qisma-success-text: #C7F8DE;
+}
+.qisma-logo { display:block; width:155px; height:auto; }
+.qisma-logo--dark { display:none; }
+[data-theme="dark"] .qisma-logo--light, .dark .qisma-logo--light { display:none; }
+[data-theme="dark"] .qisma-logo--dark, .dark .qisma-logo--dark { display:block; }
