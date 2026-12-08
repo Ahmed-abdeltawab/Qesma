@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>قِسمة — إتمام الاشتراك والدفع المحلي</title>
+    <link rel="icon" type="image/svg+xml" href="../public/brand-kit/Qisma-brand-kit/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./tokens-v2.css" />
+    <link rel="stylesheet" href="./checkout.css" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Modern Floating Glass Pill Navbar -->
+    <div class="nav-wrap">
+      <header class="floating-nav" id="floatingNav">
+        <a href="./home-v2.html" class="brand-link" aria-label="قِسمة — العودة للرئيسية">
+          <img
+            class="qisma-logo qisma-logo--light"
+            src="../public/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
+            alt="قِسمة"
+            width="132"
+            height="41"
+          />
+          <img
+            class="qisma-logo qisma-logo--dark"
+            src="../public/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
+            alt="قِسمة"
+            width="132"
+            height="41"
+          />
+        </a>
+
+        <div class="nav-center-pill" aria-hidden="true">
+          <span class="trust-dot"></span>
+          <span>طلب سريع بدون تسجيل حساب · دعوة رسمية لإيميلك</span>
+        </div>
+
+        <div class="nav-actions">
+          <a href="./home-v2.html" class="nav-back-link">
+            <span>← العودة للباقات</span>
+          </a>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="themeToggle"
+            aria-label="تبديل الوضع الليلي والنهاري"
+          >
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+            </svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <main class="container">
+      <!-- Checkout Experience View -->
+      <section id="checkoutView" aria-labelledby="checkoutHeading">
+        <div class="page-head">
+          <div class="trust-pill">
+            <span class="trust-dot" aria-hidden="true"></span>
+            <span>دفع محلي بالجنيه · تفعيل رسمي عبر الدعوات</span>
+          </div>
+          <h1 id="checkoutHeading" class="page-title">إتمام الاشتراك في ٣ خطوات</h1>
+          <p class="page-subtitle">أدخل بيانات استلام الدعوة، حوّل المبلغ محلياً، وارفع لقطة شاشة الإيصال.</p>
+        </div>
+
+        <form id="checkoutForm" class="checkout-grid" novalidate>
+          <!-- Right Column (RTL): 3 Frictionless Checkout Steps -->
+          <div class="steps-column">
+            <!-- Step 1: Invite Delivery Details (Zero Signup / Zero OTP) -->
+            <section class="glass-card" id="step1Card" aria-labelledby="step1Title">
+              <div class="step-header">
+                <div class="step-title-wrap">
+                  <span class="step-badge" aria-hidden="true">1</span>
+                  <h2 id="step1Title" class="step-title">بيانات استلام الدعوة</h2>
+                </div>
+                <span class="step-tag">بدون تسجيل أو OTP</span>
+              </div>
+
+              <div class="fields-stack">
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="customerEmail">البريد الإلكتروني الشخصي</label>
+                    <span class="field-required">مطلوب</span>
+                  </div>
+                  <input
+                    id="customerEmail"
+                    name="email"
+                    class="field-input"
+                    type="email"
+                    dir="ltr"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                    aria-describedby="emailCallout emailError"
+                    required
+                  />
+                  <div class="invite-callout" id="emailCallout">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span>هنبعت الدعوة الرسمية على الإيميل ده — بدون كلمة مرور أبداً</span>
+                  </div>
+                  <p class="field-error" id="emailError" hidden></p>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="customerPhone">رقم الواتساب المصري</label>
+                    <span class="field-required">مطلوب</span>
+                  </div>
+                  <input
+                    id="customerPhone"
+                    name="phone"
+                    class="field-input"
+                    type="tel"
+                    dir="ltr"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="01012345678"
+                    aria-describedby="phoneHelper phoneError"
+                    required
+                  />
+                  <p class="field-helper" id="phoneHelper">
+                    <span>هنبعتلك تأكيد التفعيل ورابط متابعة الطلب على الواتساب.</span>
+                  </p>
+                  <p class="field-error" id="phoneError" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 2: Manual Local Payment (InstaPay | Vodafone Cash) -->
+            <section class="glass-card" id="step2Card" aria-labelledby="step2Title">
+              <div class="step-header">
+                <div class="step-title-wrap">
+                  <span class="step-badge" aria-hidden="true">2</span>
+                  <h2 id="step2Title" class="step-title">الدفع المحلي اليدوي</h2>
+                </div>
+                <span class="step-tag">تحويل فوري بالجنيه</span>
+              </div>
+
+              <!-- Glass Segmented Switcher -->
+              <div class="payment-switcher" role="group" aria-label="اختر وسيلة الدفع">
+                <button
+                  type="button"
+                  class="payment-tab"
+                  data-payment="instapay"
+                  aria-pressed="true"
+                >
+                  <span class="payment-tab-dot payment-tab-dot--instapay" aria-hidden="true"></span>
+                  <span dir="ltr">InstaPay</span>
+                </button>
+                <button
+                  type="button"
+                  class="payment-tab"
+                  data-payment="vodafone"
+                  aria-pressed="false"
+                >
+                  <span class="payment-tab-dot payment-tab-dot--vodafone" aria-hidden="true"></span>
+                  <span>فودافون كاش</span>
+                </button>
+              </div>
+
+              <!-- Transfer Amount Banner -->
+              <div class="amount-banner">
+                <div>
+                  <span class="amount-label">المبلغ المطلوب تحويله</span>
+                  <div class="amount-value-wrap">
+                    <span class="amount-value" id="transferAmount">450</span>
+                    <span class="amount-currency">ج.م</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="copy-btn"
+                  id="copyAmountBtn"
+                  data-copy-target="amount"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span class="copy-btn-text">نسخ المبلغ</span>
+                </button>
+              </div>
+
+              <!-- InstaPay Details Panel -->
+              <div class="transfer-details" id="panelInstapay">
+                <div class="detail-row">
+                  <div class="detail-meta">
+                    <span class="detail-label">عنوان التحويل (InstaPay IPA)</span>
+                    <span class="detail-value" id="ipaValue">qisma@instapay</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-value="qisma@instapay"
+                    data-copy-label="نسخ العنوان"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span class="copy-btn-text">نسخ العنوان</span>
+                  </button>
+                </div>
+
+                <div class="detail-row">
+                  <div class="detail-meta">
+                    <span class="detail-label">اسم المستلم للتأكيد</span>
+                    <span class="detail-value">Qisma Subscriptions</span>
+                  </div>
+                </div>
+
+                <p class="payment-note">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 16v-4M12 8h.01" />
+                  </svg>
+                  <span>حوّل المبلغ بالظبط من تطبيق <strong dir="ltr">InstaPay</strong> واحفظ لقطة شاشة لإيصال التحويل.</span>
+                </p>
+              </div>
+
+              <!-- Vodafone Cash Details Panel -->
+              <div class="transfer-details" id="panelVodafone" hidden>
+                <div class="detail-row">
+                  <div class="detail-meta">
+                    <span class="detail-label">رقم محفظة فودافون كاش</span>
+                    <span class="detail-value" id="vfValue">0100 245 8910</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-value="01002458910"
+                    data-copy-label="نسخ الرقم"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span class="copy-btn-text">نسخ الرقم</span>
+                  </button>
+                </div>
+
+                <p class="payment-note">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 16v-4M12 8h.01" />
+                  </svg>
+                  <span>حوّل المبلغ بالظبط واحفظ لقطة شاشة للإيصال.</span>
+                </p>
+              </div>
+            </section>
+
+            <!-- Step 3: Receipt Screenshot Upload -->
+            <section class="glass-card" id="step3Card" aria-labelledby="step3Title">
+              <div class="step-header">
+                <div class="step-title-wrap">
+                  <span class="step-badge" aria-hidden="true">3</span>
+                  <h2 id="step3Title" class="step-title">رفع لقطة شاشة إيصال التحويل</h2>
+                </div>
+                <span class="step-tag">مراجعة خلال دقائق</span>
+              </div>
+
+              <input
+                type="file"
+                id="receiptInput"
+                accept="image/*"
+                class="sr-only"
+              />
+
+              <!-- Empty Dropzone State -->
+              <div id="dropzoneWrap">
+                <div
+                  class="dropzone"
+                  id="receiptDropzone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="اضغط لاختيار صورة إيصال التحويل أو اسحبها هنا"
+                >
+                  <span class="dropzone-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </span>
+                  <p class="dropzone-title">اضغط لاختيار صورة الإيصال أو اسحبها هنا</p>
+                  <p class="dropzone-hint">PNG أو JPG أو WEBP — بحد أقصى 10 ميجابايت</p>
+                </div>
+
+                <div class="demo-receipt-bar">
+                  <span class="demo-receipt-note">لتجربة المعاينة الفورية بدون ملف محلي:</span>
+                  <button type="button" class="btn-demo" id="demoReceiptBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    <span>تجربة إيصال تجريبي</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Uploaded Receipt Preview State -->
+              <div class="receipt-preview" id="receiptPreview" hidden>
+                <div class="receipt-preview-top">
+                  <div class="receipt-thumb-wrap">
+                    <img id="receiptThumbImg" class="receipt-thumb" alt="معاينة إيصال التحويل" />
+                  </div>
+                  <div class="receipt-meta">
+                    <span class="receipt-status-pill">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                      <span>تم إرفاق الإيصال</span>
+                    </span>
+                    <p class="receipt-filename" id="receiptFileName">receipt.png</p>
+                    <p class="receipt-filesize" id="receiptFileSize">142 KB</p>
+                  </div>
+                </div>
+
+                <div class="receipt-actions">
+                  <button type="button" class="btn-ghost-sm" id="replaceReceiptBtn">
+                    <span>تغيير الصورة</span>
+                  </button>
+                  <button type="button" class="btn-ghost-sm btn-ghost-sm--danger" id="removeReceiptBtn">
+                    <span>حذف</span>
+                  </button>
+                </div>
+              </div>
+
+              <p class="field-error" id="receiptError" style="margin-top: 10px;" hidden></p>
+            </section>
+          </div>
+
+          <!-- Left Column (RTL): Sticky Glass Order Summary Card -->
+          <aside class="summary-column" aria-label="ملخص الطلب">
+            <div class="glass-card">
+              <div class="summary-plan-head">
+                <div class="plan-identity">
+                  <span class="service-tile" id="summaryIcon"></span>
+                  <div class="plan-titles">
+                    <h2 class="plan-name" id="summaryName">Claude Team</h2>
+                    <p class="plan-tagline" id="summarySubtitle">مقعد رسمي خاص</p>
+                  </div>
+                </div>
+                <span class="badge-track" id="summaryBadge">بدون فيزا دولية</span>
+              </div>
+
+              <!-- Quick Plan & Tier Switcher -->
+              <div class="quick-switcher">
+                <div>
+                  <label class="switcher-label" for="planSelect">الباقة المختارة (تغيير سريع)</label>
+                  <select id="planSelect" class="field-select" style="margin-top: 6px;"></select>
+                </div>
+
+                <div id="tierSwitcherWrap">
+                  <span class="switcher-label" style="display:block;margin-bottom:6px;">مدة الاشتراك</span>
+                  <div class="duration-switch" id="tierSwitch" role="group" aria-label="تغيير المدة"></div>
+                </div>
+              </div>
+
+              <div class="summary-rows">
+                <div class="summary-row">
+                  <span>المدة</span>
+                  <span class="summary-row-val" id="summaryTierLabel">7 أيام</span>
+                </div>
+                <div class="summary-row" id="officialPriceRow" hidden>
+                  <span>السعر الرسمي الشهري</span>
+                  <span class="summary-row-val summary-row-val--strike" id="summaryOfficialPrice">180 ج.م</span>
+                </div>
+                <div class="summary-row" id="savingsRow" hidden>
+                  <span>التوفير عبر قِسمة</span>
+                  <span class="summary-row-val summary-row-val--save" id="summarySavings">—</span>
+                </div>
+                <div class="summary-row">
+                  <span>رسوم التحقق والتفعيل</span>
+                  <span class="summary-row-val summary-row-val--save">مجاناً (0 ج.م)</span>
+                </div>
+              </div>
+
+              <div class="summary-total">
+                <span class="summary-total-label">الإجمالي المطلوب</span>
+                <div class="price-main">
+                  <span class="price-amount" id="summaryPrice">450</span>
+                  <span class="price-currency">ج.م</span>
+                  <span class="price-period" id="summaryPeriod">/ إيجار أسبوع</span>
+                </div>
+              </div>
+
+              <ul class="summary-guarantees" id="summaryGuarantees"></ul>
+
+              <div class="summary-cta-desktop">
+                <button type="submit" class="btn-primary" id="confirmOrderBtn">
+                  <span>تأكيد الطلب وإرسال الإيصال</span>
+                </button>
+                <p class="summary-subnote">مراجعة الإيصال وإرسال الدعوة خلال 15–30 دقيقة</p>
+              </div>
+            </div>
+          </aside>
+        </form>
+      </section>
+
+      <!-- Order Submitted Confirmation View -->
+      <section id="confirmationView" class="confirmation-wrap" aria-labelledby="confirmHeading" hidden>
+        <div class="glass-card">
+          <div class="confirm-hero">
+            <span class="confirm-check" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            <h1 id="confirmHeading" class="confirm-title">تم استلام طلبك وإيصال التحويل بنجاح</h1>
+            <p class="confirm-subtitle">
+              فريق قِسمة بيراجع التحويل دلوقتي، وهيبعتلك الدعوة الرسمية على إيميلك وتأكيد على الواتساب فور التفعيل.
+            </p>
+            <div class="confirm-badges">
+              <button type="button" class="order-code-pill" id="copyOrderCodeBtn" title="نسخ رقم الطلب">
+                <span id="confirmOrderCode">QSM-4829</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+              <span class="status-pill" id="confirmStatusPill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>قيد المراجعة</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- MVP Order Status Rail (Feature #4 Preview) -->
+          <div class="status-rail" aria-label="مراحل تنفيذ الطلب">
+            <div class="status-step is-active">
+              <span class="status-step-node">1</span>
+              <span>قيد المراجعة</span>
+            </div>
+            <div class="status-step">
+              <span class="status-step-node">2</span>
+              <span>تم إرسال الدعوة</span>
+            </div>
+            <div class="status-step">
+              <span class="status-step-node">3</span>
+              <span>نشط</span>
+            </div>
+          </div>
+
+          <div class="confirm-details">
+            <div class="confirm-row">
+              <span class="confirm-row-label">الباقة والمدة</span>
+              <span class="confirm-row-val" id="confirmPlanText">Claude Team · 7 أيام</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">المبلغ المحوّل</span>
+              <span class="confirm-row-val confirm-row-val--ltr" id="confirmAmountText">450 EGP</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">وسيلة الدفع</span>
+              <span class="confirm-row-val" id="confirmPaymentText">InstaPay</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">إيميل استلام الدعوة</span>
+              <span class="confirm-row-val confirm-row-val--ltr" id="confirmEmailText">—</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-row-label">رقم الواتساب</span>
+              <span class="confirm-row-val confirm-row-val--ltr" id="confirmPhoneText">—</span>
+            </div>
+            <div class="confirm-row" style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+              <span class="confirm-row-label">صورة الإيصال المرفقة</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img id="confirmReceiptThumb" alt="إيصال الطلب" style="width:42px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border-subtle);" />
+                <span class="confirm-row-val confirm-row-val--ltr" id="confirmReceiptName" style="font-size:0.8rem;">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="confirm-actions">
+            <button type="button" class="btn-primary" id="trackOrderBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span>تتبع حالة الطلب</span>
+            </button>
+
+            <a
+              id="whatsappSupportLink"
+              href="https://wa.me/201002458910"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-whatsapp"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+              </svg>
+              <span>دعم مباشر عبر واتساب</span>
+            </a>
+          </div>
+
+          <div class="confirm-back-row">
+            <a href="./home-v2.html" class="confirm-back-link">← تصفح باقات أخرى في قِسمة</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>قِسمة — اشتراكات رسمية بتكلفة مقسومة</span>
+        <span>الدفع بالجنيه المصري · التفعيل عبر الدعوات الرسمية</span>
+      </footer>
+    </main>
+
+    <!-- Mobile Sticky Bottom Summary / Confirm Bar (< 960px) -->
+    <div class="mobile-sticky-bar" id="mobileStickyBar">
+      <div class="mobile-bar-inner">
+        <div class="mobile-bar-price">
+          <span class="mobile-bar-plan" id="mobileBarPlan">Claude Team · 7 أيام</span>
+          <span class="mobile-bar-amount" id="mobileBarAmount">450 ج.م</span>
+        </div>
+        <button type="button" class="btn-primary mobile-bar-btn" id="mobileConfirmBtn">
+          <span>تأكيد الطلب وإرسال الإيصال</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tracking Preview Glass Sheet -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div
+      class="sheet-panel"
+      id="sheetPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sheetTitle"
+      hidden
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetTitle" style="margin:0;font-size:1.125rem;font-weight:700;color:var(--ink-primary)">معاينة تتبع الطلب</h2>
+          <p id="sheetOrderMeta" style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted)">رقم الطلب QSM-4829 · قيد المراجعة</p>
+        </div>
+        <button type="button" class="sheet-close" id="closeSheetBtn" aria-label="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="confirm-details" style="margin-bottom: 16px;">
+        <div class="confirm-row">
+          <span class="confirm-row-label">الحالة الحالية</span>
+          <span class="status-pill"><span class="status-dot"></span><span>قيد المراجعة</span></span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">الوقت المتوقع للتفعيل</span>
+          <span class="confirm-row-val">15 – 30 دقيقة</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">الإيميل المستلم</span>
+          <span class="confirm-row-val confirm-row-val--ltr" id="sheetEmailVal">—</span>
+        </div>
+      </div>
+
+      <p class="payment-note" style="margin-bottom: 16px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <span>تتحدّث الحالة تلقائياً إلى «تم إرسال الدعوة» ثم «نشط» فور تأكيد التحويل من فريق قِسمة.</span>
+      </p>
+
+      <button type="button" class="btn-primary" id="sheetDoneBtn">
+        <span>فهمت، إغلاق</span>
+      </button>
+    </div>
+
+    <!-- Floating Glass Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const PLANS = [
+          {
+            slug: "youtube-premium",
+            track: "family",
+            name: "YouTube Premium",
+            subtitle: "مقعد عائلي خاص",
+            badge: "وفّر 64%",
+            icon: "youtube",
+            officialPrice: 180,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 65 }],
+            guarantees: [
+              "دعوة عائلية رسمية على إيميلك الشخصي",
+              "مشاهدة بدون إعلانات + YouTube Music",
+              "خصوصية كاملة بدون مشاركة كلمة المرور",
+            ],
+          },
+          {
+            slug: "spotify-premium",
+            track: "family",
+            name: "Spotify Premium",
+            subtitle: "مقعد عائلي خاص",
+            badge: "وفّر 61%",
+            icon: "spotify",
+            officialPrice: 140,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 55 }],
+            guarantees: [
+              "دعوة رسمية لحسابك الشخصي على Spotify",
+              "قوائمك وذوقك الموسيقي منفصل تماماً",
+              "دفع محلي عبر إنستاباي أو فودافون كاش",
+            ],
+          },
+          {
+            slug: "google-one",
+            track: "family",
+            name: "Google One (2TB)",
+            subtitle: "مساحة سحابية خاصة",
+            badge: "وفّر 73%",
+            icon: "google",
+            officialPrice: 350,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 95 }],
+            guarantees: [
+              "مساحتك وملفاتك وصورك معزولة بخصوصية كاملة",
+              "تفعيل عبر دعوة Google Family الرسمية",
+              "لا أحد يطّلع على ملفات Drive أو بريدك",
+            ],
+          },
+          {
+            slug: "shahid-vip",
+            track: "family",
+            name: "Shahid VIP",
+            subtitle: "ملف مشاهدة مستقل",
+            badge: "وفّر 63%",
+            icon: "shahid",
+            officialPrice: 200,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 75 }],
+            guarantees: [
+              "مشاهدة بدقة عالية بدون إعلانات",
+              "تفعيل سريع ودعم مباشر عبر واتساب",
+              "تجديد شهري مرن بالجنيه المصري",
+            ],
+          },
+          {
+            slug: "claude-team",
+            track: "ai",
+            name: "Claude Team",
+            subtitle: "مقعد رسمي خاص",
+            badge: "بدون فيزا دولية",
+            icon: "claude",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 240 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 450 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1450 },
+            ],
+            guarantees: [
+              "دعوة Workspace رسمية على إيميلك الشخصي",
+              "حدود استخدام أعلى + خصوصية عدم التدريب على بياناتك",
+              "دفع بالجنيه عبر إنستاباي أو فودافون كاش",
+            ],
+          },
+          {
+            slug: "chatgpt-business",
+            track: "ai",
+            name: "ChatGPT Business",
+            subtitle: "مساحة عمل معزولة",
+            badge: "بدون فيزا دولية",
+            icon: "chatgpt",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 220 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 420 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1350 },
+            ],
+            guarantees: [
+              "حساب Workspace رسمي بدون مشاركة محادثاتك",
+              "استبعاد تلقائي لبياناتك من تدريب النماذج",
+              "خيار إيجار مؤقت أو اشتراك شهري كامل",
+            ],
+          },
+          {
+            slug: "cursor-teams",
+            track: "ai",
+            name: "Cursor Teams",
+            subtitle: "محرر أكواد AI",
+            badge: "بدون فيزا دولية",
+            icon: "cursor",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 290 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 550 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1850 },
+            ],
+            guarantees: [
+              "تفعيل مقعد رسمي على إيميلك في Cursor Teams",
+              "مثالي للمشاريع والـ Sprints بدون التزام شهري",
+              "خصوصية الكود مفعّلة بالكامل",
+            ],
+          },
+        ];
+
+        const SERVICE_ICONS = {
+          youtube: `
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.94 2C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58Z" fill="#FF0033"/>
+              <path d="M9.75 15.02V8.98L15.4 12l-5.65 3.02Z" fill="#FFFFFF"/>
+            </svg>`,
+          spotify: `
+            <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" fill="#1DB954"/>
+              <path d="M16.9 10.6c-3-1.78-7.95-1.94-10.81-1.08a1 1 0 1 1-.58-1.91c3.28-1 8.74-.81 12.2 1.24a1 1 0 0 1-1.02 1.72l.21.03Z" fill="#FFFFFF"/>
+              <path d="M16.12 13.45a.84.84 0 0 1-1.15.28c-2.5-1.54-6.32-1.98-9.28-1.09a.84.84 0 0 1-.49-1.6c3.38-1.03 7.58-.53 10.45 1.24a.84.84 0 0 1 .47 1.17Z" fill="#FFFFFF"/>
+              <path d="M15.2 16.14a.7.7 0 0 1-.96.23c-2.18-1.33-4.93-1.63-8.17-.9a.7.7 0 1 1-.31-1.36c3.54-.8 6.58-.46 9.04 1.04a.7.7 0 0 1 .4.99Z" fill="#FFFFFF"/>
+            </svg>`,
+          google: `
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11.6 3.5a2.1 2.1 0 0 1 2.9-.12c.78.7.91 1.88.24 2.74L11.8 9.95v-3.5l-.2-2.95Z" fill="#EA4335"/>
+              <path d="M7.2 7.55 11.42 4a2.1 2.1 0 0 1 2.68 3.23l-4.22 3.54a2.1 2.1 0 0 1-2.68-3.22Z" fill="#EA4335"/>
+              <path d="M11.5 7.4a2.1 2.1 0 0 1 4.2 0v6.4a2.1 2.1 0 0 1-4.2 0V7.4Z" fill="#4285F4"/>
+              <path d="M11.5 13.4a2.1 2.1 0 0 1 4.2 0v5.1a2.1 2.1 0 0 1-4.2 0v-5.1Z" fill="#34A853"/>
+              <path d="M7.2 7.55a2.1 2.1 0 0 1 2.97.27l1.33 1.6v3.78l-4.03-2.69a2.1 2.1 0 0 1-.27-2.96Z" fill="#FBBC05"/>
+            </svg>`,
+          shahid: `
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <defs>
+                <linearGradient id="shahidGrad" x1="2" y1="20" x2="22" y2="4" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00D492"/>
+                  <stop offset="55%" stop-color="#00B5D8"/>
+                  <stop offset="100%" stop-color="#0088FF"/>
+                </linearGradient>
+              </defs>
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#shahidGrad)"/>
+              <path d="M9.6 8.3c0-.72.78-1.16 1.4-.79l6.3 3.7a.91.91 0 0 1 0 1.58l-6.3 3.7a.91.91 0 0 1-1.4-.79V8.3Z" fill="#FFFFFF"/>
+            </svg>`,
+          claude: `
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="#D97757">
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(30 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(60 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(90 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(120 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(150 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(180 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(210 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(240 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(270 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(300 12 12)"/>
+                <rect x="11.05" y="2" width="1.9" height="7.4" rx="0.95" transform="rotate(330 12 12)"/>
+                <circle cx="12" cy="12" r="2.7"/>
+              </g>
+            </svg>`,
+          chatgpt: `
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .52 4.91 6.05 6.05 0 0 0 6.51 2.9A5.98 5.98 0 0 0 13.26 24a6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.75-7.07Zm-9.02 12.61a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.8.8 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5Zm-9.66-4.13a4.47 4.47 0 0 1-.54-3.01l.14.08 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.08.08 0 0 1-.03.06L9.74 19.95a4.5 4.5 0 0 1-6.14-1.65ZM2.34 7.9a4.49 4.49 0 0 1 2.37-1.97V11.6a.77.77 0 0 0 .39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.89Zm16.6 3.86-5.84-3.38 2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.68a.79.79 0 0 0-.4-.67Zm2.01-3.02-.14-.09-4.77-2.78a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66ZM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08-4.78 2.76a.8.8 0 0 0-.39.68v6.72Zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5v-3Z"/>
+            </svg>`,
+          cursor: `
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 20.66 7v10L12 22 3.34 17V7L12 2Z" fill="currentColor" opacity="0.16"/>
+              <path d="M12 2 20.66 7 12 12 3.34 7 12 2Z" fill="currentColor" opacity="0.45"/>
+              <path d="M12 12 20.66 7v10L12 22V12Z" fill="currentColor" opacity="0.72"/>
+              <path d="m12 12-8.66-5v10L12 22V12Z" fill="currentColor" opacity="0.28"/>
+              <path d="M19.8 7.5 12 12l-3.6-2.1 7.8-4.5 3.6 2.1Z" fill="currentColor"/>
+            </svg>`,
+        };
+
+        /* State */
+        const params = new URLSearchParams(window.location.search);
+        const initialSlug = params.get("plan") || "claude-team";
+        const initialPlan = PLANS.find((p) => p.slug === initialSlug) || PLANS.find((p) => p.slug === "claude-team");
+        const initialTierParam = params.get("tier") || initialPlan.defaultTier || initialPlan.tiers[0].key;
+        const validTier = initialPlan.tiers.some((t) => t.key === initialTierParam)
+          ? initialTierParam
+          : initialPlan.defaultTier || initialPlan.tiers[0].key;
+
+        const state = {
+          planSlug: initialPlan.slug,
+          tierKey: validTier,
+          paymentMethod: "instapay",
+          receipt: null, // { name, sizeText, url, isObjectUrl }
+          orderCode: "QSM-4829",
+        };
+
+        /* DOM Refs */
+        const floatingNav = document.getElementById("floatingNav");
+        const checkoutView = document.getElementById("checkoutView");
+        const confirmationView = document.getElementById("confirmationView");
+        const mobileStickyBar = document.getElementById("mobileStickyBar");
+        const checkoutForm = document.getElementById("checkoutForm");
+
+        const customerEmail = document.getElementById("customerEmail");
+        const customerPhone = document.getElementById("customerPhone");
+        const emailError = document.getElementById("emailError");
+        const phoneError = document.getElementById("phoneError");
+
+        const transferAmount = document.getElementById("transferAmount");
+        const panelInstapay = document.getElementById("panelInstapay");
+        const panelVodafone = document.getElementById("panelVodafone");
+
+        const receiptInput = document.getElementById("receiptInput");
+        const receiptDropzone = document.getElementById("receiptDropzone");
+        const dropzoneWrap = document.getElementById("dropzoneWrap");
+        const receiptPreview = document.getElementById("receiptPreview");
+        const receiptThumbImg = document.getElementById("receiptThumbImg");
+        const receiptFileName = document.getElementById("receiptFileName");
+        const receiptFileSize = document.getElementById("receiptFileSize");
+        const receiptError = document.getElementById("receiptError");
+
+        const planSelect = document.getElementById("planSelect");
+        const tierSwitcherWrap = document.getElementById("tierSwitcherWrap");
+        const tierSwitch = document.getElementById("tierSwitch");
+        const summaryIcon = document.getElementById("summaryIcon");
+        const summaryName = document.getElementById("summaryName");
+        const summarySubtitle = document.getElementById("summarySubtitle");
+        const summaryBadge = document.getElementById("summaryBadge");
+        const summaryTierLabel = document.getElementById("summaryTierLabel");
+        const officialPriceRow = document.getElementById("officialPriceRow");
+        const summaryOfficialPrice = document.getElementById("summaryOfficialPrice");
+        const savingsRow = document.getElementById("savingsRow");
+        const summarySavings = document.getElementById("summarySavings");
+        const summaryPrice = document.getElementById("summaryPrice");
+        const summaryPeriod = document.getElementById("summaryPeriod");
+        const summaryGuarantees = document.getElementById("summaryGuarantees");
+
+        const mobileBarPlan = document.getElementById("mobileBarPlan");
+        const mobileBarAmount = document.getElementById("mobileBarAmount");
+
+        const sheetBackdrop = document.getElementById("sheetBackdrop");
+        const sheetPanel = document.getElementById("sheetPanel");
+        const toastEl = document.getElementById("toast");
+
+        /* Helpers */
+        const formatPrice = (value) => value.toLocaleString("en-US");
+        const getActivePlan = () => PLANS.find((p) => p.slug === state.planSlug) || PLANS[0];
+        const getActiveTier = (plan) => plan.tiers.find((t) => t.key === state.tierKey) || plan.tiers[0];
+
+        let toastTimer;
+        const showToast = (message) => {
+          toastEl.textContent = message;
+          toastEl.classList.add("is-visible");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove("is-visible");
+          }, 2600);
+        };
+
+        const syncUrlParams = () => {
+          try {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("plan", state.planSlug);
+            nextUrl.searchParams.set("tier", state.tierKey);
+            window.history.replaceState({}, "", nextUrl.toString());
+          } catch (_) {}
+        };
+
+        /* Theme Sync (matches home-v2.html localStorage key) */
+        const applyTheme = (theme) => {
+          document.documentElement.setAttribute("data-theme", theme);
+          try {
+            localStorage.setItem("qisma-proto-v2-theme", theme);
+          } catch (_) {}
+        };
+
+        try {
+          const savedTheme = localStorage.getItem("qisma-proto-v2-theme");
+          if (savedTheme === "dark" || savedTheme === "light") {
+            applyTheme(savedTheme);
+          }
+        } catch (_) {}
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+          const current = document.documentElement.getAttribute("data-theme") || "light";
+          applyTheme(current === "light" ? "dark" : "light");
+        });
+
+        /* Scroll Navbar Depth */
+        const onScroll = () => {
+          floatingNav.classList.toggle("is-scrolled", window.scrollY > 14);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        /* Populate Plan Selector */
+        const populatePlanSelect = () => {
+          planSelect.innerHTML = PLANS.map(
+            (p) => `<option value="${p.slug}">${p.name} — ${p.subtitle}</option>`
+          ).join("");
+          planSelect.value = state.planSlug;
+        };
+
+        /* Render Summary + Step 2 Transfer Amount */
+        const renderOrderSummary = () => {
+          const plan = getActivePlan();
+          const tier = getActiveTier(plan);
+          const isAi = plan.track === "ai";
+
+          summaryIcon.innerHTML = SERVICE_ICONS[plan.icon] || "";
+          summaryName.textContent = plan.name;
+          summarySubtitle.textContent = plan.subtitle;
+          summaryBadge.textContent = plan.badge;
+          summaryBadge.className = isAi ? "badge-track" : "badge-save";
+
+          planSelect.value = plan.slug;
+
+          if (plan.tiers.length > 1) {
+            tierSwitcherWrap.hidden = false;
+            tierSwitch.innerHTML = plan.tiers
+              .map(
+                (t) => `
+                <button
+                  type="button"
+                  class="duration-btn"
+                  data-tier-key="${t.key}"
+                  aria-pressed="${t.key === tier.key ? "true" : "false"}"
+                >${t.label}</button>`
+              )
+              .join("");
+          } else {
+            tierSwitcherWrap.hidden = true;
+            tierSwitch.innerHTML = "";
+          }
+
+          summaryTierLabel.textContent = tier.label;
+
+          if (plan.officialPrice) {
+            const saved = Math.max(0, plan.officialPrice - tier.price);
+            officialPriceRow.hidden = false;
+            savingsRow.hidden = false;
+            summaryOfficialPrice.textContent = `${formatPrice(plan.officialPrice)} ج.م`;
+            summarySavings.textContent = `${formatPrice(saved)} ج.م (${plan.badge})`;
+          } else {
+            officialPriceRow.hidden = true;
+            savingsRow.hidden = true;
+          }
+
+          summaryPrice.textContent = formatPrice(tier.price);
+          summaryPeriod.textContent = tier.periodText;
+          transferAmount.textContent = formatPrice(tier.price);
+
+          summaryGuarantees.innerHTML = plan.guarantees
+            .map(
+              (g) => `
+              <li>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>${g}</span>
+              </li>`
+            )
+            .join("");
+
+          mobileBarPlan.textContent = `${plan.name} · ${tier.label}`;
+          mobileBarAmount.textContent = `${formatPrice(tier.price)} ج.م`;
+        };
+
+        planSelect.addEventListener("change", () => {
+          const nextPlan = PLANS.find((p) => p.slug === planSelect.value) || PLANS[0];
+          state.planSlug = nextPlan.slug;
+          state.tierKey = nextPlan.defaultTier || nextPlan.tiers[0].key;
+          syncUrlParams();
+          renderOrderSummary();
+        });
+
+        tierSwitch.addEventListener("click", (event) => {
+          const btn = event.target.closest("[data-tier-key]");
+          if (!btn) return;
+          state.tierKey = btn.dataset.tierKey;
+          syncUrlParams();
+          renderOrderSummary();
+        });
+
+        /* Step 2: Payment Switcher & Copy Helpers */
+        const setPaymentMethod = (method) => {
+          state.paymentMethod = method;
+          document.querySelectorAll(".payment-tab").forEach((tab) => {
+            tab.setAttribute("aria-pressed", tab.dataset.payment === method ? "true" : "false");
+          });
+          panelInstapay.hidden = method !== "instapay";
+          panelVodafone.hidden = method !== "vodafone";
+        };
+
+        document.querySelectorAll(".payment-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            setPaymentMethod(tab.dataset.payment);
+          });
+        });
+
+        const copyText = async (text) => {
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (_) {}
+          }
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {
+            ok = false;
+          }
+          document.body.removeChild(textarea);
+          return ok;
+        };
+
+        const checkSvg = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>`;
+        const copySvg = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>`;
+
+        document.addEventListener("click", async (event) => {
+          const copyBtn = event.target.closest(".copy-btn");
+          if (!copyBtn) return;
+
+          const tier = getActiveTier(getActivePlan());
+          const valueToCopy =
+            copyBtn.dataset.copyTarget === "amount"
+              ? String(tier.price)
+              : copyBtn.dataset.copyValue || "";
+          const originalLabel =
+            copyBtn.dataset.copyTarget === "amount"
+              ? "نسخ المبلغ"
+              : copyBtn.dataset.copyLabel || "نسخ";
+
+          await copyText(valueToCopy);
+          copyBtn.classList.add("is-copied");
+          copyBtn.innerHTML = `${checkSvg}<span class="copy-btn-text">تم النسخ</span>`;
+          showToast(`تم النسخ: ${valueToCopy}`);
+
+          clearTimeout(copyBtn._resetTimer);
+          copyBtn._resetTimer = setTimeout(() => {
+            copyBtn.classList.remove("is-copied");
+            copyBtn.innerHTML = `${copySvg}<span class="copy-btn-text">${originalLabel}</span>`;
+          }, 2000);
+        });
+
+        /* Step 3: Receipt Upload + Demo Receipt Generator */
+        const formatBytes = (bytes) => {
+          if (bytes < 1024) return `${bytes} B`;
+          if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        };
+
+        const setReceipt = ({ name, sizeText, url, isObjectUrl }) => {
+          if (state.receipt && state.receipt.isObjectUrl && state.receipt.url) {
+            URL.revokeObjectURL(state.receipt.url);
+          }
+          state.receipt = { name, sizeText, url, isObjectUrl };
+          receiptThumbImg.src = url;
+          receiptFileName.textContent = name;
+          receiptFileSize.textContent = sizeText;
+          dropzoneWrap.hidden = true;
+          receiptPreview.hidden = false;
+          receiptDropzone.classList.remove("is-invalid");
+          receiptError.hidden = true;
+          receiptError.textContent = "";
+        };
+
+        const clearReceipt = () => {
+          if (state.receipt && state.receipt.isObjectUrl && state.receipt.url) {
+            URL.revokeObjectURL(state.receipt.url);
+          }
+          state.receipt = null;
+          receiptInput.value = "";
+          receiptThumbImg.removeAttribute("src");
+          receiptPreview.hidden = true;
+          dropzoneWrap.hidden = false;
+        };
+
+        const handleFile = (file) => {
+          if (!file) return;
+          if (!file.type.startsWith("image/")) {
+            receiptError.textContent = "يرجى اختيار ملف صورة صالح (PNG أو JPG أو WEBP).";
+            receiptError.hidden = false;
+            receiptDropzone.classList.add("is-invalid");
+            return;
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            receiptError.textContent = "حجم الصورة يتجاوز 10 ميجابايت.";
+            receiptError.hidden = false;
+            receiptDropzone.classList.add("is-invalid");
+            return;
+          }
+          const url = URL.createObjectURL(file);
+          setReceipt({
+            name: file.name,
+            sizeText: formatBytes(file.size),
+            url,
+            isObjectUrl: true,
+          });
+          showToast("تم إرفاق صورة الإيصال بنجاح");
+        };
+
+        receiptDropzone.addEventListener("click", () => receiptInput.click());
+        receiptDropzone.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            receiptInput.click();
+          }
+        });
+
+        receiptInput.addEventListener("change", () => {
+          if (receiptInput.files && receiptInput.files[0]) {
+            handleFile(receiptInput.files[0]);
+          }
+        });
+
+        ["dragenter", "dragover"].forEach((evt) => {
+          receiptDropzone.addEventListener(evt, (event) => {
+            event.preventDefault();
+            receiptDropzone.classList.add("is-dragover");
+          });
+        });
+
+        ["dragleave", "drop"].forEach((evt) => {
+          receiptDropzone.addEventListener(evt, (event) => {
+            event.preventDefault();
+            receiptDropzone.classList.remove("is-dragover");
+          });
+        });
+
+        receiptDropzone.addEventListener("drop", (event) => {
+          const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+          if (file) handleFile(file);
+        });
+
+        document.getElementById("replaceReceiptBtn").addEventListener("click", () => {
+          receiptInput.click();
+        });
+
+        document.getElementById("removeReceiptBtn").addEventListener("click", () => {
+          clearReceipt();
+        });
+
+        /* 1-Click Sample Receipt Generator for Prototype Review */
+        const generateDemoReceiptDataUrl = () => {
+          const plan = getActivePlan();
+          const tier = getActiveTier(plan);
+          const isInstapay = state.paymentMethod === "instapay";
+          const canvas = document.createElement("canvas");
+          canvas.width = 480;
+          canvas.height = 640;
+          const ctx = canvas.getContext("2d");
+
+          // Background
+          ctx.fillStyle = "#F5F9F7";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Card
+          ctx.fillStyle = "#FFFFFF";
+          ctx.strokeStyle = "#CBD5E1";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(28, 36, 424, 568, 24);
+          ctx.fill();
+          ctx.stroke();
+
+          // Top Brand Banner
+          ctx.fillStyle = isInstapay ? "#093D38" : "#B91C1C";
+          ctx.beginPath();
+          ctx.roundRect(28, 36, 424, 110, [24, 24, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.font = "bold 24px sans-serif";
+          ctx.fillText(isInstapay ? "InstaPay Transfer Receipt" : "Vodafone Cash Receipt", 240, 86);
+          ctx.font = "500 15px sans-serif";
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.fillText("Successful Transaction · Reference #984120", 240, 118);
+
+          // Check circle
+          ctx.fillStyle = "#E6F9F0";
+          ctx.beginPath();
+          ctx.arc(240, 200, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#00B982";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(224, 200);
+          ctx.lineTo(236, 212);
+          ctx.lineTo(258, 188);
+          ctx.stroke();
+
+          // Amount
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "bold 40px sans-serif";
+          ctx.fillText(`${formatPrice(tier.price)} EGP`, 240, 276);
+          ctx.fillStyle = "#00875A";
+          ctx.font = "bold 16px sans-serif";
+          ctx.fillText("Completed", 240, 306);
+
+          // Divider
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(60, 338);
+          ctx.lineTo(420, 338);
+          ctx.stroke();
+
+          // Rows
+          const rows = [
+            ["To", isInstapay ? "qisma@instapay" : "0100 245 8910"],
+            ["Recipient", "Qisma Subscriptions"],
+            ["Plan", `${plan.name} (${tier.label})`],
+            ["Date", "Today · 14:22 EET"],
+          ];
+          ctx.textAlign = "left";
+          rows.forEach(([k, v], idx) => {
+            const y = 384 + idx * 46;
+            ctx.fillStyle = "#64748B";
+            ctx.font = "500 15px sans-serif";
+            ctx.fillText(k, 64, y);
+            ctx.fillStyle = "#0F172A";
+            ctx.font = "bold 15px sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(v, 416, y);
+            ctx.textAlign = "left";
+          });
+
+          // Footer watermark
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = "500 13px sans-serif";
+          ctx.fillText("Demo Receipt Preview — Qisma Prototype", 240, 574);
+
+          return canvas.toDataURL("image/png");
+        };
+
+        document.getElementById("demoReceiptBtn").addEventListener("click", () => {
+          const dataUrl = generateDemoReceiptDataUrl();
+          const methodTag = state.paymentMethod === "instapay" ? "instapay" : "vodafone-cash";
+          setReceipt({
+            name: `demo-receipt-${methodTag}.png`,
+            sizeText: "48 KB · إيصال تجريبي",
+            url: dataUrl,
+            isObjectUrl: false,
+          });
+          showToast("تم تحميل إيصال تجريبي للمعاينة");
+        });
+
+        /* Validation */
+        const validateEmail = () => {
+          const val = customerEmail.value.trim();
+          const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+          if (!val) {
+            emailError.textContent = "يرجى إدخال بريدك الإلكتروني الشخصي لاستلام الدعوة.";
+            emailError.hidden = false;
+            customerEmail.setAttribute("aria-invalid", "true");
+            return false;
+          }
+          if (!ok) {
+            emailError.textContent = "تأكد من كتابة بريد إلكتروني صحيح (مثال: name@gmail.com).";
+            emailError.hidden = false;
+            customerEmail.setAttribute("aria-invalid", "true");
+            return false;
+          }
+          emailError.hidden = true;
+          emailError.textContent = "";
+          customerEmail.removeAttribute("aria-invalid");
+          return true;
+        };
+
+        const normalizeEgyptianPhone = (raw) => raw.replace(/[\s\-()]/g, "");
+
+        const validatePhone = () => {
+          const raw = customerPhone.value.trim();
+          const normalized = normalizeEgyptianPhone(raw);
+          const ok = /^(\+?20|0020)?0?1[0125][0-9]{8}$/.test(normalized);
+          if (!raw) {
+            phoneError.textContent = "يرجى إدخال رقم الواتساب المصري للتواصل وتأكيد التفعيل.";
+            phoneError.hidden = false;
+            customerPhone.setAttribute("aria-invalid", "true");
+            return false;
+          }
+          if (!ok) {
+            phoneError.textContent = "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).";
+            phoneError.hidden = false;
+            customerPhone.setAttribute("aria-invalid", "true");
+            return false;
+          }
+          phoneError.hidden = true;
+          phoneError.textContent = "";
+          customerPhone.removeAttribute("aria-invalid");
+          return true;
+        };
+
+        const validateReceipt = () => {
+          if (!state.receipt) {
+            receiptError.textContent = "يرجى رفع لقطة شاشة إيصال التحويل أو تجربة الإيصال التجريبي.";
+            receiptError.hidden = false;
+            receiptDropzone.classList.add("is-invalid");
+            return false;
+          }
+          receiptError.hidden = true;
+          receiptError.textContent = "";
+          receiptDropzone.classList.remove("is-invalid");
+          return true;
+        };
+
+        customerEmail.addEventListener("blur", validateEmail);
+        customerEmail.addEventListener("input", () => {
+          if (customerEmail.getAttribute("aria-invalid") === "true") validateEmail();
+        });
+        customerPhone.addEventListener("blur", validatePhone);
+        customerPhone.addEventListener("input", () => {
+          if (customerPhone.getAttribute("aria-invalid") === "true") validatePhone();
+        });
+
+        /* Order Submission */
+        const submitCheckout = () => {
+          const emailOk = validateEmail();
+          const phoneOk = validatePhone();
+          const receiptOk = validateReceipt();
+
+          if (!emailOk || !phoneOk || !receiptOk) {
+            if (!emailOk) {
+              customerEmail.focus();
+              customerEmail.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if (!phoneOk) {
+              customerPhone.focus();
+              customerPhone.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else {
+              receiptDropzone.focus();
+              receiptDropzone.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            showToast("يرجى استكمال البيانات المطلوبة وإرفاق الإيصال");
+            return;
+          }
+
+          const plan = getActivePlan();
+          const tier = getActiveTier(plan);
+          const emailVal = customerEmail.value.trim();
+          const phoneVal = normalizeEgyptianPhone(customerPhone.value.trim());
+          const orderCode = `QSM-${Math.floor(1000 + Math.random() * 9000)}`;
+          state.orderCode = orderCode;
+
+          document.getElementById("confirmOrderCode").textContent = orderCode;
+          document.getElementById("confirmPlanText").textContent = `${plan.name} · ${tier.label}`;
+          document.getElementById("confirmAmountText").textContent = `${formatPrice(tier.price)} EGP`;
+          document.getElementById("confirmPaymentText").textContent =
+            state.paymentMethod === "instapay" ? "InstaPay" : "فودافون كاش";
+          document.getElementById("confirmEmailText").textContent = emailVal;
+          document.getElementById("confirmPhoneText").textContent = phoneVal;
+          document.getElementById("confirmReceiptThumb").src = state.receipt.url;
+          document.getElementById("confirmReceiptName").textContent = state.receipt.name;
+
+          document.getElementById("sheetOrderMeta").textContent = `رقم الطلب ${orderCode} · قيد المراجعة`;
+          document.getElementById("sheetEmailVal").textContent = emailVal;
+
+          const waMessage = encodeURIComponent(
+            `مرحباً قِسمة، أرسلت إيصال الدفع لطلب رقم ${orderCode} (${plan.name} - ${tier.label} بقيمة ${tier.price} ج.م). الإيميل: ${emailVal}`
+          );
+          document.getElementById("whatsappSupportLink").href = `https://wa.me/201002458910?text=${waMessage}`;
+
+          checkoutView.hidden = true;
+          mobileStickyBar.hidden = true;
+          confirmationView.hidden = false;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(`تم إرسال الطلب بنجاح (${orderCode})`);
+        };
+
+        checkoutForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          submitCheckout();
+        });
+
+        document.getElementById("mobileConfirmBtn").addEventListener("click", () => {
+          submitCheckout();
+        });
+
+        document.getElementById("copyOrderCodeBtn").addEventListener("click", async () => {
+          await copyText(state.orderCode);
+          showToast(`تم نسخ رقم الطلب: ${state.orderCode}`);
+        });
+
+        /* Tracking Preview Sheet */
+        let lastFocused = null;
+        const openTrackingSheet = (triggerEl) => {
+          lastFocused = triggerEl || document.activeElement;
+          sheetPanel.hidden = false;
+          requestAnimationFrame(() => {
+            sheetBackdrop.classList.add("is-open");
+            sheetPanel.classList.add("is-open");
+            document.getElementById("closeSheetBtn").focus();
+          });
+        };
+
+        const closeTrackingSheet = () => {
+          sheetBackdrop.classList.remove("is-open");
+          sheetPanel.classList.remove("is-open");
+          setTimeout(() => {
+            if (!sheetPanel.classList.contains("is-open")) {
+              sheetPanel.hidden = true;
+            }
+          }, 280);
+          if (lastFocused && typeof lastFocused.focus === "function") {
+            lastFocused.focus();
+          }
+        };
+
+        document.getElementById("trackOrderBtn").addEventListener("click", (e) => {
+          openTrackingSheet(e.currentTarget);
+        });
+        document.getElementById("closeSheetBtn").addEventListener("click", closeTrackingSheet);
+        document.getElementById("sheetDoneBtn").addEventListener("click", closeTrackingSheet);
+        sheetBackdrop.addEventListener("click", closeTrackingSheet);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && sheetPanel.classList.contains("is-open")) {
+            closeTrackingSheet();
+          }
+        });
+
+        /* Init */
+        populatePlanSelect();
+        renderOrderSummary();
+        syncUrlParams();
+      })();
+    </script>
+  </body>
+</html>

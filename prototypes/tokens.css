@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Qisma (قِسمة) — Semantic Design Tokens (Prototype Phase 1)
+   Designed for 1:1 migration into src/app/globals.css in Phase 2.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: "Instrument Sans", "Readex Pro", system-ui, -apple-system, sans-serif;
+  --font-num: "Instrument Sans", "Readex Pro", sans-serif;
+
+  /* Brand & Canvas */
+  --canvas-bg: #EEF6F2;
+  --canvas-soft: #F5F9F7;
+  --mesh-1: rgba(0, 185, 130, 0.14);
+  --mesh-2: rgba(9, 61, 56, 0.08);
+  --mesh-3: rgba(199, 248, 222, 0.42);
+
+  /* 3 Disciplined Glass Tiers */
+  --glass-card-bg: rgba(255, 255, 255, 0.72);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.84);
+  --glass-card-blur: blur(18px) saturate(145%);
+  --glass-card-border: rgba(255, 255, 255, 0.88);
+  --glass-card-outline: rgba(9, 61, 56, 0.08);
+  --glass-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-card-shadow:
+    0 1px 2px rgba(9, 61, 56, 0.04),
+    0 12px 32px -12px rgba(9, 61, 56, 0.09);
+  --glass-card-shadow-hover:
+    0 4px 10px rgba(9, 61, 56, 0.06),
+    0 20px 42px -14px rgba(9, 61, 56, 0.14);
+
+  --glass-nav-bg: rgba(255, 255, 255, 0.80);
+  --glass-nav-scrolled-bg: rgba(255, 255, 255, 0.90);
+  --glass-nav-blur: blur(24px) saturate(165%);
+  --glass-nav-shadow:
+    0 4px 20px -4px rgba(9, 61, 56, 0.08),
+    0 1px 2px rgba(9, 61, 56, 0.04);
+  --glass-nav-shadow-scrolled:
+    0 12px 36px -8px rgba(9, 61, 56, 0.14),
+    0 2px 6px rgba(9, 61, 56, 0.05);
+
+  --glass-sheet-bg: rgba(255, 255, 255, 0.92);
+  --glass-sheet-blur: blur(28px) saturate(165%);
+  --glass-scrim: rgba(9, 38, 34, 0.34);
+
+  /* Sub-surfaces & Controls */
+  --surface-subtle: rgba(240, 246, 243, 0.88);
+  --surface-rail: rgba(9, 61, 56, 0.05);
+  --surface-pill-active: #FFFFFF;
+  --surface-icon-tile: #F0F6F3;
+  --border-subtle: rgba(9, 61, 56, 0.10);
+  --border-strong: rgba(9, 61, 56, 0.16);
+
+  /* High-Contrast Inks (WCAG AA+) */
+  --ink-primary: #093D38;
+  --ink-secondary: #35574F;
+  --ink-muted: #52736B;
+
+  /* 10% Smart Emerald Accent & Primary CTA */
+  --cta-bg: #093D38;
+  --cta-hover: #0E544C;
+  --cta-ink: #FFFFFF;
+  --accent: #008F68;
+  --accent-bright: #00B982;
+  --mint-soft: #DCF9EA;
+  --mint-ink: #093D38;
+  --focus-ring: rgba(0, 143, 104, 0.40);
+
+  /* Spacing (4pt Base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  /* Motion & Layers */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-sticky: 30;
+  --z-dock: 40;
+  --z-scrim: 50;
+  --z-sheet: 60;
+  --z-toast: 70;
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  --canvas-bg: #071E1B;
+  --canvas-soft: #092622;
+  --mesh-1: rgba(0, 185, 130, 0.15);
+  --mesh-2: rgba(66, 232, 176, 0.08);
+  --mesh-3: rgba(16, 59, 53, 0.45);
+
+  --glass-card-bg: rgba(16, 59, 53, 0.58);
+  --glass-card-hover-bg: rgba(21, 72, 65, 0.72);
+  --glass-card-blur: blur(20px) saturate(145%);
+  --glass-card-border: rgba(199, 248, 222, 0.14);
+  --glass-card-outline: rgba(199, 248, 222, 0.06);
+  --glass-card-specular: inset 0 1px 0 rgba(199, 248, 222, 0.12);
+  --glass-card-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 14px 36px -14px rgba(0, 0, 0, 0.45);
+  --glass-card-shadow-hover:
+    0 6px 14px rgba(0, 0, 0, 0.28),
+    0 22px 44px -14px rgba(0, 0, 0, 0.58);
+
+  --glass-nav-bg: rgba(13, 49, 44, 0.76);
+  --glass-nav-scrolled-bg: rgba(11, 43, 39, 0.88);
+  --glass-nav-blur: blur(24px) saturate(160%);
+  --glass-nav-shadow:
+    0 6px 24px -4px rgba(0, 0, 0, 0.36);
+  --glass-nav-shadow-scrolled:
+    0 14px 38px -8px rgba(0, 0, 0, 0.54);
+
+  --glass-sheet-bg: rgba(12, 46, 41, 0.90);
+  --glass-sheet-blur: blur(28px) saturate(160%);
+  --glass-scrim: rgba(3, 15, 13, 0.62);
+
+  --surface-subtle: rgba(23, 74, 66, 0.72);
+  --surface-rail: rgba(199, 248, 222, 0.07);
+  --surface-pill-active: rgba(27, 86, 77, 0.96);
+  --surface-icon-tile: #17453E;
+  --border-subtle: rgba(199, 248, 222, 0.14);
+  --border-strong: rgba(199, 248, 222, 0.24);
+
+  --ink-primary: #F5F9F7;
+  --ink-secondary: #B9D6CC;
+  --ink-muted: #8AB0A4;
+
+  --cta-bg: #42E8B0;
+  --cta-hover: #60F0BF;
+  --cta-ink: #072723;
+  --accent: #42E8B0;
+  --accent-bright: #42E8B0;
+  --mint-soft: rgba(66, 232, 176, 0.14);
+  --mint-ink: #C7F8DE;
+  --focus-ring: rgba(66, 232, 176, 0.45);
+}

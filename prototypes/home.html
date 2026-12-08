@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>قِسمة — اشتراك كامل. سعر مقسوم.</title>
+    <link rel="icon" type="image/svg+xml" href="../public/brand-kit/Qisma-brand-kit/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./home.css" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Modern Floating Glass Pill Navbar -->
+    <div class="nav-wrap">
+      <header class="floating-nav" id="floatingNav">
+        <a href="#top" class="brand-link" aria-label="قِسمة — الصفحة الرئيسية">
+          <img
+            class="qisma-logo qisma-logo--light"
+            src="../public/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
+            alt="قِسمة"
+            width="136"
+            height="42"
+          />
+          <img
+            class="qisma-logo qisma-logo--dark"
+            src="../public/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
+            alt="قِسمة"
+            width="136"
+            height="42"
+          />
+        </a>
+
+        <nav class="nav-rail" aria-label="التنقل الرئيسي">
+          <a href="#catalog" class="nav-pill-link is-active" data-nav="catalog">الباقات</a>
+          <a href="#how-it-works" class="nav-pill-link" data-nav="how">إزاي بتشتغل</a>
+          <button type="button" class="nav-pill-link" data-open-sheet="track">تتبع طلبي</button>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="nav-track-mobile" data-open-sheet="track">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>تتبع طلبي</span>
+          </button>
+
+          <button type="button" class="nav-share-btn" data-open-sheet="owner">
+            <span>شارك باقتك</span>
+          </button>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="themeToggle"
+            aria-label="تبديل الوضع الليلي والنهاري"
+          >
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+            </svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <main id="top" class="container">
+      <!-- Focused Fintech Hero -->
+      <section class="hero" aria-labelledby="heroHeading">
+        <div class="trust-pill">
+          <span class="trust-dot" aria-hidden="true"></span>
+          <span>دعوة رسمية على إيميلك · بدون كلمة مرور</span>
+        </div>
+
+        <h1 id="heroHeading" class="hero-title">
+          اشتراك كامل. <span class="hero-title-accent">سعر مقسوم.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          باقات عائلية وأدوات ذكاء اصطناعي بالجنيه المصري عبر إنستاباي وفودافون كاش.
+        </p>
+
+        <!-- 3-Step Visual Micro-Rail -->
+        <div class="steps-rail" id="how-it-works" aria-label="خطوات الاشتراك">
+          <div class="step-chip">
+            <span class="step-num">1</span>
+            <span>اختر باقتك</span>
+          </div>
+          <span class="step-sep" aria-hidden="true">←</span>
+          <div class="step-chip">
+            <span class="step-num">2</span>
+            <span>حوّل محلياً</span>
+          </div>
+          <span class="step-sep" aria-hidden="true">←</span>
+          <div class="step-chip">
+            <span class="step-num">3</span>
+            <span>استلم الدعوة على إيميلك</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog Section -->
+      <section id="catalog" aria-label="الباقات المتاحة">
+        <div class="catalog-header">
+          <div class="track-tabs" role="tablist" aria-label="تصفية المسارات">
+            <button type="button" class="track-tab" role="tab" aria-selected="true" data-track="all">
+              <span>الكل</span>
+              <span class="tab-count">(7)</span>
+            </button>
+            <button type="button" class="track-tab" role="tab" aria-selected="false" data-track="family">
+              <span>عائلية</span>
+              <span class="tab-count">(4)</span>
+            </button>
+            <button type="button" class="track-tab" role="tab" aria-selected="false" data-track="ai">
+              <span>ذكاء اصطناعي</span>
+              <span class="tab-count">(3)</span>
+            </button>
+          </div>
+
+          <div class="catalog-hint">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>تفعيل رسمي · بدون مشاركة باسورد</span>
+          </div>
+        </div>
+
+        <div class="track-sections">
+          <!-- Family Plans Track -->
+          <div class="track-section" id="sectionFamily">
+            <div class="section-bar">
+              <h2 class="section-title">الباقات العائلية</h2>
+              <span class="section-note">توفير 61% – 73% شهرياً</span>
+            </div>
+            <div class="plans-grid plans-grid--family" id="familyGrid"></div>
+          </div>
+
+          <!-- AI Plans Track -->
+          <div class="track-section" id="sectionAi">
+            <div class="section-bar">
+              <h2 class="section-title">باقات الذكاء الاصطناعي</h2>
+              <span class="section-note">بدون فيزا دولية · إيجار مؤقت أو شهري</span>
+            </div>
+            <div class="plans-grid plans-grid--ai" id="aiGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monochrome Trust & Payment Strip -->
+      <section class="trust-strip" aria-label="طرق الدفع والضمان">
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="M2 10h20" />
+            </svg>
+          </span>
+          <span>دفع محلي عبر InstaPay</span>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <path d="M10 18h4" />
+            </svg>
+          </span>
+          <span>محفظة فودافون كاش</span>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z" />
+            </svg>
+          </span>
+          <span>دعوة سريعة لإيميلك</span>
+        </div>
+
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+            </svg>
+          </span>
+          <span>دعم مباشر على واتساب</span>
+        </div>
+      </section>
+
+      <!-- Calm Owner Supply Banner -->
+      <section class="owner-banner" aria-labelledby="ownerBannerHeading">
+        <div class="owner-copy">
+          <h2 id="ownerBannerHeading">معاك باقة عائلية فاضية؟ شاركها واكسب</h2>
+          <p>سجّل المقاعد المتاحة في باقتك وهنتواصل معاك فور فتح استقبال المُلاك.</p>
+        </div>
+        <button type="button" class="owner-cta" data-open-sheet="owner">
+          <span>سجّل مقاعدك</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </section>
+
+      <footer class="site-footer">
+        <span>قِسمة — اشتراكات رسمية بتكلفة مقسومة</span>
+        <span>الدفع بالجنيه المصري · التفعيل عبر الدعوات الرسمية</span>
+      </footer>
+    </main>
+
+    <!-- Floating Glass Mobile Bottom Dock (< 768px) -->
+    <nav class="mobile-dock" aria-label="شريط التنقل السفلي">
+      <a href="#top" class="dock-item is-active" data-dock="home">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" />
+        </svg>
+        <span>الرئيسية</span>
+      </a>
+      <button type="button" class="dock-item" data-open-sheet="track">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>تتبع طلبي</span>
+      </button>
+      <button type="button" class="dock-item" data-open-sheet="owner">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>شارك باقتك</span>
+      </button>
+    </nav>
+
+    <!-- Glass Bottom Sheet / Desktop Dialog -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div
+      class="sheet-panel"
+      id="sheetPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sheetTitle"
+      hidden
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div id="sheetBody"></div>
+    </div>
+
+    <!-- Floating Glass Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const PLANS = [
+          {
+            slug: "youtube-premium",
+            track: "family",
+            name: "YouTube Premium",
+            subtitle: "مقعد عائلي خاص",
+            badge: "وفّر 64%",
+            icon: "youtube",
+            officialPrice: 180,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 65 }],
+            guarantees: [
+              "دعوة عائلية رسمية على إيميلك الشخصي",
+              "مشاهدة بدون إعلانات + YouTube Music",
+              "خصوصية كاملة بدون مشاركة كلمة المرور",
+            ],
+          },
+          {
+            slug: "spotify-premium",
+            track: "family",
+            name: "Spotify Premium",
+            subtitle: "مقعد عائلي خاص",
+            badge: "وفّر 61%",
+            icon: "spotify",
+            officialPrice: 140,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 55 }],
+            guarantees: [
+              "دعوة رسمية لحسابك الشخصي على Spotify",
+              "قوائمك وذوقك الموسيقي منفصل تماماً",
+              "دفع محلي عبر إنستاباي أو فودافون كاش",
+            ],
+          },
+          {
+            slug: "google-one",
+            track: "family",
+            name: "Google One (2TB)",
+            subtitle: "مساحة سحابية خاصة",
+            badge: "وفّر 73%",
+            icon: "google",
+            officialPrice: 350,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 95 }],
+            guarantees: [
+              "مساحتك وملفاتك وصورك معزولة بخصوصية كاملة",
+              "تفعيل عبر دعوة Google Family الرسمية",
+              "لا أحد يطّلع على ملفات Drive أو بريدك",
+            ],
+          },
+          {
+            slug: "shahid-vip",
+            track: "family",
+            name: "Shahid VIP",
+            subtitle: "ملف مشاهدة مستقل",
+            badge: "وفّر 63%",
+            icon: "shahid",
+            officialPrice: 200,
+            tiers: [{ key: "monthly", label: "شهري", periodText: "/ شهر", price: 75 }],
+            guarantees: [
+              "مشاهدة بدقة عالية بدون إعلانات",
+              "تفعيل سريع ودعم مباشر عبر واتساب",
+              "تجديد شهري مرن بالجنيه المصري",
+            ],
+          },
+          {
+            slug: "claude-team",
+            track: "ai",
+            name: "Claude Team",
+            subtitle: "مقعد رسمي خاص",
+            badge: "بدون فيزا دولية",
+            icon: "claude",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 240 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 450 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1450 },
+            ],
+            guarantees: [
+              "دعوة Workspace رسمية على إيميلك الشخصي",
+              "حدود استخدام أعلى + خصوصية عدم التدريب على بياناتك",
+              "دفع بالجنيه عبر إنستاباي أو فودافون كاش",
+            ],
+          },
+          {
+            slug: "chatgpt-business",
+            track: "ai",
+            name: "ChatGPT Business",
+            subtitle: "مساحة عمل معزولة",
+            badge: "بدون فيزا دولية",
+            icon: "chatgpt",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 220 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 420 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1350 },
+            ],
+            guarantees: [
+              "حساب Workspace رسمي بدون مشاركة محادثاتك",
+              "استبعاد تلقائي لبياناتك من تدريب النماذج",
+              "خيار إيجار مؤقت أو اشتراك شهري كامل",
+            ],
+          },
+          {
+            slug: "cursor-teams",
+            track: "ai",
+            name: "Cursor Teams",
+            subtitle: "محرر أكواد AI",
+            badge: "بدون فيزا دولية",
+            icon: "cursor",
+            defaultTier: "7d",
+            tiers: [
+              { key: "3d", label: "3 أيام", periodText: "/ إيجار 3 أيام", price: 290 },
+              { key: "7d", label: "7 أيام", periodText: "/ إيجار أسبوع", price: 550 },
+              { key: "monthly", label: "شهري", periodText: "/ شهر كامل", price: 1850 },
+            ],
+            guarantees: [
+              "تفعيل مقعد رسمي على إيميلك في Cursor Teams",
+              "مثالي للمشاريع والـ Sprints بدون التزام شهري",
+              "خصوصية الكود مفعّلة بالكامل",
+            ],
+          },
+        ];
+
+        const SERVICE_ICONS = {
+          youtube: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5v-5Z" fill="currentColor" stroke="none"/></svg>`,
+          spotify: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 9.8c3.2-.9 6.6-.6 9.3.8"/><path d="M8.3 12.8c2.6-.7 5.2-.4 7.4.7"/><path d="M9.2 15.6c1.9-.5 3.8-.3 5.4.5"/></svg>`,
+          google: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.7 4.2 4.2 0 0 0 7 18Z"/></svg>`,
+          shahid: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8"/><path d="m10.5 8.5 4.5 2.5-4.5 2.5v-5Z"/></svg>`,
+          claude: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>`,
+          chatgpt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 1 4.2 6 4.5 4.5 0 0 1 1.6 7.4A4.5 4.5 0 0 1 12 21a4.5 4.5 0 0 1-5.8-4.6A4.5 4.5 0 0 1 7.8 9 4.5 4.5 0 0 1 12 3Z"/><circle cx="12" cy="12" r="2.2"/></svg>`,
+          cursor: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 7 16 2.5-6.5L21 11 5 4Z"/></svg>`,
+        };
+
+        const selectedTiers = {};
+        PLANS.forEach((plan) => {
+          selectedTiers[plan.slug] = plan.defaultTier || plan.tiers[0].key;
+        });
+
+        const familyGrid = document.getElementById("familyGrid");
+        const aiGrid = document.getElementById("aiGrid");
+        const sectionFamily = document.getElementById("sectionFamily");
+        const sectionAi = document.getElementById("sectionAi");
+        const floatingNav = document.getElementById("floatingNav");
+        const sheetBackdrop = document.getElementById("sheetBackdrop");
+        const sheetPanel = document.getElementById("sheetPanel");
+        const sheetBody = document.getElementById("sheetBody");
+        const toastEl = document.getElementById("toast");
+
+        const formatPrice = (value) => value.toLocaleString("en-US");
+
+        const getSelectedTier = (plan) =>
+          plan.tiers.find((t) => t.key === selectedTiers[plan.slug]) || plan.tiers[0];
+
+        const createCardHTML = (plan) => {
+          const activeTier = getSelectedTier(plan);
+          const isAi = plan.track === "ai";
+          const badgeClass = isAi ? "badge-track" : "badge-save";
+
+          const durationHTML = isAi
+            ? `<div class="duration-switch" role="group" aria-label="اختر المدة لـ ${plan.name}">
+                ${plan.tiers
+                  .map(
+                    (tier) => `
+                  <button
+                    type="button"
+                    class="duration-btn"
+                    data-plan="${plan.slug}"
+                    data-tier="${tier.key}"
+                    aria-pressed="${tier.key === activeTier.key ? "true" : "false"}"
+                  >${tier.label}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          const compareHTML = plan.officialPrice
+            ? `<span class="price-compare">${formatPrice(plan.officialPrice)} ج.م</span>`
+            : "";
+
+          return `
+            <article class="plan-card" data-slug="${plan.slug}">
+              <div class="plan-top">
+                <div class="plan-identity">
+                  <span class="service-tile">${SERVICE_ICONS[plan.icon] || ""}</span>
+                  <div class="plan-titles">
+                    <h3 class="plan-name">${plan.name}</h3>
+                    <p class="plan-tagline">${plan.subtitle}</p>
+                  </div>
+                </div>
+                <span class="${badgeClass}">${plan.badge}</span>
+              </div>
+
+              ${durationHTML}
+
+              <div class="plan-pricing">
+                <div class="price-row">
+                  <div class="price-main">
+                    <span class="price-amount" data-price-for="${plan.slug}">${formatPrice(activeTier.price)}</span>
+                    <span class="price-currency">ج.م</span>
+                    <span class="price-period" data-period-for="${plan.slug}">${activeTier.periodText}</span>
+                  </div>
+                  ${compareHTML}
+                </div>
+                <div class="plan-privacy">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span>دعوة رسمية على إيميلك الشخصي</span>
+                </div>
+              </div>
+
+              <div class="plan-actions">
+                <button type="button" class="btn-primary" data-action="checkout" data-slug="${plan.slug}">
+                  <span>اشترك الآن</span>
+                </button>
+                <button type="button" class="btn-ghost-glass" data-action="details" data-slug="${plan.slug}">
+                  <span>التفاصيل</span>
+                </button>
+              </div>
+            </article>
+          `;
+        };
+
+        const renderCatalog = () => {
+          familyGrid.innerHTML = PLANS.filter((p) => p.track === "family").map(createCardHTML).join("");
+          aiGrid.innerHTML = PLANS.filter((p) => p.track === "ai").map(createCardHTML).join("");
+        };
+
+        const updateCardTier = (slug, tierKey) => {
+          const plan = PLANS.find((p) => p.slug === slug);
+          if (!plan) return;
+          selectedTiers[slug] = tierKey;
+          const tier = getSelectedTier(plan);
+
+          const priceEl = document.querySelector(`[data-price-for="${slug}"]`);
+          const periodEl = document.querySelector(`[data-period-for="${slug}"]`);
+          if (priceEl) priceEl.textContent = formatPrice(tier.price);
+          if (periodEl) periodEl.textContent = tier.periodText;
+
+          document.querySelectorAll(`.duration-btn[data-plan="${slug}"]`).forEach((btn) => {
+            btn.setAttribute("aria-pressed", btn.dataset.tier === tierKey ? "true" : "false");
+          });
+        };
+
+        // Toast helper
+        let toastTimer;
+        const showToast = (message) => {
+          toastEl.textContent = message;
+          toastEl.classList.add("is-visible");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove("is-visible");
+          }, 2600);
+        };
+
+        // Sheet Management
+        let lastTriggerEl = null;
+
+        const closeSheet = () => {
+          sheetBackdrop.classList.remove("is-open");
+          sheetPanel.classList.remove("is-open");
+          setTimeout(() => {
+            if (!sheetPanel.classList.contains("is-open")) {
+              sheetPanel.hidden = true;
+            }
+          }, 280);
+          if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+            lastTriggerEl.focus();
+          }
+        };
+
+        const openSheetWithHTML = (html, triggerEl = null) => {
+          lastTriggerEl = triggerEl || document.activeElement;
+          sheetBody.innerHTML = html;
+          sheetPanel.hidden = false;
+          requestAnimationFrame(() => {
+            sheetBackdrop.classList.add("is-open");
+            sheetPanel.classList.add("is-open");
+            const closeBtn = sheetPanel.querySelector(".sheet-close");
+            if (closeBtn) closeBtn.focus();
+          });
+        };
+
+        const openPlanSheet = (slug, triggerEl) => {
+          const plan = PLANS.find((p) => p.slug === slug);
+          if (!plan) return;
+          const activeTier = getSelectedTier(plan);
+          const isAi = plan.track === "ai";
+
+          const tierButtons = isAi
+            ? `<div class="duration-switch" style="margin-top: 12px;" role="group" aria-label="اختر المدة">
+                ${plan.tiers
+                  .map(
+                    (tier) => `
+                  <button
+                    type="button"
+                    class="duration-btn sheet-tier-btn"
+                    data-sheet-plan="${plan.slug}"
+                    data-sheet-tier="${tier.key}"
+                    aria-pressed="${tier.key === activeTier.key ? "true" : "false"}"
+                  >${tier.label}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          const guaranteesHTML = plan.guarantees
+            .map(
+              (item) => `
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>${item}</span>
+              </li>`
+            )
+            .join("");
+
+          openSheetWithHTML(
+            `
+            <div class="sheet-head">
+              <div class="plan-identity">
+                <span class="service-tile">${SERVICE_ICONS[plan.icon] || ""}</span>
+                <div>
+                  <h2 id="sheetTitle" class="plan-name" style="font-size:1.15rem">${plan.name}</h2>
+                  <p class="plan-tagline">${plan.subtitle} · ${plan.badge}</p>
+                </div>
+              </div>
+              <button type="button" class="sheet-close" aria-label="إغلاق">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            ${tierButtons}
+
+            <ul class="sheet-guarantees">
+              ${guaranteesHTML}
+            </ul>
+
+            <div class="sheet-summary">
+              <span style="font-size:0.875rem;color:var(--ink-secondary)">الإجمالي المطلوب</span>
+              <div class="price-main">
+                <span class="price-amount" id="sheetPriceAmount">${formatPrice(activeTier.price)}</span>
+                <span class="price-currency">ج.م</span>
+                <span class="price-period" id="sheetPricePeriod">${activeTier.periodText}</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" style="width:100%" id="proceedCheckoutBtn" data-slug="${plan.slug}">
+              <span>المتابعة لإدخال الإيميل والدفع</span>
+            </button>
+          `,
+            triggerEl
+          );
+        };
+
+        const openOwnerSheet = (triggerEl) => {
+          openSheetWithHTML(
+            `
+            <div class="sheet-head">
+              <div>
+                <h2 id="sheetTitle" style="margin:0;font-size:1.125rem;font-weight:700">شارك باقتك واكسب</h2>
+                <p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted)">معاينة سريعة لنموذج انتظار المُلاك</p>
+              </div>
+              <button type="button" class="sheet-close" aria-label="إغلاق">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form id="ownerPreviewForm">
+              <div class="field-group">
+                <label class="field-label" for="ownerService">اسم الباقة العائلية</label>
+                <input id="ownerService" class="field-input" type="text" placeholder="مثال: YouTube Premium Family" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="ownerSeats">عدد المقاعد الفاضية</label>
+                <input id="ownerSeats" class="field-input" type="number" min="1" max="5" value="2" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="ownerPhone">رقم الواتساب</label>
+                <input id="ownerPhone" class="field-input" type="tel" dir="ltr" placeholder="010XXXXXXXX" required />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;margin-top:8px">
+                <span>تسجيل المقاعد</span>
+              </button>
+            </form>
+          `,
+            triggerEl
+          );
+        };
+
+        const openTrackSheet = (triggerEl) => {
+          openSheetWithHTML(
+            `
+            <div class="sheet-head">
+              <div>
+                <h2 id="sheetTitle" style="margin:0;font-size:1.125rem;font-weight:700">تتبع طلبي</h2>
+                <p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted)">معاينة الدخول السريع لحالة الاشتراك</p>
+              </div>
+              <button type="button" class="sheet-close" aria-label="إغلاق">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form id="trackPreviewForm">
+              <div class="field-group">
+                <label class="field-label" for="trackCode">رقم الطلب أو رقم الواتساب</label>
+                <input id="trackCode" class="field-input" type="text" dir="ltr" placeholder="QSM-1042 أو 010XXXXXXXX" required />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;margin-top:8px">
+                <span>عرض حالة الطلب</span>
+              </button>
+            </form>
+          `,
+            triggerEl
+          );
+        };
+
+        // Track Filter Tabs
+        const setTrackFilter = (track) => {
+          document.querySelectorAll(".track-tab").forEach((tab) => {
+            tab.setAttribute("aria-selected", tab.dataset.track === track ? "true" : "false");
+          });
+
+          if (track === "all") {
+            sectionFamily.hidden = false;
+            sectionAi.hidden = false;
+          } else if (track === "family") {
+            sectionFamily.hidden = false;
+            sectionAi.hidden = true;
+          } else {
+            sectionFamily.hidden = true;
+            sectionAi.hidden = false;
+          }
+        };
+
+        // Theme Management (Light default)
+        const applyTheme = (theme) => {
+          document.documentElement.setAttribute("data-theme", theme);
+          try {
+            localStorage.setItem("qisma-proto-theme", theme);
+          } catch (_) {}
+        };
+
+        try {
+          const savedTheme = localStorage.getItem("qisma-proto-theme");
+          if (savedTheme === "dark" || savedTheme === "light") {
+            applyTheme(savedTheme);
+          }
+        } catch (_) {}
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+          const current = document.documentElement.getAttribute("data-theme") || "light";
+          applyTheme(current === "light" ? "dark" : "light");
+        });
+
+        // Sticky Scroll State for Floating Glass Navbar
+        const onScroll = () => {
+          floatingNav.classList.toggle("is-scrolled", window.scrollY > 14);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        // Delegated Clicks
+        document.addEventListener("click", (event) => {
+          const trackTab = event.target.closest(".track-tab");
+          if (trackTab) {
+            setTrackFilter(trackTab.dataset.track);
+            return;
+          }
+
+          const durationBtn = event.target.closest(".duration-btn[data-plan]");
+          if (durationBtn) {
+            updateCardTier(durationBtn.dataset.plan, durationBtn.dataset.tier);
+            return;
+          }
+
+          const sheetTierBtn = event.target.closest(".sheet-tier-btn");
+          if (sheetTierBtn) {
+            const slug = sheetTierBtn.dataset.sheetPlan;
+            const tierKey = sheetTierBtn.dataset.sheetTier;
+            updateCardTier(slug, tierKey);
+            const plan = PLANS.find((p) => p.slug === slug);
+            const tier = getSelectedTier(plan);
+            const sheetPrice = document.getElementById("sheetPriceAmount");
+            const sheetPeriod = document.getElementById("sheetPricePeriod");
+            if (sheetPrice) sheetPrice.textContent = formatPrice(tier.price);
+            if (sheetPeriod) sheetPeriod.textContent = tier.periodText;
+            document.querySelectorAll(".sheet-tier-btn").forEach((b) => {
+              b.setAttribute("aria-pressed", b.dataset.sheetTier === tierKey ? "true" : "false");
+            });
+            return;
+          }
+
+          const actionBtn = event.target.closest("[data-action]");
+          if (actionBtn) {
+            openPlanSheet(actionBtn.dataset.slug, actionBtn);
+            return;
+          }
+
+          const sheetTrigger = event.target.closest("[data-open-sheet]");
+          if (sheetTrigger) {
+            if (sheetTrigger.dataset.openSheet === "owner") openOwnerSheet(sheetTrigger);
+            if (sheetTrigger.dataset.openSheet === "track") openTrackSheet(sheetTrigger);
+            return;
+          }
+
+          if (event.target.closest(".sheet-close") || event.target === sheetBackdrop) {
+            closeSheet();
+            return;
+          }
+
+          const proceedBtn = event.target.closest("#proceedCheckoutBtn");
+          if (proceedBtn) {
+            const plan = PLANS.find((p) => p.slug === proceedBtn.dataset.slug);
+            const tier = getSelectedTier(plan);
+            closeSheet();
+            showToast(`الانتقال إلى الدفع: ${plan.name} (${tier.label} — ${formatPrice(tier.price)} ج.م)`);
+          }
+        });
+
+        document.addEventListener("submit", (event) => {
+          if (event.target.id === "ownerPreviewForm") {
+            event.preventDefault();
+            closeSheet();
+            showToast("تم تسجيل بيانات باقتك بنجاح (معاينة النموذج)");
+          } else if (event.target.id === "trackPreviewForm") {
+            event.preventDefault();
+            closeSheet();
+            showToast("سيفتح رابط تتبع الطلب في المرحلة التالية (Feature #4)");
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && sheetPanel.classList.contains("is-open")) {
+            closeSheet();
+          }
+        });
+
+        renderCatalog();
+      })();
+    </script>
+  </body>
+</html>

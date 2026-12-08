@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Qisma (قِسمة) — Semantic Design Tokens (Variant 2: Near-White Pearl Glass)
+   Designed for 1:1 migration into src/app/globals.css if Variant 2 is chosen.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: "Instrument Sans", "Readex Pro", system-ui, -apple-system, sans-serif;
+  --font-num: "Instrument Sans", "Readex Pro", sans-serif;
+
+  /* Near-White Pearl Canvas (Ultra-Subtle Refraction) */
+  --canvas-bg: #F8FAF9;
+  --canvas-soft: #FFFFFF;
+  --mesh-1: rgba(0, 185, 130, 0.065);
+  --mesh-2: rgba(15, 23, 42, 0.035);
+  --mesh-3: rgba(186, 244, 218, 0.18);
+
+  /* 3 Crisp White-on-Pearl Glass Tiers */
+  --glass-card-bg: rgba(255, 255, 255, 0.78);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.92);
+  --glass-card-blur: blur(18px) saturate(140%);
+  --glass-card-border: rgba(15, 23, 42, 0.075);
+  --glass-card-outline: rgba(255, 255, 255, 0.85);
+  --glass-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-card-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 30px -12px rgba(15, 23, 42, 0.08);
+  --glass-card-shadow-hover:
+    0 4px 10px rgba(15, 23, 42, 0.06),
+    0 20px 42px -14px rgba(15, 23, 42, 0.12);
+
+  --glass-nav-bg: rgba(255, 255, 255, 0.84);
+  --glass-nav-scrolled-bg: rgba(255, 255, 255, 0.94);
+  --glass-nav-blur: blur(24px) saturate(160%);
+  --glass-nav-shadow:
+    0 4px 20px -4px rgba(15, 23, 42, 0.07),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --glass-nav-shadow-scrolled:
+    0 12px 36px -8px rgba(15, 23, 42, 0.12),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+
+  --glass-sheet-bg: rgba(255, 255, 255, 0.94);
+  --glass-sheet-blur: blur(28px) saturate(160%);
+  --glass-scrim: rgba(15, 23, 42, 0.34);
+
+  /* Sub-surfaces & Authentic Icon Tiles */
+  --surface-subtle: #F1F5F3;
+  --surface-rail: rgba(15, 23, 42, 0.045);
+  --surface-pill-active: #FFFFFF;
+  --surface-icon-tile: #FFFFFF;
+  --icon-tile-border: rgba(15, 23, 42, 0.08);
+  --icon-tile-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  /* 4-Level Typographic Color Hierarchy */
+  --ink-primary: #0F172A;      /* L1: Headlines, Plan Names, Big Prices */
+  --ink-secondary: #475569;    /* L2: Body Subtitles, Guarantees, Active Nav */
+  --ink-muted: #64748B;        /* L3: Taglines, Periods, Section Notes, Footer */
+  --ink-faint: #94A3B8;        /* L3b: Strikethrough Official Prices */
+
+  /* Level 4: Intentional Signal Accents & Signature Deep Jade CTA */
+  --cta-bg: #093D38;
+  --cta-hover: #0D524B;
+  --cta-ink: #FFFFFF;
+  --accent: #00875A;
+  --accent-bright: #00B982;
+  --mint-soft: #E6F9F0;
+  --mint-border: rgba(0, 185, 130, 0.28);
+  --mint-ink: #065F46;
+  --track-badge-bg: #F1F5F9;
+  --track-badge-border: rgba(15, 23, 42, 0.09);
+  --track-badge-ink: #334155;
+  --focus-ring: rgba(0, 135, 90, 0.35);
+
+  /* Spacing (4pt Base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  /* Motion & Layers */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-sticky: 30;
+  --z-dock: 40;
+  --z-scrim: 50;
+  --z-sheet: 60;
+  --z-toast: 70;
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Obsidian-Slate Canvas */
+  --canvas-bg: #0A1014;
+  --canvas-soft: #0E161B;
+  --mesh-1: rgba(0, 185, 130, 0.11);
+  --mesh-2: rgba(56, 189, 248, 0.04);
+  --mesh-3: rgba(16, 59, 53, 0.24);
+
+  --glass-card-bg: rgba(18, 28, 34, 0.72);
+  --glass-card-hover-bg: rgba(24, 37, 45, 0.86);
+  --glass-card-blur: blur(20px) saturate(145%);
+  --glass-card-border: rgba(226, 232, 240, 0.10);
+  --glass-card-outline: rgba(226, 232, 240, 0.05);
+  --glass-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-card-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.26),
+    0 14px 36px -14px rgba(0, 0, 0, 0.48);
+  --glass-card-shadow-hover:
+    0 6px 16px rgba(0, 0, 0, 0.34),
+    0 22px 44px -14px rgba(0, 0, 0, 0.62);
+
+  --glass-nav-bg: rgba(15, 24, 30, 0.82);
+  --glass-nav-scrolled-bg: rgba(15, 24, 30, 0.92);
+  --glass-nav-blur: blur(24px) saturate(160%);
+  --glass-nav-shadow:
+    0 6px 24px -4px rgba(0, 0, 0, 0.42);
+  --glass-nav-shadow-scrolled:
+    0 14px 38px -8px rgba(0, 0, 0, 0.60);
+
+  --glass-sheet-bg: rgba(16, 26, 32, 0.94);
+  --glass-sheet-blur: blur(28px) saturate(160%);
+  --glass-scrim: rgba(2, 6, 9, 0.68);
+
+  --surface-subtle: rgba(30, 44, 52, 0.76);
+  --surface-rail: rgba(226, 232, 240, 0.06);
+  --surface-pill-active: rgba(38, 54, 64, 0.96);
+  --surface-icon-tile: rgba(255, 255, 255, 0.08);
+  --icon-tile-border: rgba(226, 232, 240, 0.14);
+  --icon-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --border-subtle: rgba(226, 232, 240, 0.10);
+  --border-strong: rgba(226, 232, 240, 0.20);
+
+  /* 4-Level Dark Typographic Hierarchy */
+  --ink-primary: #F8FAFC;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+  --ink-faint: #64748B;
+
+  --cta-bg: #34D399;
+  --cta-hover: #4EE3AC;
+  --cta-ink: #052E25;
+  --accent: #34D399;
+  --accent-bright: #34D399;
+  --mint-soft: rgba(52, 211, 153, 0.14);
+  --mint-border: rgba(52, 211, 153, 0.28);
+  --mint-ink: #A7F3D0;
+  --track-badge-bg: rgba(148, 163, 184, 0.12);
+  --track-badge-border: rgba(148, 163, 184, 0.20);
+  --track-badge-ink: #CBD5E1;
+  --focus-ring: rgba(52, 211, 153, 0.42);
+}
