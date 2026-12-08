@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796707937686,
+      "tag": "0000_gigantic_mantis",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796707958910,
+      "tag": "0001_revoke_public_api_grants",
+      "breakpoints": true
+    }
+  ]
+}

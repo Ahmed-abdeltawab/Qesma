@@ -3,16 +3,25 @@ import * as dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set in the environment");
+const connectionUrl =
+  process.env.DATABASE_URL_DIRECT || process.env.DATABASE_URL;
+
+if (!connectionUrl) {
+  throw new Error("DATABASE_URL_DIRECT or DATABASE_URL must be set");
 }
 
 export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",
+  schemaFilter: ["public"],
+  entities: {
+    roles: {
+      provider: "supabase",
+    },
+  },
   dbCredentials: {
-    url: process.env.DATABASE_URL,
+    url: connectionUrl,
   },
   strict: true,
   verbose: true,
