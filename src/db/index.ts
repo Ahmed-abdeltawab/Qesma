@@ -1,13 +1,31 @@
-import { Pool } from "pg";
+import "server-only";
 import { drizzle } from "drizzle-orm/node-postgres";
+import type { Pool } from "pg";
+import { getDbEnv } from "@/lib/env";
+import { createPgPool } from "./pool";
 import * as schema from "./schema";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set in the environment");
+declare global {
+  var __qismaPgPool: Pool | undefined;
 }
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+export function getPool(): Pool {
+  if (process.env.NODE_ENV !== "production" && globalThis.__qismaPgPool) {
+    return globalThis.__qismaPgPool;
+  }
 
-export const db = drizzle(pool, { schema });
+  const { DATABASE_URL, SUPABASE_CA_CERT } = getDbEnv();
+  const pool = createPgPool(DATABASE_URL, SUPABASE_CA_CERT);
+
+  if (process.env.NODE_ENV !== "production") {
+    globalThis.__qismaPgPool = pool;
+  }
+
+  return pool;
+}
+
+export function getDb() {
+  return drizzle(getPool(), { schema });
+}
+
+export type Database = ReturnType<typeof getDb>;

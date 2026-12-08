@@ -6,7 +6,13 @@
     "dev": "next dev -p 4827",
     "build": "next build",
     "start": "next start -p 4827",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --env-file=.env.local src/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:setup-storage": "tsx --env-file=.env.local src/db/setup-storage.ts",
+    "db:cleanup-receipts": "tsx --env-file=.env.local src/db/cleanup-receipts.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,6 +31,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
+    "server-only": "^0.0.1",
     "shadcn": "^4.23.1",
     "sonner": "^2.0.8",
     "tw-animate-css": "^1.4.0",
