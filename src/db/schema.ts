@@ -166,6 +166,8 @@ export const orders = pgTable(
     index("orders_status_created_idx").on(t.status, t.createdAt),
     index("orders_customer_whatsapp_idx").on(t.customerWhatsappE164),
     index("orders_plan_id_idx").on(t.planId),
+    index("orders_plan_tier_plan_idx").on(t.planTierId, t.planId),
+    index("orders_renewal_of_order_idx").on(t.renewalOfOrderId),
     index("orders_active_expires_at_idx")
       .on(t.expiresAt)
       .where(sql`${t.status} = 'active'`),
@@ -265,6 +267,7 @@ export const funnelEvents = pgTable(
   (t) => [
     index("funnel_events_type_created_idx").on(t.eventType, t.createdAt),
     index("funnel_events_plan_slug_idx").on(t.planSlug),
+    index("funnel_events_order_id_idx").on(t.orderId),
     check(
       "funnel_events_type_check",
       sql`${t.eventType} IN ('plan_viewed', 'checkout_started', 'receipt_uploaded', 'owner_waitlist_submitted', 'whatsapp_clicked', 'tracking_viewed')`

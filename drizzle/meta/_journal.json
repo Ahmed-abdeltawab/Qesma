@@ -15,6 +15,13 @@
       "when": 1796707958910,
       "tag": "0001_revoke_public_api_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797193760918,
+      "tag": "0002_quiet_newton_destine",
+      "breakpoints": true
     }
   ]
 }

@@ -69,7 +69,7 @@ export function PlanDetailsSheet({
             <div
               role="group"
               aria-label="اختر المدة"
-              className="mt-3 grid grid-cols-3 gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
+              className="mt-3 grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
             >
               {plan.tiers.map((tier) => {
                 const isPressed = tier.tierKey === activeTier.tierKey;

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
@@ -72,7 +73,7 @@ export function PlanCard({
         <div
           role="group"
           aria-label={`اختر المدة لـ ${plan.name}`}
-          className="grid grid-cols-3 gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
+          className="grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
         >
           {plan.tiers.map((tier) => {
             const isPressed = tier.tierKey === activeTier.tierKey;
@@ -134,13 +135,12 @@ export function PlanCard({
       </div>
 
       <div className="mt-auto flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onOpenDetails(plan.slug)}
-          className="qisma-btn-primary flex-1"
+        <Link
+          href={`/checkout?plan=${encodeURIComponent(plan.slug)}&tier=${encodeURIComponent(activeTier.tierKey)}`}
+          className="qisma-btn-primary flex-1 no-underline"
         >
           <span>اشترك الآن</span>
-        </button>
+        </Link>
         <button
           type="button"
           onClick={() => onOpenDetails(plan.slug)}
