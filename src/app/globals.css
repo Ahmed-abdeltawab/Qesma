@@ -129,6 +129,9 @@
   --status-pending-bg: #fef3c7;
   --status-pending-border: rgba(217, 119, 6, 0.28);
   --status-pending-ink: #92400e;
+  --status-info-bg: rgba(14, 116, 144, 0.08);
+  --status-info-border: rgba(14, 116, 144, 0.24);
+  --status-info-ink: #0e7490;
 
   /* Spacing (4pt Base) */
   --space-1: 4px;
@@ -258,6 +261,9 @@
   --status-pending-bg: rgba(245, 158, 11, 0.15);
   --status-pending-border: rgba(251, 191, 36, 0.32);
   --status-pending-ink: #fde68a;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-info-border: rgba(56, 189, 248, 0.28);
+  --status-info-ink: #7dd3fc;
 
   /* shadcn/ui Semantic Mapping (Dark) */
   --background: var(--canvas-bg);

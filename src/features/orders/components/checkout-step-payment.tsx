@@ -4,10 +4,10 @@ import * as React from "react";
 import { Check, Copy, Info } from "lucide-react";
 import { toast } from "sonner";
 import type { PaymentMethod } from "@/db/schema";
+import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { PublicPaymentConfig } from "../types";
-import { copyToClipboard } from "./clipboard";
 
 interface CheckoutStepPaymentProps {
   paymentMethod: PaymentMethod;

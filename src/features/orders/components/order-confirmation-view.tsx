@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Check, Clock3, Copy, MessageCircle, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
+import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import type { CreatedOrderDto, PublicPaymentConfig } from "../types";
-import { copyToClipboard } from "./clipboard";
 
 interface OrderConfirmationViewProps {
   order: CreatedOrderDto;
