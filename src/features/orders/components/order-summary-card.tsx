@@ -26,10 +26,13 @@ export function OrderSummaryCard({
 }: OrderSummaryCardProps) {
   const isAi = activePlan.track === "ai";
   const hasMultipleTiers = activePlan.tiers.length > 1;
-  const savedAmount =
-    activePlan.officialMonthlyPriceEgp !== null
-      ? Math.max(0, activePlan.officialMonthlyPriceEgp - activeTier.priceEgp)
-      : null;
+  const isMonthlyComparison =
+    activeTier.tierKey === "monthly" &&
+    activePlan.officialMonthlyPriceEgp !== null &&
+    activePlan.officialMonthlyPriceEgp > activeTier.priceEgp;
+  const savedAmount = isMonthlyComparison
+    ? (activePlan.officialMonthlyPriceEgp ?? 0) - activeTier.priceEgp
+    : null;
 
   return (
     <aside
@@ -99,7 +102,7 @@ export function OrderSummaryCard({
               <div
                 role="group"
                 aria-label="تغيير المدة"
-                className="grid grid-cols-3 gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
+                className="grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
               >
                 {activePlan.tiers.map((tier) => {
                   const isPressed = tier.tierKey === activeTier.tierKey;
@@ -134,8 +137,10 @@ export function OrderSummaryCard({
             </span>
           </div>
 
-          {activePlan.officialMonthlyPriceEgp !== null &&
-            savedAmount !== null && (
+          {isMonthlyComparison &&
+            activePlan.officialMonthlyPriceEgp !== null &&
+            savedAmount !== null &&
+            savedAmount > 0 && (
               <>
                 <div className="flex items-center justify-between gap-2 text-sm text-(--ink-secondary)">
                   <span>السعر الرسمي الشهري</span>

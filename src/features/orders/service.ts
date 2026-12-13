@@ -1,8 +1,8 @@
 import "server-only";
-import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { funnelEvents, orderStatusEvents, orders } from "@/db/schema";
 import {
+  formatEgp,
   generateOrderCode,
   generateTrackingToken,
   normalizeEgyptPhone,
@@ -14,16 +14,24 @@ import {
   uploadReceiptToStorage,
   validateAndPrepareReceipt,
 } from "./receipt-storage";
-import { createOrderFieldsSchema } from "./schemas";
+import {
+  createOrderFieldsSchema,
+  type CreateOrderFieldsInput,
+} from "./schemas";
 import type { CreatedOrderDto, OrderFieldErrors } from "./types";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
+const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
 const ORDER_CODE_MAX_ATTEMPTS = 3;
 
 const rateLimitStore = new Map<string, number[]>();
+const idempotencyStore = new Map<
+  string,
+  { expiresAt: number; promise: Promise<CreatedOrderDto> }
+>();
 
-export function checkOrderRateLimit(ip: string): boolean {
+export function checkOrderRateLimit(clientKey: string): boolean {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
 
@@ -38,33 +46,47 @@ export function checkOrderRateLimit(ip: string): boolean {
     }
   }
 
-  const recent = (rateLimitStore.get(ip) ?? []).filter((t) => t > windowStart);
+  const recent = (rateLimitStore.get(clientKey) ?? []).filter(
+    (t) => t > windowStart
+  );
   if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    rateLimitStore.set(ip, recent);
+    rateLimitStore.set(clientKey, recent);
     return false;
   }
 
   recent.push(now);
-  rateLimitStore.set(ip, recent);
+  rateLimitStore.set(clientKey, recent);
   return true;
+}
+
+function pruneIdempotencyStore(now: number): void {
+  if (idempotencyStore.size <= 1000) return;
+  for (const [key, entry] of idempotencyStore.entries()) {
+    if (entry.expiresAt <= now) {
+      idempotencyStore.delete(key);
+    }
+  }
 }
 
 export class OrderServiceError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fieldErrors?: OrderFieldErrors;
+  readonly currentAmountEgp?: number;
 
   constructor(
     status: number,
     code: string,
     message: string,
-    fieldErrors?: OrderFieldErrors
+    fieldErrors?: OrderFieldErrors,
+    currentAmountEgp?: number
   ) {
     super(message);
     this.name = "OrderServiceError";
     this.status = status;
     this.code = code;
     this.fieldErrors = fieldErrors;
+    this.currentAmountEgp = currentAmountEgp;
   }
 }
 
@@ -89,11 +111,184 @@ function isUniqueOrderCodeViolation(err: unknown): boolean {
   );
 }
 
+async function executeCreateOrder(
+  fields: CreateOrderFieldsInput,
+  normalizedPhone: string,
+  receiptEntry: File
+): Promise<CreatedOrderDto> {
+  let preparedReceipt;
+  try {
+    preparedReceipt = await validateAndPrepareReceipt(receiptEntry);
+  } catch (err) {
+    if (err instanceof ReceiptValidationError) {
+      throw new OrderServiceError(
+        err.status,
+        err.status === 413 ? "RECEIPT_TOO_LARGE" : "INVALID_RECEIPT",
+        err.message,
+        { receipt: err.message }
+      );
+    }
+    throw err;
+  }
+
+  const activeSelection = await getActivePlanAndTierForOrder(
+    fields.planSlug,
+    fields.tierKey
+  );
+
+  if (!activeSelection) {
+    throw new OrderServiceError(
+      404,
+      "PLAN_OR_TIER_NOT_FOUND",
+      "الباقة أو المدة المختارة غير متاحة حالياً."
+    );
+  }
+
+  if (
+    fields.expectedAmountEgp !== undefined &&
+    fields.expectedAmountEgp !== activeSelection.tier.priceEgp
+  ) {
+    throw new OrderServiceError(
+      409,
+      "PRICE_MISMATCH",
+      `تم تحديث سعر هذه الباقة إلى ${formatEgp(activeSelection.tier.priceEgp)} ج.م. يرجى مراجعة المبلغ الجديد قبل إتمام التحويل.`,
+      undefined,
+      activeSelection.tier.priceEgp
+    );
+  }
+
+  const db = getDb();
+
+  await uploadReceiptToStorage(
+    preparedReceipt.storagePath,
+    preparedReceipt.buffer,
+    preparedReceipt.contentType
+  );
+
+  try {
+    const { plan, tier } = activeSelection;
+    const trackingToken = generateTrackingToken();
+    const sessionId = fields.sessionId || `srv_${crypto.randomUUID()}`;
+
+    let createdOrder:
+      | {
+          id: string;
+          orderCode: string;
+          trackingToken: string;
+          status: CreatedOrderDto["status"];
+          planNameSnapshot: string;
+          tierLabelSnapshot: string;
+          durationDaysSnapshot: number;
+          amountEgp: number;
+          paymentMethod: CreatedOrderDto["paymentMethod"];
+          customerEmail: string;
+          customerWhatsappE164: string;
+          createdAt: Date;
+        }
+      | undefined;
+
+    for (let attempt = 1; attempt <= ORDER_CODE_MAX_ATTEMPTS; attempt += 1) {
+      const orderCode = generateOrderCode();
+      try {
+        createdOrder = await db.transaction(async (tx) => {
+          const [inserted] = await tx
+            .insert(orders)
+            .values({
+              orderCode,
+              trackingToken,
+              planId: plan.id,
+              planTierId: tier.id,
+              renewalOfOrderId: null,
+              planNameSnapshot: plan.name,
+              tierLabelSnapshot: tier.label,
+              durationDaysSnapshot: tier.durationDays,
+              amountEgp: tier.priceEgp,
+              unitCostEgpSnapshot: tier.unitCostEgp,
+              customerEmail: fields.customerEmail,
+              customerWhatsappE164: normalizedPhone,
+              paymentMethod: fields.paymentMethod,
+              receiptStoragePath: preparedReceipt.storagePath,
+              status: "pending_review",
+            })
+            .returning({
+              id: orders.id,
+              orderCode: orders.orderCode,
+              trackingToken: orders.trackingToken,
+              status: orders.status,
+              planNameSnapshot: orders.planNameSnapshot,
+              tierLabelSnapshot: orders.tierLabelSnapshot,
+              durationDaysSnapshot: orders.durationDaysSnapshot,
+              amountEgp: orders.amountEgp,
+              paymentMethod: orders.paymentMethod,
+              customerEmail: orders.customerEmail,
+              customerWhatsappE164: orders.customerWhatsappE164,
+              createdAt: orders.createdAt,
+            });
+
+          await tx.insert(orderStatusEvents).values({
+            orderId: inserted.id,
+            fromStatus: null,
+            toStatus: "pending_review",
+            note: "تم استلام الطلب وإيصال التحويل من العميل",
+          });
+
+          await tx.insert(funnelEvents).values({
+            eventType: "receipt_uploaded",
+            planSlug: plan.slug,
+            tierKey: tier.tierKey,
+            orderId: inserted.id,
+            sessionId,
+            metadata: {
+              paymentMethod: fields.paymentMethod,
+              amountEgp: tier.priceEgp,
+            },
+          });
+
+          return inserted;
+        });
+        break;
+      } catch (txErr) {
+        if (
+          isUniqueOrderCodeViolation(txErr) &&
+          attempt < ORDER_CODE_MAX_ATTEMPTS
+        ) {
+          continue;
+        }
+        throw txErr;
+      }
+    }
+
+    if (!createdOrder) {
+      throw new Error("Order creation failed after retry attempts");
+    }
+
+    return {
+      orderCode: createdOrder.orderCode,
+      trackingToken: createdOrder.trackingToken,
+      status: createdOrder.status,
+      planSlug: plan.slug,
+      planName: createdOrder.planNameSnapshot,
+      tierKey: tier.tierKey,
+      tierLabel: createdOrder.tierLabelSnapshot,
+      durationDays: createdOrder.durationDaysSnapshot,
+      amountEgp: createdOrder.amountEgp,
+      paymentMethod: createdOrder.paymentMethod,
+      customerEmail: createdOrder.customerEmail,
+      customerWhatsappE164: createdOrder.customerWhatsappE164,
+      createdAt: createdOrder.createdAt.toISOString(),
+    };
+  } catch (err) {
+    await deleteReceiptFromStorage(preparedReceipt.storagePath);
+    throw err;
+  }
+}
+
 export async function createOrderFromFormData(
   formData: FormData
 ): Promise<CreatedOrderDto> {
-  const rawRenewal = getFormString(formData, "renewalOfOrderId").trim();
   const rawSessionId = getFormString(formData, "sessionId").trim();
+  const rawExpectedAmount = getFormString(formData, "expectedAmountEgp").trim();
+  const rawIdempotencyKey = getFormString(formData, "idempotencyKey").trim();
 
   const parsedFields = createOrderFieldsSchema.safeParse({
     planSlug: getFormString(formData, "planSlug"),
@@ -101,8 +296,11 @@ export async function createOrderFromFormData(
     customerEmail: getFormString(formData, "customerEmail"),
     customerPhone: getFormString(formData, "customerPhone"),
     paymentMethod: getFormString(formData, "paymentMethod"),
+    expectedAmountEgp:
+      rawExpectedAmount.length > 0 ? rawExpectedAmount : undefined,
+    idempotencyKey:
+      rawIdempotencyKey.length >= 8 ? rawIdempotencyKey : undefined,
     sessionId: rawSessionId.length >= 4 ? rawSessionId : undefined,
-    renewalOfOrderId: rawRenewal.length > 0 ? rawRenewal : undefined,
   });
 
   if (!parsedFields.success) {
@@ -153,166 +351,33 @@ export async function createOrderFromFormData(
     );
   }
 
-  let preparedReceipt;
-  try {
-    preparedReceipt = await validateAndPrepareReceipt(receiptEntry);
-  } catch (err) {
-    if (err instanceof ReceiptValidationError) {
-      throw new OrderServiceError(
-        err.status,
-        err.status === 413 ? "RECEIPT_TOO_LARGE" : "INVALID_RECEIPT",
-        err.message,
-        { receipt: err.message }
-      );
-    }
+  const idempotencyKey = parsedFields.data.idempotencyKey;
+  if (!idempotencyKey) {
+    return executeCreateOrder(parsedFields.data, normalizedPhone, receiptEntry);
+  }
+
+  const now = Date.now();
+  pruneIdempotencyStore(now);
+
+  const compositeKey = `${parsedFields.data.sessionId || "anon"}:${idempotencyKey}`;
+  const existing = idempotencyStore.get(compositeKey);
+  if (existing && existing.expiresAt > now) {
+    return existing.promise;
+  }
+
+  const creationPromise = executeCreateOrder(
+    parsedFields.data,
+    normalizedPhone,
+    receiptEntry
+  ).catch((err) => {
+    idempotencyStore.delete(compositeKey);
     throw err;
-  }
+  });
 
-  const activeSelection = await getActivePlanAndTierForOrder(
-    parsedFields.data.planSlug,
-    parsedFields.data.tierKey
-  );
+  idempotencyStore.set(compositeKey, {
+    expiresAt: now + IDEMPOTENCY_TTL_MS,
+    promise: creationPromise,
+  });
 
-  if (!activeSelection) {
-    throw new OrderServiceError(
-      404,
-      "PLAN_OR_TIER_NOT_FOUND",
-      "الباقة أو المدة المختارة غير متاحة حالياً."
-    );
-  }
-
-  const db = getDb();
-
-  let validatedRenewalOrderId: string | null = null;
-  if (parsedFields.data.renewalOfOrderId) {
-    const existingRenewal = await db.query.orders.findFirst({
-      where: eq(orders.id, parsedFields.data.renewalOfOrderId),
-      columns: { id: true },
-    });
-    validatedRenewalOrderId = existingRenewal?.id ?? null;
-  }
-
-  await uploadReceiptToStorage(
-    preparedReceipt.storagePath,
-    preparedReceipt.buffer,
-    preparedReceipt.contentType
-  );
-
-  try {
-    const { plan, tier } = activeSelection;
-    const trackingToken = generateTrackingToken();
-    const sessionId =
-      parsedFields.data.sessionId || `srv_${crypto.randomUUID()}`;
-
-    let createdOrder:
-      | {
-          id: string;
-          orderCode: string;
-          trackingToken: string;
-          status: CreatedOrderDto["status"];
-          planNameSnapshot: string;
-          tierLabelSnapshot: string;
-          durationDaysSnapshot: number;
-          amountEgp: number;
-          paymentMethod: CreatedOrderDto["paymentMethod"];
-          customerEmail: string;
-          customerWhatsappE164: string;
-          createdAt: Date;
-        }
-      | undefined;
-
-    for (let attempt = 1; attempt <= ORDER_CODE_MAX_ATTEMPTS; attempt += 1) {
-      const orderCode = generateOrderCode();
-      try {
-        createdOrder = await db.transaction(async (tx) => {
-          const [inserted] = await tx
-            .insert(orders)
-            .values({
-              orderCode,
-              trackingToken,
-              planId: plan.id,
-              planTierId: tier.id,
-              renewalOfOrderId: validatedRenewalOrderId,
-              planNameSnapshot: plan.name,
-              tierLabelSnapshot: tier.label,
-              durationDaysSnapshot: tier.durationDays,
-              amountEgp: tier.priceEgp,
-              unitCostEgpSnapshot: tier.unitCostEgp,
-              customerEmail: parsedFields.data.customerEmail,
-              customerWhatsappE164: normalizedPhone,
-              paymentMethod: parsedFields.data.paymentMethod,
-              receiptStoragePath: preparedReceipt.storagePath,
-              status: "pending_review",
-            })
-            .returning({
-              id: orders.id,
-              orderCode: orders.orderCode,
-              trackingToken: orders.trackingToken,
-              status: orders.status,
-              planNameSnapshot: orders.planNameSnapshot,
-              tierLabelSnapshot: orders.tierLabelSnapshot,
-              durationDaysSnapshot: orders.durationDaysSnapshot,
-              amountEgp: orders.amountEgp,
-              paymentMethod: orders.paymentMethod,
-              customerEmail: orders.customerEmail,
-              customerWhatsappE164: orders.customerWhatsappE164,
-              createdAt: orders.createdAt,
-            });
-
-          await tx.insert(orderStatusEvents).values({
-            orderId: inserted.id,
-            fromStatus: null,
-            toStatus: "pending_review",
-            note: "تم استلام الطلب وإيصال التحويل من العميل",
-          });
-
-          await tx.insert(funnelEvents).values({
-            eventType: "receipt_uploaded",
-            planSlug: plan.slug,
-            tierKey: tier.tierKey,
-            orderId: inserted.id,
-            sessionId,
-            metadata: {
-              paymentMethod: parsedFields.data.paymentMethod,
-              amountEgp: tier.priceEgp,
-            },
-          });
-
-          return inserted;
-        });
-        break;
-      } catch (txErr) {
-        if (
-          isUniqueOrderCodeViolation(txErr) &&
-          attempt < ORDER_CODE_MAX_ATTEMPTS
-        ) {
-          continue;
-        }
-        throw txErr;
-      }
-    }
-
-    if (!createdOrder) {
-      throw new Error("Order creation failed after retry attempts");
-    }
-
-    return {
-      orderCode: createdOrder.orderCode,
-      trackingToken: createdOrder.trackingToken,
-      status: createdOrder.status,
-      planSlug: plan.slug,
-      planName: createdOrder.planNameSnapshot,
-      tierKey: tier.tierKey,
-      tierLabel: createdOrder.tierLabelSnapshot,
-      durationDays: createdOrder.durationDaysSnapshot,
-      amountEgp: createdOrder.amountEgp,
-      paymentMethod: createdOrder.paymentMethod,
-      customerEmail: createdOrder.customerEmail,
-      customerWhatsappE164: createdOrder.customerWhatsappE164,
-      createdAt: createdOrder.createdAt.toISOString(),
-    };
-  } catch (err) {
-    await deleteReceiptFromStorage(preparedReceipt.storagePath);
-    throw err;
-  }
+  return creationPromise;
 }

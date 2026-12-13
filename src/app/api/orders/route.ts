@@ -4,26 +4,62 @@ import {
   checkOrderRateLimit,
   createOrderFromFormData,
 } from "@/features/orders/service";
+import {
+  extractClientRateLimitKey,
+  isAllowedRequestOrigin,
+} from "@/lib/request-ip";
 
-function extractClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "unknown";
+// 4 MB receipt cap + ~1 MB multipart/form-data overhead
+const MAX_MULTIPART_BODY_BYTES = 5 * 1024 * 1024;
+
+function jsonNoStore(body: unknown, status: number) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
 export async function POST(request: NextRequest) {
-  const ip = extractClientIp(request);
-  if (!checkOrderRateLimit(ip)) {
-    return NextResponse.json(
+  if (!isAllowedRequestOrigin(request.headers, request.url)) {
+    return jsonNoStore(
+      {
+        error: "طلب غير مصرح به من هذا المصدر.",
+        code: "FORBIDDEN_ORIGIN",
+      },
+      403
+    );
+  }
+
+  const rawContentLength = request.headers.get("content-length");
+  if (rawContentLength) {
+    const contentLength = Number.parseInt(rawContentLength, 10);
+    if (
+      Number.isFinite(contentLength) &&
+      contentLength > MAX_MULTIPART_BODY_BYTES
+    ) {
+      return jsonNoStore(
+        {
+          error: "حجم صورة الإيصال يتجاوز الحد الأقصى المسموح (4 ميجابايت).",
+          code: "PAYLOAD_TOO_LARGE",
+          fieldErrors: {
+            receipt: "حجم الصورة يتجاوز الحد الأقصى المسموح (4 ميجابايت).",
+          },
+        },
+        413
+      );
+    }
+  }
+
+  const rateLimitKey = extractClientRateLimitKey(request.headers);
+  if (!checkOrderRateLimit(rateLimitKey)) {
+    return jsonNoStore(
       {
         error: "تم إرسال عدة طلبات في وقت قصير. يرجى المحاولة بعد دقائق.",
         code: "RATE_LIMITED",
       },
-      { status: 429 }
+      429
     );
   }
 
@@ -31,37 +67,40 @@ export async function POST(request: NextRequest) {
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.json(
+    return jsonNoStore(
       {
         error: "تعذر قراءة بيانات الطلب. يرجى المحاولة مرة أخرى.",
         code: "INVALID_FORM_DATA",
       },
-      { status: 400 }
+      400
     );
   }
 
   try {
     const order = await createOrderFromFormData(formData);
-    return NextResponse.json({ order }, { status: 201 });
+    return jsonNoStore({ order }, 201);
   } catch (err) {
     if (err instanceof OrderServiceError) {
-      return NextResponse.json(
+      return jsonNoStore(
         {
           error: err.message,
           code: err.code,
           ...(err.fieldErrors ? { fieldErrors: err.fieldErrors } : {}),
+          ...(err.currentAmountEgp !== undefined
+            ? { currentAmountEgp: err.currentAmountEgp }
+            : {}),
         },
-        { status: err.status }
+        err.status
       );
     }
 
     console.error("POST /api/orders failed:", err);
-    return NextResponse.json(
+    return jsonNoStore(
       {
         error: "حدث خطأ أثناء حفظ الطلب. يرجى المحاولة مرة أخرى.",
         code: "INTERNAL_ERROR",
       },
-      { status: 500 }
+      500
     );
   }
 }

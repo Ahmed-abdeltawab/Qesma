@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Clock3, Copy, MessageCircle, ShieldCheck } from "lucide-react";
+import { Check, Clock3, Copy, MessageCircle, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { formatEgp } from "@/lib/formatters";
@@ -14,6 +14,7 @@ interface OrderConfirmationViewProps {
   receiptName: string;
   receiptPreviewUrl: string | null;
   paymentConfig: PublicPaymentConfig;
+  onStartNewOrder?: () => void;
 }
 
 export function OrderConfirmationView({
@@ -21,10 +22,10 @@ export function OrderConfirmationView({
   receiptName,
   receiptPreviewUrl,
   paymentConfig,
+  onStartNewOrder,
 }: OrderConfirmationViewProps) {
   const [trackingSheetOpen, setTrackingSheetOpen] = React.useState(false);
 
-  const trackingPath = `/track/${order.trackingToken}`;
   const paymentLabel =
     order.paymentMethod === "instapay" ? "InstaPay" : "فودافون كاش";
 
@@ -34,17 +35,12 @@ export function OrderConfirmationView({
   const whatsappUrl = `https://wa.me/${paymentConfig.supportWhatsappNumber}?text=${whatsappText}`;
 
   const handleCopyCode = async () => {
-    await copyToClipboard(order.orderCode);
+    const ok = await copyToClipboard(order.orderCode);
+    if (!ok) {
+      toast.error("تعذر النسخ تلقائياً، يرجى نسخ رقم الطلب يدوياً");
+      return;
+    }
     toast.success(`تم نسخ رقم الطلب: ${order.orderCode}`);
-  };
-
-  const handleCopyTrackingLink = async () => {
-    const fullUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}${trackingPath}`
-        : trackingPath;
-    await copyToClipboard(fullUrl);
-    toast.success("تم نسخ رابط تتبع الطلب");
   };
 
   return (
@@ -135,11 +131,14 @@ export function OrderConfirmationView({
 
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="text-(--ink-muted)">المبلغ المحوّل</span>
-              <span
-                dir="ltr"
-                className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
-              >
-                {formatEgp(order.amountEgp)} EGP
+              <span className="inline-flex items-baseline gap-1 font-semibold text-(--ink-primary)">
+                <span
+                  dir="ltr"
+                  className="font-[family-name:var(--font-num)] tabular-nums [unicode-bidi:isolate]"
+                >
+                  {formatEgp(order.amountEgp)}
+                </span>
+                <span>ج.م</span>
               </span>
             </div>
 
@@ -171,15 +170,10 @@ export function OrderConfirmationView({
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
-              <span className="text-(--ink-muted)">رابط التتبع الفريد</span>
-              <button
-                type="button"
-                onClick={handleCopyTrackingLink}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong)"
-              >
-                <Copy className="size-3.5" aria-hidden="true" />
-                <span>نسخ رابط التتبع</span>
-              </button>
+              <span className="text-(--ink-muted)">متابعة الطلب</span>
+              <span className="text-left text-xs font-medium text-(--ink-secondary)">
+                صفحة التتبع المباشر قريباً — احتفظ برقم الطلب للمتابعة عبر واتساب
+              </span>
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
@@ -224,7 +218,18 @@ export function OrderConfirmationView({
             </a>
           </div>
 
-          <div className="mt-4 flex justify-center">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            {onStartNewOrder && (
+              <button
+                type="button"
+                onClick={onStartNewOrder}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-4 text-sm font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong)"
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>بدء طلب جديد</span>
+              </button>
+            )}
+
             <Link
               href="/"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-(--ink-secondary) transition-colors hover:text-(--ink-primary)"
@@ -271,14 +276,14 @@ export function OrderConfirmationView({
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
-            <span className="text-(--ink-muted)">رمز التتبع</span>
+            <span className="text-(--ink-muted)">رقم الطلب المرجعي</span>
             <button
               type="button"
-              onClick={handleCopyTrackingLink}
+              onClick={handleCopyCode}
               dir="ltr"
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 font-[family-name:var(--font-num)] text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong) [unicode-bidi:isolate]"
             >
-              <span>{trackingPath}</span>
+              <span>{order.orderCode}</span>
               <Copy className="size-3.5 shrink-0" aria-hidden="true" />
             </button>
           </div>
@@ -291,8 +296,9 @@ export function OrderConfirmationView({
             aria-hidden="true"
           />
           <span>
-            تتحدّث الحالة تلقائياً إلى «تم إرسال الدعوة» ثم «نشط» فور تأكيد
-            التحويل من فريق قِسمة. احتفظ برقم الطلب أو رابط التتبع للمتابعة.
+            صفحة التتبع المباشر عبر الرابط الفريد قيد التفعيل قريباً. حالياً
+            احتفظ برقم الطلب أعلاه، وسيصلك تأكيد التفعيل والدعوة مباشرة عبر
+            الواتساب والإيميل.
           </span>
         </p>
 

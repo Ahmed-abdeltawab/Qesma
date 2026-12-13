@@ -2,11 +2,13 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/shared/site-footer";
-import { getCatalogPlans } from "@/features/catalog/queries";
 import { CheckoutExperience } from "@/features/orders/components/checkout-experience";
 import { CheckoutNav } from "@/features/orders/components/checkout-nav";
 import { CheckoutSkeleton } from "@/features/orders/components/checkout-skeleton";
-import { getPublicPaymentConfig } from "@/features/orders/queries";
+import {
+  getCheckoutPlans,
+  getPublicPaymentConfig,
+} from "@/features/orders/queries";
 
 export const metadata: Metadata = {
   title: "إتمام الاشتراك والدفع المحلي",
@@ -33,7 +35,7 @@ async function CheckoutLoader({
 }) {
   const [resolvedParams, plans] = await Promise.all([
     searchParams,
-    getCatalogPlans(),
+    getCheckoutPlans(),
   ]);
   const paymentConfig = getPublicPaymentConfig();
 
@@ -57,12 +59,12 @@ async function CheckoutLoader({
   const requestedSlug = getSingleParam(resolvedParams.plan)?.trim();
   const requestedTier = getSingleParam(resolvedParams.tier)?.trim();
 
-  const initialPlan =
-    (requestedSlug
-      ? plans.find((plan) => plan.slug === requestedSlug)
-      : undefined) ??
-    plans.find((plan) => plan.slug === "claude-team") ??
-    plans[0];
+  const matchedPlan = requestedSlug
+    ? plans.find((plan) => plan.slug === requestedSlug)
+    : undefined;
+  const requestedPlanUnavailable = Boolean(requestedSlug && !matchedPlan);
+
+  const initialPlan = matchedPlan ?? plans[0];
 
   const initialTier =
     (requestedTier
@@ -75,10 +77,10 @@ async function CheckoutLoader({
 
   return (
     <CheckoutExperience
-      key={`${initialPlan.slug}:${initialTier.tierKey}`}
       plans={plans}
       initialPlanSlug={initialPlan.slug}
       initialTierKey={initialTier.tierKey}
+      requestedPlanUnavailable={requestedPlanUnavailable}
       paymentConfig={paymentConfig}
     />
   );

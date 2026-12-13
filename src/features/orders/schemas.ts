@@ -12,6 +12,33 @@ export const ALLOWED_RECEIPT_MIME_TYPES = [
 
 export type AllowedReceiptMimeType = (typeof ALLOWED_RECEIPT_MIME_TYPES)[number];
 
+const ALLOWED_RECEIPT_EXTENSIONS = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+]);
+
+export const customerEmailSchema = z
+  .string()
+  .trim()
+  .min(1, "يرجى إدخال بريدك الإلكتروني الشخصي لاستلام الدعوة.")
+  .max(254, "البريد الإلكتروني طويل جداً.")
+  .toLowerCase()
+  .pipe(
+    z.email("تأكد من كتابة بريد إلكتروني صحيح (مثال: name@gmail.com).")
+  );
+
+export const customerPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, "يرجى إدخال رقم الواتساب المصري للتواصل وتأكيد التفعيل.")
+  .max(32, "رقم الواتساب غير صالح.")
+  .refine((val) => normalizeEgyptPhone(val) !== null, {
+    error:
+      "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).",
+  });
+
 export const createOrderFieldsSchema = z.object({
   planSlug: z
     .string()
@@ -20,29 +47,14 @@ export const createOrderFieldsSchema = z.object({
     .max(80, "الباقة المختارة غير صالحة.")
     .regex(/^[a-z0-9-]+$/, "الباقة المختارة غير صالحة."),
   tierKey: z.enum(TIER_KEYS, { error: "المدة المختارة غير صالحة." }),
-  customerEmail: z
-    .string()
-    .trim()
-    .min(1, "يرجى إدخال بريدك الإلكتروني الشخصي لاستلام الدعوة.")
-    .max(254, "البريد الإلكتروني طويل جداً.")
-    .toLowerCase()
-    .pipe(
-      z.email("تأكد من كتابة بريد إلكتروني صحيح (مثال: name@gmail.com).")
-    ),
-  customerPhone: z
-    .string()
-    .trim()
-    .min(1, "يرجى إدخال رقم الواتساب المصري للتواصل وتأكيد التفعيل.")
-    .max(32, "رقم الواتساب غير صالح.")
-    .refine((val) => normalizeEgyptPhone(val) !== null, {
-      error:
-        "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).",
-    }),
+  customerEmail: customerEmailSchema,
+  customerPhone: customerPhoneSchema,
   paymentMethod: z.enum(PAYMENT_METHODS, {
     error: "يرجى اختيار وسيلة دفع صالحة.",
   }),
+  expectedAmountEgp: z.coerce.number().int().positive().max(1_000_000).optional(),
+  idempotencyKey: z.string().trim().min(8).max(128).optional(),
   sessionId: z.string().trim().min(4).max(128).optional(),
-  renewalOfOrderId: z.string().uuid().optional(),
 });
 
 export type CreateOrderFieldsInput = z.infer<typeof createOrderFieldsSchema>;
@@ -58,16 +70,49 @@ export const recordCheckoutStartedSchema = z.object({
   sessionId: z.string().trim().min(4).max(128),
 });
 
+export function validateCustomerEmailClient(value: string): string | undefined {
+  const parsed = customerEmailSchema.safeParse(value);
+  return parsed.success ? undefined : parsed.error.issues[0]?.message;
+}
+
+export function validateCustomerPhoneClient(value: string): string | undefined {
+  const parsed = customerPhoneSchema.safeParse(value);
+  return parsed.success ? undefined : parsed.error.issues[0]?.message;
+}
+
+function getFileExtension(fileName: string): string {
+  const trimmed = fileName.trim().toLowerCase();
+  const lastDot = trimmed.lastIndexOf(".");
+  return lastDot >= 0 ? trimmed.slice(lastDot) : "";
+}
+
 export function validateReceiptFileClient(file: File | null): string | null {
   if (!file) {
     return "يرجى رفع لقطة شاشة إيصال التحويل.";
   }
 
+  const ext = getFileExtension(file.name);
+  const rawType = file.type.trim().toLowerCase();
+  const normalizedType = rawType === "image/jpg" ? "image/jpeg" : rawType;
+
   if (
-    !ALLOWED_RECEIPT_MIME_TYPES.includes(
-      file.type as AllowedReceiptMimeType
-    )
+    normalizedType === "image/heic" ||
+    normalizedType === "image/heif" ||
+    ext === ".heic" ||
+    ext === ".heif"
   ) {
+    return "صور HEIC غير مدعومة حالياً. يرجى أخذ لقطة شاشة (Screenshot) أو تحويلها إلى JPG أو PNG.";
+  }
+
+  if (normalizedType !== "") {
+    if (
+      !ALLOWED_RECEIPT_MIME_TYPES.includes(
+        normalizedType as AllowedReceiptMimeType
+      )
+    ) {
+      return "يرجى اختيار ملف صورة صالح (PNG أو JPG أو WEBP).";
+    }
+  } else if (!ALLOWED_RECEIPT_EXTENSIONS.has(ext)) {
     return "يرجى اختيار ملف صورة صالح (PNG أو JPG أو WEBP).";
   }
 

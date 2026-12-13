@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Upload } from "lucide-react";
+import { AlertTriangle, Check, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatFileSize } from "../schemas";
 
@@ -9,6 +9,9 @@ interface CheckoutStepReceiptProps {
   receiptFile: File | null;
   receiptPreviewUrl: string | null;
   receiptError?: string;
+  priceChangeWarning?: string;
+  disabled?: boolean;
+  step3CardRef: React.RefObject<HTMLElement | null>;
   dropzoneRef: React.RefObject<HTMLDivElement | null>;
   onSelectFile: (file: File | null) => void;
   onRemoveFile: () => void;
@@ -18,6 +21,9 @@ export function CheckoutStepReceipt({
   receiptFile,
   receiptPreviewUrl,
   receiptError,
+  priceChangeWarning,
+  disabled = false,
+  step3CardRef,
   dropzoneRef,
   onSelectFile,
   onRemoveFile,
@@ -26,10 +32,12 @@ export function CheckoutStepReceipt({
   const [isDragOver, setIsDragOver] = React.useState(false);
 
   const openFilePicker = () => {
+    if (disabled) return;
     inputRef.current?.click();
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
     const file = event.target.files?.[0] ?? null;
     if (file) {
       onSelectFile(file);
@@ -37,9 +45,24 @@ export function CheckoutStepReceipt({
     event.target.value = "";
   };
 
+  const handleDragEnterOrOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!disabled) {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragOver(false);
+    }
+  };
+
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragOver(false);
+    if (disabled) return;
     const file = event.dataTransfer.files?.[0] ?? null;
     if (file) {
       onSelectFile(file);
@@ -48,9 +71,11 @@ export function CheckoutStepReceipt({
 
   return (
     <section
+      ref={step3CardRef}
       id="step3Card"
+      tabIndex={-1}
       aria-labelledby="step3Title"
-      className="qisma-glass-card rounded-(--qisma-radius-lg) p-5 md:p-6"
+      className="qisma-glass-card rounded-(--qisma-radius-lg) p-5 focus:outline-none md:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -76,7 +101,9 @@ export function CheckoutStepReceipt({
         ref={inputRef}
         id="receiptInput"
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+        disabled={disabled}
+        aria-describedby={receiptError ? "receiptError" : undefined}
         onChange={handleInputChange}
         className="sr-only"
       />
@@ -86,30 +113,27 @@ export function CheckoutStepReceipt({
           ref={dropzoneRef}
           id="receiptDropzone"
           role="button"
-          tabIndex={0}
+          tabIndex={disabled ? -1 : 0}
+          aria-disabled={disabled}
+          aria-describedby={receiptError ? "receiptError" : undefined}
           aria-label="اضغط لاختيار صورة إيصال التحويل أو اسحبها هنا"
           onClick={openFilePicker}
           onKeyDown={(event) => {
+            if (disabled) return;
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
               openFilePicker();
             }
           }}
-          onDragEnter={(event) => {
-            event.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragLeave={(event) => {
-            event.preventDefault();
-            setIsDragOver(false);
-          }}
+          onDragEnter={handleDragEnterOrOver}
+          onDragOver={handleDragEnterOrOver}
+          onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "relative flex min-h-[172px] cursor-pointer flex-col items-center justify-center gap-2 rounded-(--qisma-radius-md) border-[1.5px] border-dashed p-5 text-center transition-[border-color,background-color] duration-180 ease-(--ease-out)",
+            "relative flex min-h-[172px] flex-col items-center justify-center gap-2 rounded-(--qisma-radius-md) border-[1.5px] border-dashed p-5 text-center transition-[border-color,background-color] duration-180 ease-(--ease-out)",
+            disabled
+              ? "cursor-not-allowed opacity-60"
+              : "cursor-pointer",
             receiptError
               ? "border-(--danger-border) bg-(--danger-bg)"
               : isDragOver
@@ -131,7 +155,20 @@ export function CheckoutStepReceipt({
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--mint-border) bg-(--surface-subtle) p-4">
+        <div
+          onDragEnter={handleDragEnterOrOver}
+          onDragOver={handleDragEnterOrOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={cn(
+            "flex flex-col gap-3 rounded-(--qisma-radius-md) border p-4 transition-[border-color,background-color] duration-180 ease-(--ease-out)",
+            receiptError
+              ? "border-(--danger-border) bg-(--danger-bg)"
+              : isDragOver
+                ? "border-(--qisma-accent) bg-(--mint-soft)"
+                : "border-(--mint-border) bg-(--surface-subtle)"
+          )}
+        >
           <div className="flex items-center gap-3">
             <div className="h-[92px] w-[72px] shrink-0 overflow-hidden rounded-[12px] border border-(--border-subtle) bg-(--canvas-soft)">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -162,16 +199,18 @@ export function CheckoutStepReceipt({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={disabled}
               onClick={openFilePicker}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:text-(--ink-primary)"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>تغيير الصورة</span>
             </button>
 
             <button
               type="button"
+              disabled={disabled}
               onClick={onRemoveFile}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--danger-border) hover:text-(--danger-ink)"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--danger-border) hover:text-(--danger-ink) disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>حذف</span>
             </button>
@@ -179,9 +218,24 @@ export function CheckoutStepReceipt({
         </div>
       )}
 
+      {priceChangeWarning && (
+        <div
+          role="status"
+          className="mt-2.5 flex items-start gap-2 rounded-(--qisma-radius-sm) border border-(--status-pending-border) bg-(--status-pending-bg) px-3.5 py-2.5 text-[0.8125rem] font-semibold text-(--status-pending-ink)"
+        >
+          <AlertTriangle
+            className="mt-0.5 size-4 shrink-0"
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+          <span>{priceChangeWarning}</span>
+        </div>
+      )}
+
       {receiptError && (
         <p
           id="receiptError"
+          role="alert"
           className="mt-2.5 mb-0 text-[0.8rem] font-semibold text-(--danger-ink)"
         >
           {receiptError}

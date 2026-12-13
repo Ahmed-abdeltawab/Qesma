@@ -71,4 +71,5 @@ export interface CreateOrderErrorResponse {
   error: string;
   code: string;
   fieldErrors?: OrderFieldErrors;
+  currentAmountEgp?: number;
 }

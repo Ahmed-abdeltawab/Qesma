@@ -9,6 +9,7 @@ interface CheckoutStepDetailsProps {
   phone: string;
   emailError?: string;
   phoneError?: string;
+  disabled?: boolean;
   emailInputRef: React.RefObject<HTMLInputElement | null>;
   phoneInputRef: React.RefObject<HTMLInputElement | null>;
   onEmailChange: (value: string) => void;
@@ -22,6 +23,7 @@ export function CheckoutStepDetails({
   phone,
   emailError,
   phoneError,
+  disabled = false,
   emailInputRef,
   phoneInputRef,
   onEmailChange,
@@ -77,6 +79,8 @@ export function CheckoutStepDetails({
             dir="ltr"
             inputMode="email"
             autoComplete="email"
+            maxLength={254}
+            disabled={disabled}
             placeholder="name@example.com"
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
@@ -85,7 +89,7 @@ export function CheckoutStepDetails({
             aria-describedby={emailError ? "emailCallout emailError" : "emailCallout"}
             required
             className={cn(
-              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint)",
+              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint) disabled:cursor-not-allowed disabled:opacity-60",
               emailError
                 ? "border-(--danger-border) bg-(--danger-bg)"
                 : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
@@ -109,6 +113,7 @@ export function CheckoutStepDetails({
           {emailError && (
             <p
               id="emailError"
+              role="alert"
               className="m-0 text-[0.8rem] font-semibold text-(--danger-ink)"
             >
               {emailError}
@@ -137,6 +142,8 @@ export function CheckoutStepDetails({
             dir="ltr"
             inputMode="tel"
             autoComplete="tel"
+            maxLength={32}
+            disabled={disabled}
             placeholder="01012345678"
             value={phone}
             onChange={(e) => onPhoneChange(e.target.value)}
@@ -145,7 +152,7 @@ export function CheckoutStepDetails({
             aria-describedby={phoneError ? "phoneHelper phoneError" : "phoneHelper"}
             required
             className={cn(
-              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint)",
+              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint) disabled:cursor-not-allowed disabled:opacity-60",
               phoneError
                 ? "border-(--danger-border) bg-(--danger-bg)"
                 : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
@@ -162,6 +169,7 @@ export function CheckoutStepDetails({
           {phoneError && (
             <p
               id="phoneError"
+              role="alert"
               className="m-0 text-[0.8rem] font-semibold text-(--danger-ink)"
             >
               {phoneError}

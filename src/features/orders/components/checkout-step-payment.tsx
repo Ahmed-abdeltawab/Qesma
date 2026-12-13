@@ -13,6 +13,7 @@ interface CheckoutStepPaymentProps {
   paymentMethod: PaymentMethod;
   amountEgp: number;
   paymentConfig: PublicPaymentConfig;
+  disabled?: boolean;
   onPaymentMethodChange: (method: PaymentMethod) => void;
 }
 
@@ -22,6 +23,7 @@ export function CheckoutStepPayment({
   paymentMethod,
   amountEgp,
   paymentConfig,
+  disabled = false,
   onPaymentMethodChange,
 }: CheckoutStepPaymentProps) {
   const [copiedKey, setCopiedKey] = React.useState<CopyKey | null>(null);
@@ -38,7 +40,12 @@ export function CheckoutStepPayment({
   }, []);
 
   const handleCopy = async (key: CopyKey, value: string) => {
-    await copyToClipboard(value);
+    const ok = await copyToClipboard(value);
+    if (!ok) {
+      toast.error("تعذر النسخ تلقائياً، يرجى النسخ يدوياً");
+      return;
+    }
+
     setCopiedKey(key);
     toast.success(`تم النسخ: ${value}`);
 
@@ -84,10 +91,11 @@ export function CheckoutStepPayment({
       >
         <button
           type="button"
+          disabled={disabled}
           aria-pressed={paymentMethod === "instapay"}
           onClick={() => onPaymentMethodChange("instapay")}
           className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
+            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
             paymentMethod === "instapay"
               ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_2px_8px_rgba(15,23,42,0.10)]"
               : "text-(--ink-muted) hover:text-(--ink-primary)"
@@ -102,10 +110,11 @@ export function CheckoutStepPayment({
 
         <button
           type="button"
+          disabled={disabled}
           aria-pressed={paymentMethod === "vodafone_cash"}
           onClick={() => onPaymentMethodChange("vodafone_cash")}
           className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
+            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
             paymentMethod === "vodafone_cash"
               ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_2px_8px_rgba(15,23,42,0.10)]"
               : "text-(--ink-muted) hover:text-(--ink-primary)"
