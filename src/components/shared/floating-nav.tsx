@@ -8,11 +8,14 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
 interface FloatingNavProps {
-  onOpenTrack: () => void;
-  onOpenOwner: () => void;
+  onOpenOwner?: () => void;
+  activeRoute?: "home" | "track";
 }
 
-export function FloatingNav({ onOpenTrack, onOpenOwner }: FloatingNavProps) {
+export function FloatingNav({
+  onOpenOwner,
+  activeRoute = "home",
+}: FloatingNavProps) {
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
@@ -34,7 +37,7 @@ export function FloatingNav({ onOpenTrack, onOpenOwner }: FloatingNavProps) {
         )}
       >
         <Link
-          href="#top"
+          href={activeRoute === "home" ? "#top" : "/"}
           aria-label="قِسمة — الصفحة الرئيسية"
           className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1"
         >
@@ -60,44 +63,61 @@ export function FloatingNav({ onOpenTrack, onOpenOwner }: FloatingNavProps) {
           aria-label="التنقل الرئيسي"
           className="hidden items-center gap-0.5 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1 md:inline-flex"
         >
-          <a
-            href="#catalog"
-            className="inline-flex min-h-9 items-center justify-center rounded-full bg-(--surface-pill-active) px-4 text-sm font-semibold text-(--ink-primary) shadow-[0_1px_4px_rgba(15,23,42,0.08)] transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out)"
+          <Link
+            href={activeRoute === "home" ? "#catalog" : "/#catalog"}
+            className={cn(
+              "inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out)",
+              activeRoute === "home"
+                ? "bg-(--surface-pill-active) font-semibold text-(--ink-primary) shadow-[0_1px_4px_rgba(15,23,42,0.08)]"
+                : "font-medium text-(--ink-muted) hover:text-(--ink-primary)"
+            )}
           >
             الباقات
-          </a>
-          <a
-            href="#how-it-works"
+          </Link>
+          <Link
+            href={activeRoute === "home" ? "#how-it-works" : "/#how-it-works"}
             className="inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm font-medium text-(--ink-muted) transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out) hover:text-(--ink-primary)"
           >
             إزاي بتشتغل
-          </a>
-          <button
-            type="button"
-            onClick={onOpenTrack}
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-(--ink-muted) transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out) hover:text-(--ink-primary)"
+          </Link>
+          <Link
+            href="/track"
+            className={cn(
+              "inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out)",
+              activeRoute === "track"
+                ? "bg-(--surface-pill-active) font-semibold text-(--ink-primary) shadow-[0_1px_4px_rgba(15,23,42,0.08)]"
+                : "font-medium text-(--ink-muted) hover:text-(--ink-primary)"
+            )}
           >
             تتبع طلبي
-          </button>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenTrack}
-            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-[0.8125rem] font-semibold text-(--ink-primary) md:hidden"
+          <Link
+            href="/track"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-[0.8125rem] font-semibold text-(--ink-primary) md:hidden"
           >
             <Clock3 className="size-[15px]" aria-hidden="true" />
             <span>تتبع طلبي</span>
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            onClick={onOpenOwner}
-            className="hidden min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-4 text-sm font-semibold text-(--ink-primary) transition-[background-color,border-color] duration-200 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:inline-flex"
-          >
-            <span>شارك باقتك</span>
-          </button>
+          {onOpenOwner ? (
+            <button
+              type="button"
+              onClick={onOpenOwner}
+              className="hidden min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-4 text-sm font-semibold text-(--ink-primary) transition-[background-color,border-color] duration-200 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:inline-flex"
+            >
+              <span>شارك باقتك</span>
+            </button>
+          ) : (
+            <Link
+              href="/#owner-banner"
+              className="hidden min-h-10 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-4 text-sm font-semibold text-(--ink-primary) transition-[background-color,border-color] duration-200 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:inline-flex"
+            >
+              <span>شارك باقتك</span>
+            </Link>
+          )}
 
           <ThemeToggle />
         </div>

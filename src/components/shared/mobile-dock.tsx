@@ -1,43 +1,68 @@
 "use client";
 
+import Link from "next/link";
 import { Clock3, Home, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface MobileDockProps {
-  onOpenTrack: () => void;
-  onOpenOwner: () => void;
+  onOpenOwner?: () => void;
+  activeRoute?: "home" | "track";
 }
 
-export function MobileDock({ onOpenTrack, onOpenOwner }: MobileDockProps) {
+export function MobileDock({
+  onOpenOwner,
+  activeRoute = "home",
+}: MobileDockProps) {
+  const itemBase =
+    "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[0.72rem] transition-[background-color,color] duration-180 ease-(--ease-out)";
+
+  const activeClasses = "bg-(--cta-bg) font-bold text-(--cta-ink)";
+  const inactiveClasses = "font-medium text-(--ink-muted) hover:text-(--ink-primary)";
+
   return (
     <nav
       aria-label="شريط التنقل السفلي"
       className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-40 grid grid-cols-3 gap-1 rounded-full border border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) p-[5px] shadow-[var(--glass-card-specular),var(--glass-nav-shadow-scrolled)] backdrop-blur-xl backdrop-saturate-160 md:hidden"
     >
-      <a
-        href="#top"
-        className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full bg-(--cta-bg) text-[0.72rem] font-bold text-(--cta-ink) transition-[background-color,color] duration-180 ease-(--ease-out)"
+      <Link
+        href="/"
+        aria-current={activeRoute === "home" ? "page" : undefined}
+        className={cn(
+          itemBase,
+          activeRoute === "home" ? activeClasses : inactiveClasses
+        )}
       >
         <Home className="size-[19px]" aria-hidden="true" />
         <span>الرئيسية</span>
-      </a>
+      </Link>
 
-      <button
-        type="button"
-        onClick={onOpenTrack}
-        className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[0.72rem] font-medium text-(--ink-muted) transition-[background-color,color] duration-180 ease-(--ease-out) hover:text-(--ink-primary)"
+      <Link
+        href="/track"
+        aria-current={activeRoute === "track" ? "page" : undefined}
+        className={cn(
+          itemBase,
+          activeRoute === "track" ? activeClasses : inactiveClasses
+        )}
       >
         <Clock3 className="size-[19px]" aria-hidden="true" />
         <span>تتبع طلبي</span>
-      </button>
+      </Link>
 
-      <button
-        type="button"
-        onClick={onOpenOwner}
-        className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[0.72rem] font-medium text-(--ink-muted) transition-[background-color,color] duration-180 ease-(--ease-out) hover:text-(--ink-primary)"
-      >
-        <Plus className="size-[19px]" aria-hidden="true" />
-        <span>شارك باقتك</span>
-      </button>
+      {onOpenOwner ? (
+        <button
+          type="button"
+          onClick={onOpenOwner}
+          className={cn(itemBase, inactiveClasses, "cursor-pointer")}
+        >
+          <Plus className="size-[19px]" aria-hidden="true" />
+          <span>شارك باقتك</span>
+        </button>
+      ) : (
+        <Link href="/#owner-banner" className={cn(itemBase, inactiveClasses)}>
+          <Plus className="size-[19px]" aria-hidden="true" />
+          <span>شارك باقتك</span>
+        </Link>
+      )}
     </nav>
   );
 }

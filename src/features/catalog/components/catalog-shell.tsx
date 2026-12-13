@@ -7,8 +7,6 @@ import { MobileDock } from "@/components/shared/mobile-dock";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { OwnerBanner } from "./owner-banner";
 
-type UtilitySheetMode = "owner" | "track" | null;
-
 interface CatalogShellProps {
   hero: React.ReactNode;
   catalog: React.ReactNode;
@@ -22,25 +20,19 @@ export function CatalogShell({
   trustStrip,
   footer,
 }: CatalogShellProps) {
-  const [utilitySheet, setUtilitySheet] = React.useState<UtilitySheetMode>(null);
+  const [ownerSheetOpen, setOwnerSheetOpen] = React.useState(false);
 
   const handleOwnerSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setUtilitySheet(null);
+    setOwnerSheetOpen(false);
     toast.success("تم تسجيل بيانات باقتك بنجاح (معاينة النموذج)");
-  };
-
-  const handleTrackSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setUtilitySheet(null);
-    toast.info("سيفتح رابط تتبع الطلب في المرحلة التالية (Feature #4)");
   };
 
   return (
     <>
       <FloatingNav
-        onOpenTrack={() => setUtilitySheet("track")}
-        onOpenOwner={() => setUtilitySheet("owner")}
+        activeRoute="home"
+        onOpenOwner={() => setOwnerSheetOpen(true)}
       />
 
       <main
@@ -50,20 +42,18 @@ export function CatalogShell({
         {hero}
         {catalog}
         {trustStrip}
-        <OwnerBanner onOpenOwner={() => setUtilitySheet("owner")} />
+        <OwnerBanner onOpenOwner={() => setOwnerSheetOpen(true)} />
         {footer}
       </main>
 
       <MobileDock
-        onOpenTrack={() => setUtilitySheet("track")}
-        onOpenOwner={() => setUtilitySheet("owner")}
+        activeRoute="home"
+        onOpenOwner={() => setOwnerSheetOpen(true)}
       />
 
       <ResponsiveGlassSheet
-        open={utilitySheet === "owner"}
-        onOpenChange={(open) => {
-          if (!open) setUtilitySheet(null);
-        }}
+        open={ownerSheetOpen}
+        onOpenChange={setOwnerSheetOpen}
         title="شارك باقتك واكسب"
         description="معاينة سريعة لنموذج انتظار المُلاك"
       >
@@ -121,38 +111,6 @@ export function CatalogShell({
 
           <button type="submit" className="qisma-btn-primary mt-2 w-full">
             <span>تسجيل المقاعد</span>
-          </button>
-        </form>
-      </ResponsiveGlassSheet>
-
-      <ResponsiveGlassSheet
-        open={utilitySheet === "track"}
-        onOpenChange={(open) => {
-          if (!open) setUtilitySheet(null);
-        }}
-        title="تتبع طلبي"
-        description="معاينة الدخول السريع لحالة الاشتراك"
-      >
-        <form onSubmit={handleTrackSubmit}>
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label
-              htmlFor="trackCode"
-              className="text-[0.84rem] font-semibold text-(--ink-primary)"
-            >
-              رقم الطلب أو رقم الواتساب
-            </label>
-            <input
-              id="trackCode"
-              type="text"
-              dir="ltr"
-              placeholder="QSM-1042 أو 010XXXXXXXX"
-              required
-              className="min-h-[46px] w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.9375rem] text-(--ink-primary)"
-            />
-          </div>
-
-          <button type="submit" className="qisma-btn-primary mt-2 w-full">
-            <span>عرض حالة الطلب</span>
           </button>
         </form>
       </ResponsiveGlassSheet>

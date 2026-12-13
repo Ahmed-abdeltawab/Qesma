@@ -10,6 +10,7 @@ interface OwnerBannerProps {
 export function OwnerBanner({ onOpenOwner }: OwnerBannerProps) {
   return (
     <section
+      id="owner-banner"
       aria-labelledby="ownerBannerHeading"
       className="qisma-glass-card mt-6 flex flex-col items-start justify-between gap-4 rounded-(--qisma-radius-lg) p-5 md:flex-row md:items-center md:p-6"
     >

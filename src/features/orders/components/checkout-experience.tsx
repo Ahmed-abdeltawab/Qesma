@@ -6,6 +6,7 @@ import { AlertTriangle, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { PaymentMethod, TierKey } from "@/db/schema";
 import { formatEgp } from "@/lib/formatters";
+import { saveRecentOrder } from "@/lib/recent-orders";
 import { recordCheckoutStartedAction } from "../actions";
 import {
   validateCustomerEmailClient,
@@ -471,16 +472,25 @@ export function CheckoutExperience({
       }
 
       const nextReceiptName = receiptFile.name;
-      setSubmittedReceiptName(nextReceiptName);
-      setSubmittedOrder(payload.order);
-      writeSubmittedOrderSnapshot({
-        order: payload.order,
-        receiptName: nextReceiptName,
-        savedAt: Date.now(),
+      saveRecentOrder({
+        orderCode: payload.order.orderCode,
+        trackingToken: payload.order.trackingToken,
+        planName: payload.order.planName,
+        tierLabel: payload.order.tierLabel,
       });
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      toast.success(`تم إرسال الطلب بنجاح (${payload.order.orderCode})`);
+      try {
+        window.sessionStorage.removeItem(CHECKOUT_STARTED_SESSION_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      writeSubmittedOrderSnapshot(null);
+
+      setSubmittedReceiptName(nextReceiptName);
+      setSubmittedOrder(payload.order);
+
+      toast.success(`تم استلام الطلب بنجاح (${payload.order.orderCode})`);
+      router.push(`/track/${payload.order.trackingToken}?submitted=1`);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         toast.error(
