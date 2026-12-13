@@ -123,6 +123,12 @@
   --track-badge-border: rgba(15, 23, 42, 0.09);
   --track-badge-ink: #334155;
   --focus-ring: rgba(0, 135, 90, 0.35);
+  --danger-ink: #b91c1c;
+  --danger-bg: rgba(239, 68, 68, 0.08);
+  --danger-border: rgba(220, 38, 38, 0.35);
+  --status-pending-bg: #fef3c7;
+  --status-pending-border: rgba(217, 119, 6, 0.28);
+  --status-pending-ink: #92400e;
 
   /* Spacing (4pt Base) */
   --space-1: 4px;
@@ -246,6 +252,12 @@
   --track-badge-border: rgba(148, 163, 184, 0.2);
   --track-badge-ink: #cbd5e1;
   --focus-ring: rgba(52, 211, 153, 0.42);
+  --danger-ink: #fca5a5;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.38);
+  --status-pending-bg: rgba(245, 158, 11, 0.15);
+  --status-pending-border: rgba(251, 191, 36, 0.32);
+  --status-pending-ink: #fde68a;
 
   /* shadcn/ui Semantic Mapping (Dark) */
   --background: var(--canvas-bg);
