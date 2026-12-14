@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatArabicDate } from "../status-meta";
@@ -9,7 +8,9 @@ interface SubscriptionCountdownCardProps {
   activatedAt: string | null;
   expiresAt: string;
   durationDays: number;
-  initialNowIso: string;
+  nowMs: number;
+  isExpired: boolean;
+  isExpiringSoon: boolean;
 }
 
 function formatRemainingText(remainingMs: number): {
@@ -53,26 +54,10 @@ export function SubscriptionCountdownCard({
   activatedAt,
   expiresAt,
   durationDays,
-  initialNowIso,
+  nowMs,
+  isExpired,
+  isExpiringSoon,
 }: SubscriptionCountdownCardProps) {
-  const [nowMs, setNowMs] = React.useState<number>(() => {
-    const parsed = Date.parse(initialNowIso);
-    return Number.isNaN(parsed) ? 0 : parsed;
-  });
-
-  React.useEffect(() => {
-    const syncTimer = window.setTimeout(() => {
-      setNowMs(Date.now());
-    }, 500);
-    const interval = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 60_000);
-    return () => {
-      window.clearTimeout(syncTimer);
-      window.clearInterval(interval);
-    };
-  }, []);
-
   const expiresMs = Date.parse(expiresAt);
   if (Number.isNaN(expiresMs)) {
     return null;
@@ -84,9 +69,7 @@ export function SubscriptionCountdownCard({
       ? expiresMs - activatedMs
       : Math.max(1, durationDays) * 24 * 60 * 60 * 1000;
 
-  const remainingMs = Math.max(0, expiresMs - nowMs);
-  const isExpired = remainingMs <= 0;
-  const isExpiringSoon = !isExpired && remainingMs <= 48 * 60 * 60 * 1000;
+  const remainingMs = isExpired ? 0 : Math.max(0, expiresMs - nowMs);
   const remainingRatio = Math.min(
     100,
     Math.max(0, Math.round((remainingMs / totalSpanMs) * 100))

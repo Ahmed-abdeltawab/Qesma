@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orderStatusEvents, orders, type OrderStatus } from "@/db/schema";
-import { getPaymentEnv } from "@/lib/env";
+import { getSupportWhatsappEnv } from "@/lib/env";
 import {
   isOrderExpired,
   maskEmail,
@@ -28,7 +28,7 @@ function normalizeSupportWhatsappDigits(raw: string): string {
 }
 
 export function getPublicSupportWhatsappNumber(): string {
-  const { SUPPORT_WHATSAPP_NUMBER } = getPaymentEnv();
+  const { SUPPORT_WHATSAPP_NUMBER } = getSupportWhatsappEnv();
   return normalizeSupportWhatsappDigits(SUPPORT_WHATSAPP_NUMBER);
 }
 

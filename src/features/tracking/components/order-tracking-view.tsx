@@ -38,6 +38,7 @@ interface OrderTrackingViewProps {
 
 const SESSION_STORAGE_KEY = "qisma_session_id";
 const AUTO_REFRESH_MIN_INTERVAL_MS = 30_000;
+const EXPIRING_SOON_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 function getOrCreateTrackingSessionId(): string {
   if (typeof window === "undefined") return "ssr_session";
@@ -68,6 +69,10 @@ export function OrderTrackingView({
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [showSubmittedBanner, setShowSubmittedBanner] =
     React.useState(justSubmitted);
+  const [nowMs, setNowMs] = React.useState<number>(() => {
+    const parsed = Date.parse(initialNowIso);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  });
 
   const order =
     refreshedOrder && refreshedOrder.trackingToken === initialOrder.trackingToken
@@ -138,6 +143,7 @@ export function OrderTrackingView({
         };
         if (payload?.order) {
           const nextOrder = payload.order;
+          setNowMs(Date.now());
           setRefreshedOrder((prev) => {
             const current =
               prev && prev.trackingToken === initialOrder.trackingToken
@@ -166,17 +172,38 @@ export function OrderTrackingView({
     [initialOrder, order.trackingToken]
   );
 
-  // Gentle auto-refresh when user returns to browser tab while order is still in flight
+  // Keep live expiry / countdown synchronized while order is active
   React.useEffect(() => {
-    const isInFlight =
+    if (order.status !== "active" || !order.expiresAt) return;
+
+    const syncTimer = window.setTimeout(() => {
+      setNowMs(Date.now());
+    }, 500);
+    const interval = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 60_000);
+
+    return () => {
+      window.clearTimeout(syncTimer);
+      window.clearInterval(interval);
+    };
+  }, [order.expiresAt, order.status]);
+
+  // Gentle auto-refresh + clock sync when user returns to browser tab
+  React.useEffect(() => {
+    const shouldTrackVisibility =
       order.status === "pending_review" ||
       order.status === "payment_verified" ||
-      order.status === "invite_sent";
+      order.status === "invite_sent" ||
+      order.status === "active";
 
-    if (!isInFlight) return;
+    if (!shouldTrackVisibility) return;
 
     const handleVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
+      if (order.status === "active") {
+        setNowMs(Date.now());
+      }
       if (Date.now() - lastRefreshMsRef.current < AUTO_REFRESH_MIN_INTERVAL_MS) {
         return;
       }
@@ -223,12 +250,30 @@ export function OrderTrackingView({
   const paymentLabel =
     order.paymentMethod === "instapay" ? "InstaPay" : "فودافون كاش";
 
-  const whatsappUrl = buildCustomerWhatsAppUrl(order, supportWhatsappNumber);
+  const expiresMs = order.expiresAt ? Date.parse(order.expiresAt) : NaN;
+  const canComputeLiveExpiry =
+    order.status === "active" && !Number.isNaN(expiresMs) && nowMs > 0;
+  const liveIsExpired = canComputeLiveExpiry
+    ? order.isExpired || expiresMs <= nowMs
+    : order.isExpired;
+  const liveIsExpiringSoon = canComputeLiveExpiry
+    ? !liveIsExpired &&
+      (order.isExpiringSoon || expiresMs - nowMs <= EXPIRING_SOON_WINDOW_MS)
+    : order.isExpiringSoon;
+
+  const whatsappUrl = buildCustomerWhatsAppUrl(
+    {
+      ...order,
+      isExpired: liveIsExpired,
+      isExpiringSoon: liveIsExpiringSoon,
+    },
+    supportWhatsappNumber
+  );
 
   const showRenewButton =
     order.planIsActive &&
     Boolean(order.planSlug) &&
-    ((order.status === "active" && (order.isExpired || order.isExpiringSoon)) ||
+    ((order.status === "active" && (liveIsExpired || liveIsExpiringSoon)) ||
       order.status === "rejected" ||
       order.status === "cancelled");
 
@@ -239,7 +284,7 @@ export function OrderTrackingView({
   const whatsappButtonLabel =
     order.status === "invite_sent"
       ? "أكّدت الدعوة؟ تواصل لتفعيل العدّاد"
-      : order.status === "active" && (order.isExpired || order.isExpiringSoon)
+      : order.status === "active" && (liveIsExpired || liveIsExpiringSoon)
         ? "تجديد سريع عبر واتساب"
         : "دعم مباشر عبر واتساب";
 
@@ -308,8 +353,8 @@ export function OrderTrackingView({
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <TrackingStatusBadge
               status={order.status}
-              isExpired={order.isExpired}
-              isExpiringSoon={order.isExpiringSoon}
+              isExpired={liveIsExpired}
+              isExpiringSoon={liveIsExpiringSoon}
             />
           </div>
         </div>
@@ -349,7 +394,7 @@ export function OrderTrackingView({
         {/* Progress Rail + Contextual Guidance */}
         <TrackingProgressRail
           status={order.status}
-          isExpired={order.isExpired}
+          isExpired={liveIsExpired}
           rejectionReason={order.rejectionReason}
         />
 
@@ -359,7 +404,9 @@ export function OrderTrackingView({
             activatedAt={order.activatedAt}
             expiresAt={order.expiresAt}
             durationDays={order.durationDays}
-            initialNowIso={initialNowIso}
+            nowMs={nowMs}
+            isExpired={liveIsExpired}
+            isExpiringSoon={liveIsExpiringSoon}
           />
         )}
 

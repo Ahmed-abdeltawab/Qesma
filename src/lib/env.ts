@@ -18,6 +18,12 @@ const supabaseAdminEnvSchema = z.object({
     .min(1, "SUPABASE_SECRET_KEY is required in environment variables"),
 });
 
+const supportWhatsappEnvSchema = z.object({
+  SUPPORT_WHATSAPP_NUMBER: z
+    .string()
+    .min(1, "SUPPORT_WHATSAPP_NUMBER is required in environment variables"),
+});
+
 const paymentEnvSchema = z.object({
   INSTAPAY_ADDRESS: z
     .string()
@@ -54,6 +60,12 @@ export function getSupabaseAdminEnv() {
   return supabaseAdminEnvSchema.parse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  });
+}
+
+export function getSupportWhatsappEnv() {
+  return supportWhatsappEnvSchema.parse({
+    SUPPORT_WHATSAPP_NUMBER: process.env.SUPPORT_WHATSAPP_NUMBER,
   });
 }
 

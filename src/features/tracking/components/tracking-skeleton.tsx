@@ -1,5 +1,29 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
+export function TrackingLookupSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="جاري تحميل صفحة تتبع الطلب"
+      className="mx-auto flex w-full max-w-[680px] flex-col gap-5"
+    >
+      <div className="qisma-glass-card flex flex-col gap-5 rounded-(--qisma-radius-lg) p-5 md:p-7">
+        <div className="space-y-2.5 text-center">
+          <Skeleton className="mx-auto h-7 w-40 rounded-full" />
+          <Skeleton className="mx-auto h-7 w-64 rounded-lg" />
+          <Skeleton className="mx-auto h-4 w-72 rounded-lg" />
+        </div>
+
+        <div className="space-y-4">
+          <Skeleton className="h-12 w-full rounded-(--qisma-radius-sm)" />
+          <Skeleton className="h-12 w-full rounded-(--qisma-radius-sm)" />
+          <Skeleton className="h-12 w-full rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TrackingDetailSkeleton() {
   return (
     <div
