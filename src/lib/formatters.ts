@@ -90,6 +90,6 @@ export function isOrderExpired(
   return (
     order.status === "active" &&
     order.expiresAt !== null &&
-    order.expiresAt.getTime() < now.getTime()
+    order.expiresAt.getTime() <= now.getTime()
   );
 }

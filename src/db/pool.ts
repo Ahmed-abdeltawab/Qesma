@@ -9,7 +9,7 @@ export function createPgPool(rawUrl: string, caCert?: string): Pool {
   const config: PoolConfig = {
     max: 5,
     idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 15_000,
   };
 
   if (caCert) {

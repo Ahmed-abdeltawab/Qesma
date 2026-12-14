@@ -8,7 +8,7 @@ import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { OwnerBanner } from "./owner-banner";
 
-type UtilitySheetMode = "owner" | "track" | null;
+type UtilitySheetMode = "owner" | null;
 
 interface CatalogShellProps {
   hero: React.ReactNode;
@@ -39,16 +39,10 @@ export function CatalogShell({
     toast.success("تم تسجيل بيانات باقتك بنجاح (معاينة النموذج)");
   };
 
-  const handleTrackSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setUtilitySheet(null);
-    toast.info("سيفتح رابط تتبع الطلب في المرحلة التالية (Feature #4)");
-  };
-
   return (
     <div id="top" className="flex min-h-dvh flex-col">
       <FloatingNav
-        onOpenTrack={() => setUtilitySheet("track")}
+        activeRoute="home"
         onOpenOwner={() => setUtilitySheet("owner")}
         authSlot={authSlot}
       />
@@ -70,7 +64,7 @@ export function CatalogShell({
       </main>
 
       <MobileDock
-        onOpenTrack={() => setUtilitySheet("track")}
+        activeRoute="home"
         onOpenOwner={() => setUtilitySheet("owner")}
       />
 
@@ -138,39 +132,6 @@ export function CatalogShell({
 
           <button type="submit" className="qisma-btn-primary mt-2 w-full">
             <span>تسجيل المقاعد</span>
-          </button>
-        </form>
-      </ResponsiveGlassSheet>
-
-      <ResponsiveGlassSheet
-        open={utilitySheet === "track"}
-        onOpenChange={(open) => {
-          if (!open) setUtilitySheet(null);
-        }}
-        title="تتبع طلبي"
-        description="معاينة الدخول السريع لحالة الاشتراك"
-      >
-        <form onSubmit={handleTrackSubmit}>
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label
-              htmlFor="trackCode"
-              className="text-[0.84rem] font-semibold text-(--ink-primary)"
-            >
-              رقم الطلب أو رقم الواتساب
-            </label>
-            <input
-              id="trackCode"
-              type="text"
-              dir="ltr"
-              spellCheck={false}
-              placeholder="QSM-1042 أو 010XXXXXXXX"
-              required
-              className="qisma-input px-3.5"
-            />
-          </div>
-
-          <button type="submit" className="qisma-btn-primary mt-2 w-full">
-            <span>عرض حالة الطلب</span>
           </button>
         </form>
       </ResponsiveGlassSheet>

@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Clock3, Copy, MessageCircle, Plus, ShieldCheck } from "lucide-react";
+import { Check, Clock3, Copy, Link2, MessageCircle, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
+import { saveRecentOrder } from "@/lib/recent-orders";
 import { cn } from "@/lib/utils";
 import type { CreatedOrderDto, PublicPaymentConfig } from "../types";
 
@@ -25,11 +25,19 @@ export function OrderConfirmationView({
   paymentConfig,
   onStartNewOrder,
 }: OrderConfirmationViewProps) {
-  const [trackingSheetOpen, setTrackingSheetOpen] = React.useState(false);
   const [copiedCode, setCopiedCode] = React.useState(false);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
+
+  React.useEffect(() => {
+    saveRecentOrder({
+      orderCode: order.orderCode,
+      trackingToken: order.trackingToken,
+      planName: order.planName,
+      tierLabel: order.tierLabel,
+    });
+  }, [order.orderCode, order.trackingToken, order.planName, order.tierLabel]);
 
   React.useEffect(() => {
     return () => {
@@ -63,13 +71,25 @@ export function OrderConfirmationView({
     }, 2000);
   };
 
+  const handleCopyTrackingLink = async () => {
+    const link =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/track/${order.trackingToken}`
+        : `/track/${order.trackingToken}`;
+    const ok = await copyToClipboard(link);
+    if (!ok) {
+      toast.error("تعذر النسخ تلقائياً، يرجى نسخ الرابط يدوياً");
+      return;
+    }
+    toast.success("تم نسخ رابط تتبع الطلب الفريد");
+  };
+
   return (
-    <>
-      <section
-        id="confirmationView"
-        aria-labelledby="confirmHeading"
-        className="mx-auto max-w-[660px] animate-in fade-in-0 slide-in-from-bottom-3 duration-300"
-      >
+    <section
+      id="confirmationView"
+      aria-labelledby="confirmHeading"
+      className="mx-auto max-w-[660px] animate-in fade-in-0 slide-in-from-bottom-3 duration-300"
+    >
         <div className="qisma-glass-featured rounded-(--qisma-radius-lg) p-5 md:p-7">
           <div className="mb-6 flex flex-col items-center gap-3 text-center">
             <span
@@ -223,10 +243,15 @@ export function OrderConfirmationView({
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
-              <span className="text-(--ink-muted)">متابعة الطلب</span>
-              <span className="text-left text-xs font-medium text-(--ink-secondary)">
-                صفحة التتبع المباشر قريباً — احتفظ برقم الطلب للمتابعة عبر واتساب
-              </span>
+              <span className="text-(--ink-muted)">رابط التتبع الفريد</span>
+              <button
+                type="button"
+                onClick={handleCopyTrackingLink}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-bold text-(--ink-primary) transition-colors hover:border-(--border-strong)"
+              >
+                <Link2 className="size-3.5 text-(--qisma-accent)" aria-hidden="true" />
+                <span>نسخ رابط التتبع</span>
+              </button>
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
@@ -253,14 +278,13 @@ export function OrderConfirmationView({
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setTrackingSheetOpen(true)}
+            <Link
+              href={`/track/${order.trackingToken}`}
               className="qisma-btn-primary min-h-[50px] w-full text-[0.95rem] font-bold"
             >
               <Clock3 className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
-              <span>تتبع حالة الطلب</span>
-            </button>
+              <span>تتبع حالة الطلب مباشرة</span>
+            </Link>
 
             <a
               href={whatsappUrl}
@@ -289,100 +313,10 @@ export function OrderConfirmationView({
               href="/"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-(--ink-secondary) transition-colors hover:text-(--ink-primary)"
             >
-              <span>تصفح باقات أخرى في قِسمة</span>
+              <span>← تصفح باقات أخرى في قِسمة</span>
             </Link>
           </div>
         </div>
       </section>
-
-      <ResponsiveGlassSheet
-        open={trackingSheetOpen}
-        onOpenChange={setTrackingSheetOpen}
-        title="معاينة تتبع الطلب"
-        description={`رقم الطلب ${order.orderCode} · قيد المراجعة`}
-      >
-        <div className="mb-4 flex flex-col gap-2.5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-4">
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-(--ink-muted)">الحالة الحالية</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-(--status-pending-border) bg-(--status-pending-bg) px-3 py-1 text-xs font-bold text-(--status-pending-ink)">
-              <span
-                aria-hidden="true"
-                className="size-[7px] rounded-full bg-current"
-              />
-              <span>قيد المراجعة</span>
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-(--ink-muted)">الوقت المتوقع للتفعيل</span>
-            <span className="font-semibold text-(--ink-primary)">
-              15 – 30 دقيقة
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-(--ink-muted)">الإيميل المستلم</span>
-            <span
-              dir="ltr"
-              className="font-[family-name:var(--font-num)] font-semibold break-all text-(--ink-primary) [unicode-bidi:isolate]"
-            >
-              {order.customerEmail}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
-            <span className="text-(--ink-muted)">رقم الطلب المرجعي</span>
-            <button
-              type="button"
-              onClick={handleCopyCode}
-              dir="ltr"
-              className={cn(
-                "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 font-[family-name:var(--font-num)] text-xs font-semibold transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97] [unicode-bidi:isolate]",
-                copiedCode
-                  ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
-                  : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
-              )}
-            >
-              {copiedCode ? (
-                <>
-                  <Check
-                    className="size-3.5 shrink-0 animate-in zoom-in-75 duration-150"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  />
-                  <span dir="rtl">تم النسخ</span>
-                </>
-              ) : (
-                <>
-                  <span>{order.orderCode}</span>
-                  <Copy className="size-3.5 shrink-0" aria-hidden="true" />
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        <p className="mb-4 flex items-start gap-2 rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-rail) px-3.5 py-3 text-[0.84rem] font-medium text-(--ink-secondary)">
-          <ShieldCheck
-            className="mt-0.5 size-4 shrink-0 text-(--qisma-accent)"
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-          <span>
-            صفحة التتبع المباشر عبر الرابط الفريد قيد التفعيل قريباً. حالياً
-            احتفظ برقم الطلب أعلاه، وسيصلك تأكيد التفعيل والدعوة مباشرة عبر
-            الواتساب والإيميل.
-          </span>
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setTrackingSheetOpen(false)}
-          className="qisma-btn-primary min-h-[50px] w-full text-[0.95rem] font-bold"
-        >
-          <span>فهمت، إغلاق</span>
-        </button>
-      </ResponsiveGlassSheet>
-    </>
   );
 }

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import type { PaymentMethod, TierKey } from "@/db/schema";
 import { formatEgp } from "@/lib/formatters";
+import { saveRecentOrder } from "@/lib/recent-orders";
 import { cn } from "@/lib/utils";
 import { recordCheckoutStartedAction } from "../actions";
 import {
@@ -182,9 +183,7 @@ export function CheckoutExperience({
   >(null);
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [submittedOrder, setSubmittedOrder] =
-    React.useState<CreatedOrderDto | null>(null);
-  const [submittedReceiptName, setSubmittedReceiptName] = React.useState("");
+  const [isRedirecting, setIsRedirecting] = React.useState(false);
 
   const emailInputRef = React.useRef<HTMLInputElement | null>(null);
   const phoneInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -216,11 +215,10 @@ export function CheckoutExperience({
       ? storedSubmission
       : null;
 
-  const activeSubmittedOrder =
-    submittedOrder ?? recoveredSubmission?.order ?? null;
-  const activeSubmittedReceiptName = submittedOrder
-    ? submittedReceiptName
-    : recoveredSubmission?.receiptName || "receipt.png";
+  const activeSubmittedOrder = recoveredSubmission?.order ?? null;
+  const activeSubmittedReceiptName =
+    recoveredSubmission?.receiptName || "receipt.png";
+  const isBusy = isSubmitting || isRedirecting;
 
   const isStep1Complete = React.useMemo(
     () =>
@@ -236,7 +234,7 @@ export function CheckoutExperience({
       phone.trim().length > 0 ||
       receiptFile !== null) &&
     !activeSubmittedOrder &&
-    !isSubmitting;
+    !isBusy;
 
   React.useEffect(() => {
     if (!hasUnsavedChanges) return;
@@ -405,8 +403,7 @@ export function CheckoutExperience({
       // Ignore storage errors
     }
     handleRemoveReceipt();
-    setSubmittedOrder(null);
-    setSubmittedReceiptName("");
+    setIsRedirecting(false);
     setFieldErrors({});
     idempotencyKeyRef.current = generateClientUuid();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -442,7 +439,7 @@ export function CheckoutExperience({
   };
 
   const submitOrder = async () => {
-    if (submittingRef.current) return;
+    if (submittingRef.current || isRedirecting) return;
 
     const emailErr = validateCustomerEmailClient(email);
     const phoneErr = validateCustomerPhoneClient(phone);
@@ -510,17 +507,23 @@ export function CheckoutExperience({
         return;
       }
 
-      const nextReceiptName = receiptFile.name;
-      setSubmittedReceiptName(nextReceiptName);
-      setSubmittedOrder(payload.order);
-      writeSubmittedOrderSnapshot({
-        order: payload.order,
-        receiptName: nextReceiptName,
-        savedAt: Date.now(),
+      saveRecentOrder({
+        orderCode: payload.order.orderCode,
+        trackingToken: payload.order.trackingToken,
+        planName: payload.order.planName,
+        tierLabel: payload.order.tierLabel,
       });
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      toast.success(`تم إرسال الطلب بنجاح (${payload.order.orderCode})`);
+      try {
+        window.sessionStorage.removeItem(CHECKOUT_STARTED_SESSION_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      writeSubmittedOrderSnapshot(null);
+
+      setIsRedirecting(true);
+      toast.success(`تم استلام الطلب بنجاح (${payload.order.orderCode})`);
+      router.push(`/track/${payload.order.trackingToken}?submitted=1`);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         toast.error(
@@ -718,7 +721,7 @@ export function CheckoutExperience({
                   plans={plans}
                   activePlan={activePlan}
                   activeTier={activeTier}
-                  isSubmitting={isSubmitting}
+                  isSubmitting={isBusy}
                   selectId="mobilePlanSelect"
                   hideDesktopSubmit={true}
                   onPlanChange={handlePlanChange}
@@ -742,7 +745,7 @@ export function CheckoutExperience({
               emailError={fieldErrors.customerEmail}
               phoneError={fieldErrors.customerPhone}
               isCompleted={isStep1Complete}
-              disabled={isSubmitting}
+              disabled={isBusy}
               emailInputRef={emailInputRef}
               phoneInputRef={phoneInputRef}
               onEmailChange={handleEmailChange}
@@ -765,7 +768,7 @@ export function CheckoutExperience({
               paymentMethod={paymentMethod}
               amountEgp={activeTier.priceEgp}
               paymentConfig={paymentConfig}
-              disabled={isSubmitting}
+              disabled={isBusy}
               onPaymentMethodChange={setPaymentMethod}
             />
 
@@ -774,7 +777,7 @@ export function CheckoutExperience({
               receiptPreviewUrl={receiptPreviewUrl}
               receiptError={fieldErrors.receipt}
               priceChangeWarning={priceChangeWarning}
-              disabled={isSubmitting}
+              disabled={isBusy}
               step3CardRef={step3CardRef}
               dropzoneRef={dropzoneRef}
               onSelectFile={handleSelectReceipt}
@@ -790,7 +793,7 @@ export function CheckoutExperience({
               plans={plans}
               activePlan={activePlan}
               activeTier={activeTier}
-              isSubmitting={isSubmitting}
+              isSubmitting={isBusy}
               selectId="planSelect"
               onPlanChange={handlePlanChange}
               onTierChange={handleTierChange}
@@ -813,14 +816,16 @@ export function CheckoutExperience({
 
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={isBusy}
             onClick={() => void submitOrder()}
             className="qisma-btn-primary min-h-12 flex-1 px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isSubmitting ? (
+            {isBusy ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                <span>جاري الإرسال…</span>
+                <span>
+                  {isRedirecting ? "جاري التحويل لصفحة التتبع…" : "جاري الإرسال…"}
+                </span>
               </>
             ) : (
               <span>تأكيد الطلب وإرسال الإيصال</span>
