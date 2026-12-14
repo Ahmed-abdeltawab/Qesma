@@ -70,7 +70,7 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
 
           <Link
             href="/login"
-            className="qisma-btn-primary min-h-12 w-full text-sm font-bold"
+            className="qisma-btn-primary min-h-12 w-full text-sm font-bold no-underline"
           >
             العودة لتسجيل الدخول
           </Link>
@@ -121,6 +121,7 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
                 dir="ltr"
                 inputMode="email"
                 autoComplete="email"
+                spellCheck={false}
                 maxLength={254}
                 required
                 disabled={isPending}
@@ -136,10 +137,9 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
                 aria-describedby={emailError ? "forgot-email-error" : undefined}
                 placeholder="name@example.com"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-3.5 text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  emailError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-3.5",
+                  emailError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
             </div>
@@ -168,7 +168,7 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
             disabled={isPending}
             className="qisma-btn-primary mt-1 min-h-12 w-full text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "جاري الإرسال..." : "إرسال رابط إعادة التعيين"}
+            {isPending ? "جاري الإرسال…" : "إرسال رابط إعادة التعيين"}
           </button>
         </form>
 

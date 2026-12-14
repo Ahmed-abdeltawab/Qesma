@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Loader2, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
+import { ServiceIcon } from "@/components/shared/service-icon";
 import type { PaymentMethod, TierKey } from "@/db/schema";
 import { formatEgp } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { recordCheckoutStartedAction } from "../actions";
 import {
   validateCustomerEmailClient,
@@ -156,6 +158,7 @@ export function CheckoutExperience({
   const [tierKey, setTierKey] = React.useState<TierKey>(initialTierKey);
   const [paymentMethod, setPaymentMethod] =
     React.useState<PaymentMethod>("instapay");
+  const [mobileSummaryOpen, setMobileSummaryOpen] = React.useState(false);
 
   const [unavailableNoticeDismissed, setUnavailableNoticeDismissed] =
     React.useState(false);
@@ -207,6 +210,43 @@ export function CheckoutExperience({
       activePlan.tiers[0],
     [activePlan, tierKey]
   );
+
+  const recoveredSubmission =
+    storedSubmission && storedSubmission.order.planSlug === initialPlanSlug
+      ? storedSubmission
+      : null;
+
+  const activeSubmittedOrder =
+    submittedOrder ?? recoveredSubmission?.order ?? null;
+  const activeSubmittedReceiptName = submittedOrder
+    ? submittedReceiptName
+    : recoveredSubmission?.receiptName || "receipt.png";
+
+  const isStep1Complete = React.useMemo(
+    () =>
+      email.trim().length > 0 &&
+      phone.trim().length > 0 &&
+      !validateCustomerEmailClient(email) &&
+      !validateCustomerPhoneClient(phone),
+    [email, phone]
+  );
+  const isStep3Complete = Boolean(receiptFile && receiptPreviewUrl);
+  const hasUnsavedChanges =
+    (email.trim().length > 0 ||
+      phone.trim().length > 0 ||
+      receiptFile !== null) &&
+    !activeSubmittedOrder &&
+    !isSubmitting;
+
+  React.useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   React.useEffect(() => {
     const prev = lastInitialRef.current;
@@ -508,17 +548,6 @@ export function CheckoutExperience({
       ? `تنبيه: تم تغيير الباقة أو المدة وأصبح المبلغ المطلوب ${formatEgp(activeTier.priceEgp)} ج.م بدلاً من ${formatEgp(receiptAttachedPrice)} ج.م. تأكد أن الإيصال المرفق يطابق المبلغ الجديد.`
       : undefined;
 
-  const recoveredSubmission =
-    storedSubmission && storedSubmission.order.planSlug === initialPlanSlug
-      ? storedSubmission
-      : null;
-
-  const activeSubmittedOrder =
-    submittedOrder ?? recoveredSubmission?.order ?? null;
-  const activeSubmittedReceiptName = submittedOrder
-    ? submittedReceiptName
-    : recoveredSubmission?.receiptName || "receipt.png";
-
   const showUnavailableNotice =
     requestedPlanUnavailable && !unavailableNoticeDismissed;
 
@@ -534,11 +563,32 @@ export function CheckoutExperience({
     );
   }
 
+  const progressSteps = [
+    {
+      num: "1",
+      label: "بيانات الدعوة",
+      done: isStep1Complete,
+      href: "#step1Card",
+    },
+    {
+      num: "2",
+      label: "الدفع المحلي",
+      done: true,
+      href: "#step2Card",
+    },
+    {
+      num: "3",
+      label: "إيصال التحويل",
+      done: isStep3Complete,
+      href: "#step3Card",
+    },
+  ];
+
   return (
     <>
       <section id="checkoutView" aria-labelledby="checkoutHeading">
         <div className="mb-5 flex flex-col items-start gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-(--mint-border) bg-(--glass-card-bg) px-3.5 py-1.5 text-[0.8125rem] font-semibold text-(--mint-ink) shadow-[var(--glass-card-specular),0_4px_14px_-6px_rgba(15,23,42,0.06)] backdrop-blur-[18px]">
+          <div className="qisma-glass-card inline-flex items-center gap-2 rounded-full border-(--mint-border) px-3.5 py-1.5 text-[0.8125rem] font-semibold text-(--mint-ink)">
             <span
               aria-hidden="true"
               className="size-2 shrink-0 rounded-full bg-(--accent-bright) shadow-[0_0_0_3px_var(--mint-soft)]"
@@ -550,7 +600,7 @@ export function CheckoutExperience({
             id="checkoutHeading"
             className="m-0 text-[clamp(1.45rem,3vw,2rem)] leading-[1.22] font-bold tracking-[-0.015em] text-(--ink-primary)"
           >
-            إتمام الاشتراك في ٣ خطوات
+            إتمام الاشتراك في 3 خطوات
           </h1>
 
           <p className="m-0 text-[0.9375rem] text-(--ink-secondary)">
@@ -558,6 +608,38 @@ export function CheckoutExperience({
             الإيصال.
           </p>
         </div>
+
+        {/* Live 3-Step Progress Strip */}
+        <nav
+          aria-label="تقدم خطوات الطلب"
+          className="qisma-glass-card mb-4 grid grid-cols-3 gap-1.5 rounded-(--qisma-radius-md) p-1.5 sm:mb-5"
+        >
+          {progressSteps.map((step) => (
+            <a
+              key={step.num}
+              href={step.href}
+              className={cn(
+                "flex min-h-10 items-center justify-center gap-1.5 rounded-(--qisma-radius-sm) px-2 text-xs font-semibold transition-colors sm:text-[0.8125rem]",
+                step.done
+                  ? "bg-(--mint-soft) text-(--mint-ink)"
+                  : "text-(--ink-muted) hover:text-(--ink-primary)"
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "inline-flex size-5 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-num)] text-[0.72rem] font-bold",
+                  step.done
+                    ? "bg-(--cta-bg) text-(--cta-ink)"
+                    : "border border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-secondary)"
+                )}
+              >
+                {step.done ? <Check className="size-3" strokeWidth={2.8} /> : step.num}
+              </span>
+              <span className="truncate">{step.label}</span>
+            </a>
+          ))}
+        </nav>
 
         {showUnavailableNotice && (
           <div
@@ -587,6 +669,66 @@ export function CheckoutExperience({
           </div>
         )}
 
+        {/* Mobile-First Collapsible Compact Order Summary (< lg) */}
+        <div className="mb-4 lg:hidden">
+          <div className="qisma-glass-featured rounded-(--qisma-radius-md) p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ServiceIcon
+                  iconKey={activePlan.iconKey}
+                  className="size-10 rounded-xl"
+                />
+                <div className="min-w-0">
+                  <p
+                    dir="ltr"
+                    className="m-0 truncate text-right font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) [unicode-bidi:isolate]"
+                  >
+                    {activePlan.name}
+                  </p>
+                  <p className="m-0 text-xs font-medium text-(--ink-muted)">
+                    {activeTier.label} ·{" "}
+                    <span className="font-[family-name:var(--font-num)] font-bold text-(--ink-primary) tabular-nums">
+                      {formatEgp(activeTier.priceEgp)} ج.م
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={mobileSummaryOpen}
+                aria-controls="mobileSummaryPanel"
+                onClick={() => setMobileSummaryOpen((prev) => !prev)}
+                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary)"
+              >
+                <span>{mobileSummaryOpen ? "إخفاء" : "تغيير / تفاصيل"}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "size-3.5 transition-transform duration-200",
+                    mobileSummaryOpen && "rotate-180"
+                  )}
+                />
+              </button>
+            </div>
+
+            {mobileSummaryOpen && (
+              <div id="mobileSummaryPanel" className="mt-3 pt-3 border-t border-(--border-subtle)">
+                <OrderSummaryCard
+                  plans={plans}
+                  activePlan={activePlan}
+                  activeTier={activeTier}
+                  isSubmitting={isSubmitting}
+                  selectId="mobilePlanSelect"
+                  hideDesktopSubmit={true}
+                  onPlanChange={handlePlanChange}
+                  onTierChange={handleTierChange}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
         <form
           id="checkoutForm"
           noValidate
@@ -599,6 +741,7 @@ export function CheckoutExperience({
               phone={phone}
               emailError={fieldErrors.customerEmail}
               phoneError={fieldErrors.customerPhone}
+              isCompleted={isStep1Complete}
               disabled={isSubmitting}
               emailInputRef={emailInputRef}
               phoneInputRef={phoneInputRef}
@@ -639,19 +782,25 @@ export function CheckoutExperience({
             />
           </div>
 
-          <OrderSummaryCard
-            plans={plans}
-            activePlan={activePlan}
-            activeTier={activeTier}
-            isSubmitting={isSubmitting}
-            onPlanChange={handlePlanChange}
-            onTierChange={handleTierChange}
-          />
+          <aside
+            aria-label="ملخص الطلب"
+            className="hidden lg:sticky lg:top-24 lg:block"
+          >
+            <OrderSummaryCard
+              plans={plans}
+              activePlan={activePlan}
+              activeTier={activeTier}
+              isSubmitting={isSubmitting}
+              selectId="planSelect"
+              onPlanChange={handlePlanChange}
+              onTierChange={handleTierChange}
+            />
+          </aside>
         </form>
       </section>
 
       {/* Mobile Sticky Bottom Summary / Confirm Bar (< 1024px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) px-4 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_-12px_rgba(15,23,42,0.16)] backdrop-blur-[24px] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) px-4 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_-12px_rgba(7,38,34,0.2)] backdrop-blur-[24px] lg:hidden">
         <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
           <div className="flex shrink-0 flex-col">
             <span className="text-xs font-semibold text-(--ink-muted)">
@@ -671,7 +820,7 @@ export function CheckoutExperience({
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                <span>جاري الإرسال...</span>
+                <span>جاري الإرسال…</span>
               </>
             ) : (
               <span>تأكيد الطلب وإرسال الإيصال</span>

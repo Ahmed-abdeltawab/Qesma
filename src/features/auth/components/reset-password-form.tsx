@@ -88,10 +88,9 @@ export function ResetPasswordForm() {
                 }
                 placeholder="••••••••"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  passwordError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]",
+                  passwordError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
               <button
@@ -171,10 +170,9 @@ export function ResetPasswordForm() {
                 }
                 placeholder="••••••••"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  confirmError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]",
+                  confirmError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
               <button
@@ -219,7 +217,7 @@ export function ResetPasswordForm() {
             disabled={isPending}
             className="qisma-btn-primary mt-1 min-h-12 w-full text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "جاري تحديث كلمة المرور..." : "حفظ كلمة المرور الجديدة"}
+            {isPending ? "جاري تحديث كلمة المرور…" : "حفظ كلمة المرور الجديدة"}
           </button>
         </form>
 

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -32,22 +33,7 @@ export function CheckoutNav() {
           aria-label="قِسمة — العودة للرئيسية"
           className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1"
         >
-          <Image
-            src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-            alt="قِسمة"
-            width={132}
-            height={41}
-            unoptimized
-            className="block h-auto w-[108px] md:w-[132px] dark:hidden"
-          />
-          <Image
-            src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-            alt="قِسمة"
-            width={132}
-            height={41}
-            unoptimized
-            className="hidden h-auto w-[108px] md:w-[132px] dark:block"
-          />
+          <BrandLogo size="md" />
         </Link>
 
         <div
@@ -63,7 +49,8 @@ export function CheckoutNav() {
             href="/"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ink-primary) transition-[background-color,border-color] duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:min-h-10 md:px-4 md:text-sm"
           >
-            <span>← العودة للباقات</span>
+            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            <span>العودة للباقات</span>
           </Link>
 
           <ThemeToggle />

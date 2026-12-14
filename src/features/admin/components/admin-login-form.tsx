@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { adminLoginAction, type AdminLoginState } from "../actions";
 
@@ -21,7 +21,7 @@ export function AdminLoginForm() {
       <div className="mx-auto flex w-full max-w-[440px] items-center justify-between">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--glass-card-bg) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--border-strong) hover:text-(--ink-primary)"
+          className="qisma-btn-ghost min-h-11 px-3.5 text-xs"
         >
           <ArrowRight className="size-3.5" aria-hidden="true" />
           <span>العودة للموقع</span>
@@ -29,25 +29,10 @@ export function AdminLoginForm() {
         <ThemeToggle />
       </div>
 
-      <main className="mx-auto my-8 w-full max-w-[440px]">
-        <div className="qisma-glass-card rounded-(--qisma-radius-lg) p-6 md:p-8">
+      <main id="main-content" className="mx-auto my-8 w-full max-w-[440px]">
+        <div className="qisma-glass-featured rounded-(--qisma-radius-lg) p-6 md:p-8">
           <div className="mb-6 flex flex-col items-center gap-3 text-center">
-            <Image
-              src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-              alt="قِسمة"
-              width={132}
-              height={40}
-              unoptimized
-              className="block h-auto w-[124px] dark:hidden"
-            />
-            <Image
-              src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-              alt="قِسمة"
-              width={132}
-              height={40}
-              unoptimized
-              className="hidden h-auto w-[124px] dark:block"
-            />
+            <BrandLogo size="lg" className="w-[124px]" />
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 py-1 text-xs font-semibold text-(--mint-ink)">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
@@ -83,7 +68,7 @@ export function AdminLoginForm() {
                   required
                   placeholder="••••••••••••"
                   dir="ltr"
-                  className="min-h-12 w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-subtle) ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none"
+                  className="qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]"
                 />
                 <button
                   type="button"
@@ -91,7 +76,7 @@ export function AdminLoginForm() {
                   aria-label={
                     showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
                   }
-                  className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                  className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" aria-hidden="true" />
@@ -116,13 +101,13 @@ export function AdminLoginForm() {
               disabled={isPending}
               className="qisma-btn-primary mt-1 min-h-12 w-full text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isPending ? "جاري التحقق..." : "دخول للوحة التحكم"}
+              {isPending ? "جاري التحقق…" : "دخول للوحة التحكم"}
             </button>
           </form>
         </div>
       </main>
 
-      <p className="m-0 text-center text-xs text-(--ink-faint)">
+      <p className="m-0 text-center text-xs text-(--ink-muted)">
         قِسمة MVP · بوابة تشغيل داخلية محمية
       </p>
     </div>

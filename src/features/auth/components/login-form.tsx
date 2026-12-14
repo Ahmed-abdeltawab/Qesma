@@ -92,6 +92,7 @@ export function LoginForm({
                 dir="ltr"
                 inputMode="email"
                 autoComplete="email"
+                spellCheck={false}
                 maxLength={254}
                 required
                 disabled={isPending}
@@ -107,10 +108,9 @@ export function LoginForm({
                 aria-describedby={emailError ? "login-email-error" : undefined}
                 placeholder="name@example.com"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-3.5 text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  emailError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-3.5",
+                  emailError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
             </div>
@@ -160,10 +160,9 @@ export function LoginForm({
                 }
                 placeholder="••••••••"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  passwordError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]",
+                  passwordError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
               <button
@@ -206,7 +205,7 @@ export function LoginForm({
             disabled={isPending}
             className="qisma-btn-primary mt-1 min-h-12 w-full text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "جاري تسجيل الدخول..." : "دخول إلى حسابي"}
+            {isPending ? "جاري تسجيل الدخول…" : "دخول إلى حسابي"}
           </button>
         </form>
 

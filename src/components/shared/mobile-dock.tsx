@@ -11,11 +11,12 @@ export function MobileDock({ onOpenTrack, onOpenOwner }: MobileDockProps) {
   return (
     <nav
       aria-label="شريط التنقل السفلي"
-      className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-40 grid grid-cols-3 gap-1 rounded-full border border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) p-[5px] shadow-[var(--glass-card-specular),var(--glass-nav-shadow-scrolled)] backdrop-blur-xl backdrop-saturate-160 md:hidden"
+      className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-40 grid grid-cols-3 gap-1 rounded-full border border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) p-[5px] shadow-[var(--glass-card-specular),var(--glass-nav-shadow-scrolled)] backdrop-blur-xl backdrop-saturate-180 md:hidden"
     >
       <a
         href="#top"
-        className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full bg-(--cta-bg) text-[0.72rem] font-bold text-(--cta-ink) transition-[background-color,color] duration-180 ease-(--ease-out)"
+        aria-current="page"
+        className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full border border-(--mint-border) bg-(--mint-soft) text-[0.72rem] font-bold text-(--mint-ink) transition-[background-color,color,border-color] duration-180 ease-(--ease-out)"
       >
         <Home className="size-[19px]" aria-hidden="true" />
         <span>الرئيسية</span>

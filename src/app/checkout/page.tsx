@@ -91,7 +91,10 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
     <>
       <CheckoutNav />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-5 pb-[132px] md:px-6 lg:pt-8 lg:pb-16">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-5 pb-[132px] md:px-6 lg:pt-8 lg:pb-16"
+      >
         <React.Suspense fallback={<CheckoutSkeleton />}>
           <CheckoutLoader searchParams={searchParams} />
         </React.Suspense>

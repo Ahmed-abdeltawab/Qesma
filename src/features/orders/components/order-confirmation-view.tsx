@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import type { CreatedOrderDto, PublicPaymentConfig } from "../types";
 
 interface OrderConfirmationViewProps {
@@ -25,6 +26,18 @@ export function OrderConfirmationView({
   onStartNewOrder,
 }: OrderConfirmationViewProps) {
   const [trackingSheetOpen, setTrackingSheetOpen] = React.useState(false);
+  const [copiedCode, setCopiedCode] = React.useState(false);
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const paymentLabel =
     order.paymentMethod === "instapay" ? "InstaPay" : "فودافون كاش";
@@ -40,7 +53,14 @@ export function OrderConfirmationView({
       toast.error("تعذر النسخ تلقائياً، يرجى نسخ رقم الطلب يدوياً");
       return;
     }
+    setCopiedCode(true);
     toast.success(`تم نسخ رقم الطلب: ${order.orderCode}`);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedCode(false);
+    }, 2000);
   };
 
   return (
@@ -50,18 +70,18 @@ export function OrderConfirmationView({
         aria-labelledby="confirmHeading"
         className="mx-auto max-w-[660px] animate-in fade-in-0 slide-in-from-bottom-3 duration-300"
       >
-        <div className="qisma-glass-card rounded-(--qisma-radius-lg) p-5 md:p-6">
-          <div className="mb-5 flex flex-col items-center gap-3 text-center">
+        <div className="qisma-glass-featured rounded-(--qisma-radius-lg) p-5 md:p-7">
+          <div className="mb-6 flex flex-col items-center gap-3 text-center">
             <span
               aria-hidden="true"
-              className="inline-flex size-[60px] items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) text-(--qisma-accent)"
+              className="inline-flex size-16 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) text-(--qisma-accent) shadow-[0_0_0_6px_var(--mint-soft)]"
             >
-              <Check className="size-7" strokeWidth={2.6} />
+              <Check className="size-8" strokeWidth={2.6} />
             </span>
 
             <h1
               id="confirmHeading"
-              className="m-0 text-[1.4rem] font-bold text-(--ink-primary)"
+              className="m-0 text-[1.45rem] font-bold text-(--ink-primary)"
             >
               تم استلام طلبك وإيصال التحويل بنجاح
             </h1>
@@ -76,11 +96,30 @@ export function OrderConfirmationView({
                 type="button"
                 onClick={handleCopyCode}
                 title="نسخ رقم الطلب"
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-1.5 font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) transition-colors hover:border-(--border-strong) [unicode-bidi:isolate]"
+                aria-label={`نسخ رقم الطلب ${order.orderCode}`}
+                className={cn(
+                  "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 font-[family-name:var(--font-num)] text-sm font-bold transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97] [unicode-bidi:isolate]",
+                  copiedCode
+                    ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                    : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
+                )}
                 dir="ltr"
               >
-                <span>{order.orderCode}</span>
-                <Copy className="size-3.5" aria-hidden="true" />
+                {copiedCode ? (
+                  <>
+                    <Check
+                      className="size-3.5 animate-in zoom-in-75 duration-150"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span dir="rtl">تم النسخ</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{order.orderCode}</span>
+                    <Copy className="size-3.5" aria-hidden="true" />
+                  </>
+                )}
               </button>
 
               <span className="inline-flex items-center gap-1.5 rounded-full border border-(--status-pending-border) bg-(--status-pending-bg) px-3.5 py-1.5 text-[0.8125rem] font-bold text-(--status-pending-ink)">
@@ -93,30 +132,44 @@ export function OrderConfirmationView({
             </div>
           </div>
 
-          {/* 3-Step Order Progress Rail */}
+          {/* Connected 3-Step Order Progress Rail */}
           <div
             aria-label="مراحل تنفيذ الطلب"
-            className="mb-5 grid grid-cols-3 gap-2 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3"
+            className="mb-5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-4"
           >
-            <div className="flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-bold text-(--ink-primary)">
-              <span className="inline-flex size-6 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) font-[family-name:var(--font-num)] text-xs font-bold text-(--mint-ink)">
-                1
-              </span>
-              <span>قيد المراجعة</span>
-            </div>
+            <div className="grid grid-cols-3 items-start gap-2">
+              <div className="relative flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-bold text-(--ink-primary)">
+                <div
+                  aria-hidden="true"
+                  className="absolute top-3.5 right-1/2 left-0 hidden h-0.5 bg-(--mint-border) sm:block"
+                />
+                <span className="relative z-10 inline-flex size-7 items-center justify-center rounded-full border border-(--mint-border) bg-(--cta-bg) font-[family-name:var(--font-num)] text-xs font-bold text-(--cta-ink)">
+                  1
+                </span>
+                <span>قيد المراجعة</span>
+              </div>
 
-            <div className="flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-medium text-(--ink-muted)">
-              <span className="inline-flex size-6 items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-rail) font-[family-name:var(--font-num)] text-xs font-bold">
-                2
-              </span>
-              <span>تم إرسال الدعوة</span>
-            </div>
+              <div className="relative flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-medium text-(--ink-muted)">
+                <div
+                  aria-hidden="true"
+                  className="absolute top-3.5 right-0 left-0 hidden h-0.5 bg-(--border-subtle) sm:block"
+                />
+                <span className="relative z-10 inline-flex size-7 items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-pill-active) font-[family-name:var(--font-num)] text-xs font-bold">
+                  2
+                </span>
+                <span>تم إرسال الدعوة</span>
+              </div>
 
-            <div className="flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-medium text-(--ink-muted)">
-              <span className="inline-flex size-6 items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-rail) font-[family-name:var(--font-num)] text-xs font-bold">
-                3
-              </span>
-              <span>نشط</span>
+              <div className="relative flex flex-col items-center gap-1.5 text-center text-[0.78rem] font-medium text-(--ink-muted)">
+                <div
+                  aria-hidden="true"
+                  className="absolute top-3.5 right-0 left-1/2 hidden h-0.5 bg-(--border-subtle) sm:block"
+                />
+                <span className="relative z-10 inline-flex size-7 items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-pill-active) font-[family-name:var(--font-num)] text-xs font-bold">
+                  3
+                </span>
+                <span>نشط</span>
+              </div>
             </div>
           </div>
 
@@ -184,6 +237,8 @@ export function OrderConfirmationView({
                   <img
                     src={receiptPreviewUrl}
                     alt="إيصال الطلب"
+                    width={42}
+                    height={52}
                     className="h-[52px] w-[42px] rounded-lg border border-(--border-subtle) object-cover"
                   />
                 )}
@@ -197,7 +252,7 @@ export function OrderConfirmationView({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setTrackingSheetOpen(true)}
@@ -223,7 +278,7 @@ export function OrderConfirmationView({
               <button
                 type="button"
                 onClick={onStartNewOrder}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-4 text-sm font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong)"
+                className="qisma-btn-ghost min-h-11 px-4 text-sm"
               >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>بدء طلب جديد</span>
@@ -234,7 +289,7 @@ export function OrderConfirmationView({
               href="/"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-(--ink-secondary) transition-colors hover:text-(--ink-primary)"
             >
-              <span>← تصفح باقات أخرى في قِسمة</span>
+              <span>تصفح باقات أخرى في قِسمة</span>
             </Link>
           </div>
         </div>
@@ -281,10 +336,28 @@ export function OrderConfirmationView({
               type="button"
               onClick={handleCopyCode}
               dir="ltr"
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 font-[family-name:var(--font-num)] text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong) [unicode-bidi:isolate]"
+              className={cn(
+                "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 font-[family-name:var(--font-num)] text-xs font-semibold transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97] [unicode-bidi:isolate]",
+                copiedCode
+                  ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                  : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
+              )}
             >
-              <span>{order.orderCode}</span>
-              <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+              {copiedCode ? (
+                <>
+                  <Check
+                    className="size-3.5 shrink-0 animate-in zoom-in-75 duration-150"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                  <span dir="rtl">تم النسخ</span>
+                </>
+              ) : (
+                <>
+                  <span>{order.orderCode}</span>
+                  <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+                </>
+              )}
             </button>
           </div>
         </div>

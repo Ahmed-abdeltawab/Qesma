@@ -371,7 +371,7 @@ function AdminOrderSheetContent({
                   dir="ltr"
                   className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
                 >
-                  {formatEgp(activeOrder.amountEgp)} EGP
+                  {formatEgp(activeOrder.amountEgp)} ج.م
                 </span>{" "}
                 (
                 {activeOrder.paymentMethod === "instapay"
@@ -550,7 +550,7 @@ function AdminOrderSheetContent({
                       setFulfillmentAccount(e.target.value);
                     }}
                     placeholder="مثال: Claude-Team-01"
-                    className="min-h-10 rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs text-(--ink-primary) placeholder:text-(--ink-faint) focus:border-(--qisma-accent) focus:outline-none"
+                    className="qisma-input min-h-10 bg-(--surface-pill-active) px-3 text-xs"
                   />
                 </div>
 
@@ -571,7 +571,7 @@ function AdminOrderSheetContent({
                       setExpiresDate(e.target.value);
                     }}
                     dir="ltr"
-                    className="min-h-10 rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-pill-active) px-3 font-[family-name:var(--font-num)] text-xs text-(--ink-primary) focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                    className="qisma-input min-h-10 bg-(--surface-pill-active) px-3 font-[family-name:var(--font-num)] text-xs disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <span className="text-[0.7rem] text-(--ink-muted)">
                     {activeOrder.status === "active"
@@ -598,8 +598,8 @@ function AdminOrderSheetContent({
                     dirtyFieldsRef.current.adminNote = true;
                     setAdminNote(e.target.value);
                   }}
-                  placeholder="أي تفاصيل عن التحويل أو المقعد..."
-                  className="w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-pill-active) p-2.5 text-xs text-(--ink-primary) placeholder:text-(--ink-faint) focus:border-(--qisma-accent) focus:outline-none"
+                  placeholder="أي تفاصيل عن التحويل أو المقعد…"
+                  className="qisma-input min-h-16 bg-(--surface-pill-active) p-2.5 text-xs"
                 />
               </div>
 
@@ -686,8 +686,8 @@ function AdminOrderSheetContent({
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="اكتب سبب الرفض بوضوح..."
-                    className="min-h-10 rounded-(--qisma-radius-sm) border border-(--danger-border) bg-(--surface-pill-active) px-3 text-xs text-(--ink-primary) focus:outline-none"
+                    placeholder="اكتب سبب الرفض بوضوح…"
+                    className="qisma-input min-h-10 border-(--danger-border) bg-(--surface-pill-active) px-3 text-xs"
                   />
 
                   <div className="flex items-center justify-end gap-2">
@@ -702,7 +702,7 @@ function AdminOrderSheetContent({
                       type="button"
                       disabled={isMutating || !rejectionReason.trim()}
                       onClick={() => handleTransition("rejected")}
-                      className="inline-flex min-h-9 cursor-pointer items-center rounded-full bg-[#b91c1c] px-4 text-xs font-bold text-white transition-colors hover:bg-[#991b1b] disabled:opacity-50"
+                      className="inline-flex min-h-9 cursor-pointer items-center rounded-full bg-(--destructive) px-4 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       تأكيد الرفض
                     </button>
@@ -746,7 +746,7 @@ function AdminOrderSheetContent({
                 </span>
                 {isLoadingDetail && (
                   <span className="text-[0.72rem] text-(--ink-muted)">
-                    جاري التحديث...
+                    جاري التحديث…
                   </span>
                 )}
               </div>
@@ -772,7 +772,7 @@ function AdminOrderSheetContent({
               ) : activeOrder.statusEvents.length === 0 ? (
                 <p className="m-0 text-xs text-(--ink-muted)">
                   {isLoadingDetail
-                    ? "جاري تحميل السجل..."
+                    ? "جاري تحميل السجل…"
                     : "لا توجد أحداث مسجلة بعد."}
                 </p>
               ) : (

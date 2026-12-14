@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, ClipboardList, LogOut, RefreshCw, Users } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 import { adminLogoutAction } from "../actions";
@@ -75,22 +75,7 @@ export function AdminNav({
               aria-label="عرض الموقع"
               className="inline-flex min-h-10 items-center rounded-full px-1"
             >
-              <Image
-                src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-                alt="قِسمة"
-                width={116}
-                height={36}
-                unoptimized
-                className="block h-auto w-[104px] md:w-[114px] dark:hidden"
-              />
-              <Image
-                src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-                alt="قِسمة"
-                width={116}
-                height={36}
-                unoptimized
-                className="hidden h-auto w-[104px] md:w-[114px] dark:block"
-              />
+              <BrandLogo size="sm" />
             </Link>
             <span className="inline-flex items-center rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-0.5 text-[0.72rem] font-bold text-(--mint-ink)">
               الأدمن
@@ -133,11 +118,12 @@ export function AdminNav({
               <button
                 key={tab.id}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => onTabChange(tab.id)}
                 className={cn(
-                  "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all duration-200 md:px-4 md:text-sm",
+                  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-[background-color,color,box-shadow] duration-200 md:px-4 md:text-sm",
                   isActive
-                    ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_1px_4px_rgba(15,23,42,0.08)]"
+                    ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
                     : "text-(--ink-muted) hover:text-(--ink-primary)"
                 )}
               >

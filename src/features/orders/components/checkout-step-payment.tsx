@@ -57,6 +57,8 @@ export function CheckoutStepPayment({
     }, 2000);
   };
 
+  const isInstapay = paymentMethod === "instapay";
+
   return (
     <section
       id="step2Card"
@@ -83,61 +85,112 @@ export function CheckoutStepPayment({
         </span>
       </div>
 
-      {/* Glass Segmented Switcher */}
+      {/* Tactile Glass Payment Method Cards */}
       <div
         role="group"
         aria-label="اختر وسيلة الدفع"
-        className="mb-4 grid grid-cols-2 gap-[5px] rounded-full border border-(--border-subtle) bg-(--surface-rail) p-[5px]"
+        className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
       >
         <button
           type="button"
           disabled={disabled}
-          aria-pressed={paymentMethod === "instapay"}
+          aria-pressed={isInstapay}
           onClick={() => onPaymentMethodChange("instapay")}
           className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
-            paymentMethod === "instapay"
-              ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_2px_8px_rgba(15,23,42,0.10)]"
-              : "text-(--ink-muted) hover:text-(--ink-primary)"
+            "flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-(--qisma-radius-md) border p-3.5 text-start transition-[background-color,border-color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
+            isInstapay
+              ? "border-(--mint-border) bg-(--surface-pill-active) shadow-[0_6px_18px_-8px_rgba(0,125,85,0.22)] ring-1 ring-(--mint-border)"
+              : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
           )}
         >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              dir="ltr"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-(--brand-instapay-border) bg-(--brand-instapay-soft) font-[family-name:var(--font-num)] text-xs font-extrabold text-(--brand-instapay)"
+            >
+              IP
+            </span>
+            <div className="min-w-0">
+              <span
+                dir="ltr"
+                className="block font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary)"
+              >
+                InstaPay
+              </span>
+              <span className="block text-xs text-(--ink-muted)">
+                تحويل بنكي فوري
+              </span>
+            </div>
+          </div>
+
           <span
             aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-[#7C3AED]"
-          />
-          <span dir="ltr">InstaPay</span>
+            className={cn(
+              "inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+              isInstapay
+                ? "border-(--qisma-accent) bg-(--qisma-accent) text-white"
+                : "border-(--border-strong) bg-transparent"
+            )}
+          >
+            {isInstapay && <Check className="size-3" strokeWidth={3} />}
+          </span>
         </button>
 
         <button
           type="button"
           disabled={disabled}
-          aria-pressed={paymentMethod === "vodafone_cash"}
+          aria-pressed={!isInstapay}
           onClick={() => onPaymentMethodChange("vodafone_cash")}
           className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
-            paymentMethod === "vodafone_cash"
-              ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_2px_8px_rgba(15,23,42,0.10)]"
-              : "text-(--ink-muted) hover:text-(--ink-primary)"
+            "flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-(--qisma-radius-md) border p-3.5 text-start transition-[background-color,border-color,box-shadow] duration-180 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60",
+            !isInstapay
+              ? "border-(--mint-border) bg-(--surface-pill-active) shadow-[0_6px_18px_-8px_rgba(0,125,85,0.22)] ring-1 ring-(--mint-border)"
+              : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
           )}
         >
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              dir="ltr"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-(--brand-vodafone-border) bg-(--brand-vodafone-soft) font-[family-name:var(--font-num)] text-xs font-extrabold text-(--brand-vodafone)"
+            >
+              VF
+            </span>
+            <div className="min-w-0">
+              <span className="block text-sm font-bold text-(--ink-primary)">
+                فودافون كاش
+              </span>
+              <span className="block text-xs text-(--ink-muted)">
+                محفظة إلكترونية
+              </span>
+            </div>
+          </div>
+
           <span
             aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-[#E60000]"
-          />
-          <span>فودافون كاش</span>
+            className={cn(
+              "inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+              !isInstapay
+                ? "border-(--qisma-accent) bg-(--qisma-accent) text-white"
+                : "border-(--border-strong) bg-transparent"
+            )}
+          >
+            {!isInstapay && <Check className="size-3" strokeWidth={3} />}
+          </span>
         </button>
       </div>
 
-      {/* Transfer Amount Banner */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-4">
+      {/* Elevated Transfer Amount Ticket */}
+      <div className="qisma-glass-featured mb-4 flex flex-wrap items-center justify-between gap-3 rounded-(--qisma-radius-md) p-4">
         <div>
-          <span className="mb-0.5 block text-[0.8rem] font-medium text-(--ink-muted)">
-            المبلغ المطلوب تحويله
+          <span className="mb-0.5 block text-[0.8rem] font-semibold text-(--mint-ink)">
+            المبلغ المطلوب تحويله بالضبط
           </span>
           <div className="inline-flex items-baseline gap-1.5">
             <span
               dir="ltr"
-              className="font-[family-name:var(--font-num)] text-[1.85rem] leading-[1.1] font-bold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
+              className="font-[family-name:var(--font-num)] text-[2rem] leading-[1.08] font-bold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
             >
               {formatEgp(amountEgp)}
             </span>
@@ -151,15 +204,19 @@ export function CheckoutStepPayment({
           type="button"
           onClick={() => handleCopy("amount", String(amountEgp))}
           className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
+            "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_2px_6px_rgba(7,38,34,0.08)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
             copiedKey === "amount"
-              ? "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+              ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
               : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
           )}
         >
           {copiedKey === "amount" ? (
             <>
-              <Check className="size-[15px]" strokeWidth={2.5} aria-hidden="true" />
+              <Check
+                className="size-[15px] animate-in zoom-in-75 duration-150"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              />
               <span>تم النسخ</span>
             </>
           ) : (
@@ -172,9 +229,16 @@ export function CheckoutStepPayment({
       </div>
 
       {/* Transfer Details Panel */}
-      {paymentMethod === "instapay" ? (
+      {isInstapay ? (
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-3">
+          <div
+            className={cn(
+              "flex items-center justify-between gap-3 rounded-(--qisma-radius-md) border bg-(--surface-subtle) px-3.5 py-3 transition-colors duration-200",
+              copiedKey === "instapay"
+                ? "border-(--mint-border)"
+                : "border-(--border-subtle)"
+            )}
+          >
             <div className="min-w-0">
               <span className="mb-0.5 block text-[0.78rem] font-medium text-(--ink-muted)">
                 عنوان التحويل (InstaPay IPA)
@@ -193,15 +257,19 @@ export function CheckoutStepPayment({
                 handleCopy("instapay", paymentConfig.instapayAddress)
               }
               className={cn(
-                "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_1px_3px_rgba(7,38,34,0.06)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
                 copiedKey === "instapay"
-                  ? "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                  ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
                   : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
               )}
             >
               {copiedKey === "instapay" ? (
                 <>
-                  <Check className="size-[15px]" strokeWidth={2.5} aria-hidden="true" />
+                  <Check
+                    className="size-[15px] animate-in zoom-in-75 duration-150"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
                   <span>تم النسخ</span>
                 </>
               ) : (
@@ -242,7 +310,14 @@ export function CheckoutStepPayment({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 py-3">
+          <div
+            className={cn(
+              "flex items-center justify-between gap-3 rounded-(--qisma-radius-md) border bg-(--surface-subtle) px-3.5 py-3 transition-colors duration-200",
+              copiedKey === "vodafone"
+                ? "border-(--mint-border)"
+                : "border-(--border-subtle)"
+            )}
+          >
             <div className="min-w-0">
               <span className="mb-0.5 block text-[0.78rem] font-medium text-(--ink-muted)">
                 رقم محفظة فودافون كاش
@@ -261,15 +336,19 @@ export function CheckoutStepPayment({
                 handleCopy("vodafone", paymentConfig.vodafoneCashNumber)
               }
               className={cn(
-                "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap shadow-[0_1px_3px_rgba(7,38,34,0.06)] transition-[background-color,border-color,color,transform] duration-180 ease-(--ease-out) active:scale-[0.97]",
                 copiedKey === "vodafone"
-                  ? "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                  ? "qisma-copy-pulse border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
                   : "border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-primary) hover:border-(--border-strong)"
               )}
             >
               {copiedKey === "vodafone" ? (
                 <>
-                  <Check className="size-[15px]" strokeWidth={2.5} aria-hidden="true" />
+                  <Check
+                    className="size-[15px] animate-in zoom-in-75 duration-150"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
                   <span>تم النسخ</span>
                 </>
               ) : (

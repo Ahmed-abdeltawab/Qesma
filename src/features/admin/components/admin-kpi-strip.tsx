@@ -23,6 +23,7 @@ export function AdminKpiStrip({
     >
       <button
         type="button"
+        aria-pressed={activeFilter === "pending_review"}
         onClick={() =>
           onSelectFilter(
             activeFilter === "pending_review" ? "all" : "pending_review"
@@ -64,6 +65,7 @@ export function AdminKpiStrip({
 
       <button
         type="button"
+        aria-pressed={activeFilter === "in_progress"}
         onClick={() =>
           onSelectFilter(
             activeFilter === "in_progress" ? "all" : "in_progress"
@@ -96,6 +98,7 @@ export function AdminKpiStrip({
 
       <button
         type="button"
+        aria-pressed={activeFilter === "active"}
         onClick={() =>
           onSelectFilter(activeFilter === "active" ? "all" : "active")
         }
@@ -140,13 +143,13 @@ export function AdminKpiStrip({
           className="font-[family-name:var(--font-num)] text-2xl font-bold text-(--ink-primary) tabular-nums"
         >
           {formatEgp(kpi.confirmedRevenueEgp)}{" "}
-          <span className="text-sm font-semibold text-(--ink-muted)">EGP</span>
+          <span className="text-sm font-semibold text-(--ink-muted)">ج.م</span>
         </span>
         <span className="text-[0.75rem] text-(--ink-muted)">
           {kpi.hasCostData
             ? kpi.costedOrdersCount === kpi.paidOrdersCount
-              ? `الهامش التقديري: ${formatEgp(kpi.confirmedMarginEgp)} EGP`
-              : `هامش ${kpi.costedOrdersCount} من ${kpi.paidOrdersCount} طلب: ${formatEgp(kpi.confirmedMarginEgp)} EGP`
+              ? `الهامش التقديري: ${formatEgp(kpi.confirmedMarginEgp)} ج.م`
+              : `هامش ${kpi.costedOrdersCount} من ${kpi.paidOrdersCount} طلب: ${formatEgp(kpi.confirmedMarginEgp)} ج.م`
             : "تشمل الطلبات المؤكدة والنشطة"}
         </span>
       </div>
