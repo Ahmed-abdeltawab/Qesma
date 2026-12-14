@@ -7,8 +7,9 @@ import * as schema from "./schema";
 
 declare global {
   var __qismaPgPool: Pool | undefined;
-  var __qismaDb: NodePgDatabase<typeof schema> | undefined;
 }
+
+let cachedDb: NodePgDatabase<typeof schema> | undefined;
 
 export function getPool(): Pool {
   if (globalThis.__qismaPgPool) {
@@ -23,13 +24,12 @@ export function getPool(): Pool {
 }
 
 export function getDb(): NodePgDatabase<typeof schema> {
-  if (globalThis.__qismaDb) {
-    return globalThis.__qismaDb;
+  if (cachedDb) {
+    return cachedDb;
   }
 
-  const db = drizzle(getPool(), { schema });
-  globalThis.__qismaDb = db;
-  return db;
+  cachedDb = drizzle(getPool(), { schema });
+  return cachedDb;
 }
 
 export type Database = ReturnType<typeof getDb>;
