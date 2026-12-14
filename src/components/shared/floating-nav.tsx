@@ -34,7 +34,7 @@ export function FloatingNav({
     <div className="pointer-events-none sticky top-0 z-30 px-3 pt-3 md:px-6 md:pt-4">
       <header
         className={cn(
-          "qisma-glass-nav pointer-events-auto mx-auto flex min-h-[60px] max-w-[1120px] items-center justify-between gap-3 rounded-[22px] px-3 py-1.5 md:min-h-16 md:rounded-full md:ps-3.5 md:pe-2.5",
+          "qisma-glass-nav pointer-events-auto mx-auto flex min-h-[60px] max-w-[1120px] items-center justify-between gap-2 rounded-[22px] px-2.5 py-1.5 sm:gap-3 sm:px-3 md:min-h-16 md:rounded-full md:ps-3.5 md:pe-2.5",
           isScrolled && "is-scrolled"
         )}
       >
@@ -49,7 +49,7 @@ export function FloatingNav({
             width={136}
             height={42}
             unoptimized
-            className="block h-auto w-[120px] md:w-[136px] dark:hidden"
+            className="block h-auto w-[100px] sm:w-[120px] md:w-[136px] dark:hidden"
           />
           <Image
             src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
@@ -57,7 +57,7 @@ export function FloatingNav({
             width={136}
             height={42}
             unoptimized
-            className="hidden h-auto w-[120px] md:w-[136px] dark:block"
+            className="hidden h-auto w-[100px] sm:w-[120px] md:w-[136px] dark:block"
           />
         </Link>
 
@@ -86,11 +86,11 @@ export function FloatingNav({
           </button>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenTrack}
-            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-[0.8125rem] font-semibold text-(--ink-primary) md:hidden"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-2.5 text-xs font-semibold text-(--ink-primary) sm:px-3 sm:text-[0.8125rem] md:hidden"
           >
             <Clock3 className="size-[15px]" aria-hidden="true" />
             <span>تتبع طلبي</span>

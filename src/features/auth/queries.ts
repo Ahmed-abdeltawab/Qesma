@@ -3,24 +3,18 @@ import { desc, eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
 import {
-  UserAuthError,
   ensureUserProfile,
+  getVerifiedSupabaseUser,
   mapSupabaseUserToAuthUser,
 } from "./session";
-import { createSupabaseServerClient } from "./supabase-server";
 import type { AccountDashboardData } from "./types";
 
 const ACCOUNT_ORDERS_LIMIT = 50;
 
-export async function getAccountDashboardData(): Promise<AccountDashboardData> {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user || !user.email) {
-    throw new UserAuthError();
+export async function getAccountDashboardData(): Promise<AccountDashboardData | null> {
+  const user = await getVerifiedSupabaseUser();
+  if (!user || !user.email) {
+    return null;
   }
 
   const normalizedEmail = user.email.trim().toLowerCase();
@@ -31,7 +25,7 @@ export async function getAccountDashboardData(): Promise<AccountDashboardData> {
     })) ?? mapSupabaseUserToAuthUser(user);
 
   if (!authUser) {
-    throw new UserAuthError();
+    return null;
   }
 
   const db = getDb();

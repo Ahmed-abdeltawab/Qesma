@@ -64,9 +64,17 @@ export function ResetPasswordForm() {
                 disabled={isPending}
                 value={password}
                 onChange={(e) => {
-                  setPassword(e.target.value);
+                  const nextPassword = e.target.value;
+                  setPassword(nextPassword);
                   if (passwordClientError) {
-                    setPasswordClientError(validateNewPassword(e.target.value));
+                    setPasswordClientError(validateNewPassword(nextPassword));
+                  }
+                  if (confirmPassword || confirmClientError) {
+                    setConfirmClientError(
+                      confirmPassword && confirmPassword !== nextPassword
+                        ? "كلمتا المرور غير متطابقتين."
+                        : undefined
+                    );
                   }
                 }}
                 onBlur={() =>
@@ -92,7 +100,7 @@ export function ResetPasswordForm() {
                 aria-label={
                   showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
                 }
-                className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
@@ -177,7 +185,7 @@ export function ResetPasswordForm() {
                     ? "إخفاء تأكيد كلمة المرور"
                     : "إظهار تأكيد كلمة المرور"
                 }
-                className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
               >
                 {showConfirmPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />

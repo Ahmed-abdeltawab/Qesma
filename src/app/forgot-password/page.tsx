@@ -45,16 +45,16 @@ async function ForgotPasswordGate({
     getAuthUser(),
   ]);
 
-  if (user) {
+  const errorKey = getSingleParam(resolvedParams.error);
+  const resolvedErrorMessage = errorKey
+    ? FORGOT_ERROR_MESSAGES[errorKey] ?? null
+    : null;
+
+  if (user && errorKey !== "recovery_expired") {
     redirect(DEFAULT_AUTH_REDIRECT);
   }
 
-  const errorKey = getSingleParam(resolvedParams.error);
-  return (
-    <ForgotPasswordForm
-      errorMessage={errorKey ? FORGOT_ERROR_MESSAGES[errorKey] ?? null : null}
-    />
-  );
+  return <ForgotPasswordForm errorMessage={resolvedErrorMessage} />;
 }
 
 export default function ForgotPasswordPage({

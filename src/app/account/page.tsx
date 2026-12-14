@@ -1,9 +1,9 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AccountDashboard } from "@/features/auth/components/account-dashboard";
 import { getAccountDashboardData } from "@/features/auth/queries";
-import { requireAuthUser } from "@/features/auth/session";
 import AccountLoading from "./loading";
 
 export const metadata: Metadata = {
@@ -16,8 +16,10 @@ export const metadata: Metadata = {
 
 async function AccountLoader() {
   await connection();
-  await requireAuthUser("/account");
   const data = await getAccountDashboardData();
+  if (!data) {
+    redirect("/login?next=%2Faccount");
+  }
   return <AccountDashboard data={data} />;
 }
 

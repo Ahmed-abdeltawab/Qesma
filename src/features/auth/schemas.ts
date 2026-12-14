@@ -16,10 +16,15 @@ export const loginPasswordSchema = z
   .min(1, "يرجى إدخال كلمة المرور.")
   .max(72, "كلمة المرور غير صالحة.");
 
+const utf8Encoder = new TextEncoder();
+
 export const newPasswordSchema = z
   .string()
   .min(8, "كلمة المرور يجب أن تكون 8 أحرف على الأقل.")
   .max(72, "كلمة المرور يجب ألا تتجاوز 72 حرفاً.")
+  .refine((val) => utf8Encoder.encode(val).length <= 72, {
+    error: "كلمة المرور طويلة جداً (الحد الأقصى 72 بايت).",
+  })
   .refine((val) => /[A-Za-z\u0600-\u06FF]/.test(val) && /\d/.test(val), {
     error: "يجب أن تحتوي كلمة المرور على حرف واحد ورقم واحد على الأقل.",
   });

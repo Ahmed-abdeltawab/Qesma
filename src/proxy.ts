@@ -30,6 +30,31 @@ function isProtectedAccountPath(pathname: string): boolean {
   return pathname === "/account" || pathname.startsWith("/account/");
 }
 
+function getSafeRedirectBase(requestUrl: string): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall back to requestUrl when NEXT_PUBLIC_SITE_URL is malformed
+    }
+  }
+  return requestUrl;
+}
+
+function hasPreservedCallbackError(request: NextRequest): boolean {
+  const errorParam = request.nextUrl.searchParams.get("error");
+  if (!errorParam) return false;
+  return (
+    (request.nextUrl.pathname === "/login" && errorParam === "invalid_link") ||
+    (request.nextUrl.pathname === "/forgot-password" &&
+      errorParam === "recovery_expired")
+  );
+}
+
 export const config = {
   matcher: [
     "/admin/:path*",
@@ -107,6 +132,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const shouldSetNoIndex = isNoIndexSubscriberPath(pathname);
+  const redirectBase = getSafeRedirectBase(request.url);
   const hasSupabaseCookie = request.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith("sb-"));
@@ -118,7 +144,7 @@ export async function proxy(request: NextRequest) {
         DEFAULT_AUTH_REDIRECT
       );
       const response = NextResponse.redirect(
-        new URL(`/login?next=${encodeURIComponent(safeNext)}`, request.url)
+        new URL(`/login?next=${encodeURIComponent(safeNext)}`, redirectBase)
       );
       response.headers.set("X-Robots-Tag", NO_INDEX_HEADER);
       return response;
@@ -126,7 +152,7 @@ export async function proxy(request: NextRequest) {
 
     if (pathname === "/reset-password") {
       const response = NextResponse.redirect(
-        new URL("/forgot-password?error=recovery_required", request.url)
+        new URL("/forgot-password?error=recovery_required", redirectBase)
       );
       response.headers.set("X-Robots-Tag", NO_INDEX_HEADER);
       return response;
@@ -148,27 +174,32 @@ export async function proxy(request: NextRequest) {
 
   let user = null;
   if (supabaseUrl && supabaseKey) {
-    const supabase = createServerClient(supabaseUrl, supabaseKey, {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
+    try {
+      const supabase = createServerClient(supabaseUrl, supabaseKey, {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => {
+              request.cookies.set(name, value);
+            });
+            response = NextResponse.next({
+              request,
+            });
+            cookiesToSet.forEach(({ name, value, options }) => {
+              response.cookies.set(name, value, options);
+            });
+          },
         },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-          response = NextResponse.next({
-            request,
-          });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
-        },
-      },
-    });
+      });
 
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+      const { data } = await supabase.auth.getUser();
+      user = data.user;
+    } catch (err) {
+      console.error("Subscriber proxy getUser failed:", err);
+      user = null;
+    }
   }
 
   const redirectWithCookies = (targetUrl: URL) => {
@@ -189,16 +220,19 @@ export async function proxy(request: NextRequest) {
         DEFAULT_AUTH_REDIRECT
       );
       return redirectWithCookies(
-        new URL(`/login?next=${encodeURIComponent(safeNext)}`, request.url)
+        new URL(`/login?next=${encodeURIComponent(safeNext)}`, redirectBase)
       );
     }
 
     if (pathname === "/reset-password") {
       return redirectWithCookies(
-        new URL("/forgot-password?error=recovery_required", request.url)
+        new URL("/forgot-password?error=recovery_required", redirectBase)
       );
     }
-  } else if (AUTH_GUEST_ONLY_PATHS.has(pathname)) {
+  } else if (
+    AUTH_GUEST_ONLY_PATHS.has(pathname) &&
+    !hasPreservedCallbackError(request)
+  ) {
     const targetPath =
       pathname === "/login"
         ? sanitizeAuthNextPath(
@@ -206,7 +240,7 @@ export async function proxy(request: NextRequest) {
             DEFAULT_AUTH_REDIRECT
           )
         : DEFAULT_AUTH_REDIRECT;
-    return redirectWithCookies(new URL(targetPath, request.url));
+    return redirectWithCookies(new URL(targetPath, redirectBase));
   }
 
   if (shouldSetNoIndex) {

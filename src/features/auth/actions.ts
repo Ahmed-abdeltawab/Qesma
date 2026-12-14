@@ -77,6 +77,8 @@ export async function loginAction(
     });
 
     if (error || !data.user) {
+      recordLoginFailure(ip, parsed.data.email);
+
       if (error?.code === "email_not_confirmed") {
         return {
           error:
@@ -84,7 +86,6 @@ export async function loginAction(
         };
       }
 
-      recordLoginFailure(ip, parsed.data.email);
       return {
         error: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       };
@@ -261,13 +262,18 @@ export async function resendVerificationEmailAction(
     };
   }
 
+  const safeNext = sanitizeAuthNextPath(
+    getStringField(formData, "next"),
+    DEFAULT_AUTH_REDIRECT
+  );
+
   try {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: parsed.data.email,
       options: {
-        emailRedirectTo: `${getSiteOrigin()}/auth/callback?next=${encodeURIComponent(DEFAULT_AUTH_REDIRECT)}`,
+        emailRedirectTo: `${getSiteOrigin()}/auth/callback?next=${encodeURIComponent(safeNext)}`,
       },
     });
 
@@ -334,6 +340,7 @@ export async function forgotPasswordAction(
     error: null,
     submitted: true,
     submittedEmail: parsed.data.email,
+    submittedAt: Date.now(),
   };
 }
 
@@ -411,9 +418,12 @@ export async function resetPasswordAction(
       };
     }
 
-    await supabase.auth
-      .signOut({ scope: "global" })
-      .catch(() => supabase.auth.signOut());
+    const { error: signOutError } = await supabase.auth.signOut({
+      scope: "global",
+    });
+    if (signOutError) {
+      await supabase.auth.signOut();
+    }
   } catch (err) {
     console.error("resetPasswordAction failed:", err);
     return {

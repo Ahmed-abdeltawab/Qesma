@@ -10,10 +10,13 @@ const DISALLOWED_NEXT_PREFIXES = [
   "/api/",
 ] as const;
 
+const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
+
 /**
  * Validates and normalizes an internal redirect target (`next` query param).
- * Prevents open redirects, protocol-relative URLs, auth redirect loops,
- * and cross-boundary redirects into `/admin` or `/api`.
+ * Prevents open redirects (including dot-segment normalization bypasses such
+ * as `/.//evil.com`), protocol-relative URLs, auth redirect loops, and
+ * cross-boundary redirects into `/admin` or `/api`.
  */
 export function sanitizeAuthNextPath(
   raw: string | null | undefined,
@@ -33,10 +36,8 @@ export function sanitizeAuthNextPath(
   }
 
   if (
+    CONTROL_CHAR_REGEX.test(trimmed) ||
     trimmed.includes("\\") ||
-    trimmed.includes("\r") ||
-    trimmed.includes("\n") ||
-    trimmed.includes("\t") ||
     trimmed.includes("://")
   ) {
     return fallback;
@@ -49,7 +50,13 @@ export function sanitizeAuthNextPath(
     return fallback;
   }
 
-  if (parsed.origin !== "http://qisma.local") {
+  if (
+    parsed.origin !== "http://qisma.local" ||
+    parsed.username !== "" ||
+    parsed.password !== "" ||
+    !parsed.pathname.startsWith("/") ||
+    parsed.pathname.startsWith("//")
+  ) {
     return fallback;
   }
 
@@ -63,5 +70,22 @@ export function sanitizeAuthNextPath(
     }
   }
 
-  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  const result = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  if (result.startsWith("//")) {
+    return fallback;
+  }
+
+  try {
+    const rechecked = new URL(result, "http://qisma.local");
+    if (
+      rechecked.origin !== "http://qisma.local" ||
+      rechecked.pathname.startsWith("//")
+    ) {
+      return fallback;
+    }
+  } catch {
+    return fallback;
+  }
+
+  return result;
 }

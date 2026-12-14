@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 5;
+const LOGIN_EMAIL_MAX_FAILURES = 15;
 const REGISTER_MAX_ATTEMPTS = 5;
 const EMAIL_ACTION_MAX_ATTEMPTS = 3;
 const RESET_PASSWORD_MAX_ATTEMPTS = 5;
@@ -21,7 +22,7 @@ function hashIdentifier(value: string): string {
 }
 
 function pruneMap(store: Map<string, number[]>, now: number): void {
-  if (store.size <= MAX_STORE_ENTRIES) return;
+  if (store.size < MAX_STORE_ENTRIES) return;
   const windowStart = now - WINDOW_MS;
   for (const [key, timestamps] of store.entries()) {
     const active = timestamps.filter((t) => t > windowStart);
@@ -31,6 +32,13 @@ function pruneMap(store: Map<string, number[]>, now: number): void {
       store.set(key, active);
     }
   }
+
+  // Enforce hard cap even under flood of active distinct keys
+  while (store.size >= MAX_STORE_ENTRIES) {
+    const oldestKey = store.keys().next().value;
+    if (oldestKey === undefined) break;
+    store.delete(oldestKey);
+  }
 }
 
 function getRecent(
@@ -38,7 +46,6 @@ function getRecent(
   key: string,
   now: number
 ): number[] {
-  pruneMap(store, now);
   const windowStart = now - WINDOW_MS;
   const active = (store.get(key) ?? []).filter((t) => t > windowStart);
   if (active.length === 0) {
@@ -54,6 +61,7 @@ function recordAttempt(
   key: string,
   now: number
 ): void {
+  pruneMap(store, now);
   const active = getRecent(store, key, now);
   active.push(now);
   store.set(key, active);
@@ -79,11 +87,18 @@ function consumeFixedLimit(
 
 export function checkLoginRateLimit(ip: string, email: string): boolean {
   const now = Date.now();
+  const emailHash = hashIdentifier(email);
   const ipKey = `ip:${ip}`;
-  const compositeKey = `login:${ip}:${hashIdentifier(email)}`;
+  const emailKey = `login:email:${emailHash}`;
+  const compositeKey = `login:${ip}:${emailHash}`;
 
   const ipFailures = getRecent(loginFailureStore, ipKey, now);
   if (ipFailures.length >= LOGIN_MAX_FAILURES * 2) {
+    return false;
+  }
+
+  const emailFailures = getRecent(loginFailureStore, emailKey, now);
+  if (emailFailures.length >= LOGIN_EMAIL_MAX_FAILURES) {
     return false;
   }
 
@@ -93,16 +108,16 @@ export function checkLoginRateLimit(ip: string, email: string): boolean {
 
 export function recordLoginFailure(ip: string, email: string): void {
   const now = Date.now();
+  const emailHash = hashIdentifier(email);
   recordAttempt(loginFailureStore, `ip:${ip}`, now);
-  recordAttempt(
-    loginFailureStore,
-    `login:${ip}:${hashIdentifier(email)}`,
-    now
-  );
+  recordAttempt(loginFailureStore, `login:email:${emailHash}`, now);
+  recordAttempt(loginFailureStore, `login:${ip}:${emailHash}`, now);
 }
 
 export function clearLoginFailures(ip: string, email: string): void {
-  loginFailureStore.delete(`login:${ip}:${hashIdentifier(email)}`);
+  const emailHash = hashIdentifier(email);
+  loginFailureStore.delete(`login:${ip}:${emailHash}`);
+  loginFailureStore.delete(`login:email:${emailHash}`);
 }
 
 export function consumeRegisterRateLimit(ip: string): boolean {

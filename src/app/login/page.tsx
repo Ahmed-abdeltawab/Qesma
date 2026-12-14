@@ -55,18 +55,19 @@ async function LoginGate({
     DEFAULT_AUTH_REDIRECT
   );
 
-  if (user) {
-    redirect(safeNext);
-  }
-
   const statusKey = getSingleParam(resolvedParams.status);
   const errorKey = getSingleParam(resolvedParams.error);
+  const resolvedErrorMessage = errorKey ? ERROR_MESSAGES[errorKey] ?? null : null;
+
+  if (user && errorKey !== "invalid_link") {
+    redirect(safeNext);
+  }
 
   return (
     <LoginForm
       nextPath={safeNext}
       statusMessage={statusKey ? STATUS_MESSAGES[statusKey] ?? null : null}
-      errorMessage={errorKey ? ERROR_MESSAGES[errorKey] ?? null : null}
+      errorMessage={resolvedErrorMessage}
     />
   );
 }

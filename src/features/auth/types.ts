@@ -21,6 +21,7 @@ export interface RegisterActionState extends AuthActionState {
 export interface ForgotPasswordActionState extends AuthActionState {
   submitted?: boolean;
   submittedEmail?: string;
+  submittedAt?: number;
 }
 
 export interface ResendVerificationState {

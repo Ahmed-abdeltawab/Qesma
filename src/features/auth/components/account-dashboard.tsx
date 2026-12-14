@@ -102,7 +102,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong) md:text-sm"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong) md:text-sm"
             >
               <span>تصفح الباقات</span>
             </Link>
@@ -112,7 +112,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:bg-(--danger-bg) hover:text-(--danger-ink) md:text-sm"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:bg-(--danger-bg) hover:text-(--danger-ink) md:text-sm"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
                 <span>خروج</span>
@@ -190,7 +190,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
             </div>
             <Link
               href="/#catalog"
-              className="qisma-btn-primary min-h-10 px-4 text-xs font-bold"
+              className="qisma-btn-primary min-h-11 px-4 text-xs font-bold"
             >
               <span>اشتراك جديد</span>
             </Link>
@@ -270,7 +270,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
                       >
                         {formatEgp(order.amountEgp)}{" "}
                         <span className="text-xs font-semibold text-(--ink-muted)">
-                          EGP
+                          ج.م
                         </span>
                       </div>
                     </div>

@@ -6,7 +6,7 @@ import {
   sanitizeAuthNextPath,
 } from "@/features/auth/redirect";
 import { ensureUserProfile } from "@/features/auth/session";
-import { getSupabasePublicEnv } from "@/lib/env";
+import { getSiteUrl, getSupabasePublicEnv } from "@/lib/env";
 
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   "signup",
@@ -20,6 +20,25 @@ interface PendingCookie {
   name: string;
   value: string;
   options: CookieOptions;
+}
+
+function getSafeRedirectOrigin(requestUrl: string): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall back to getSiteUrl / requestUrl below
+    }
+  }
+  try {
+    return new URL(getSiteUrl()).origin;
+  } catch {
+    return requestUrl;
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -40,9 +59,11 @@ export async function GET(request: NextRequest) {
     ? "/forgot-password?error=recovery_expired"
     : "/login?error=invalid_link";
 
+  const redirectBase = getSafeRedirectOrigin(request.url);
+
   if (authErrorParam) {
     const response = NextResponse.redirect(
-      new URL(errorRedirectPath, request.url)
+      new URL(errorRedirectPath, redirectBase)
     );
     response.headers.set("Cache-Control", "no-store");
     return response;
@@ -70,7 +91,7 @@ export async function GET(request: NextRequest) {
   );
 
   const redirectWithCookies = (targetPath: string) => {
-    const response = NextResponse.redirect(new URL(targetPath, request.url));
+    const response = NextResponse.redirect(new URL(targetPath, redirectBase));
     response.headers.set("Cache-Control", "no-store");
     for (const { name, value, options } of pendingCookies) {
       response.cookies.set(name, value, options);

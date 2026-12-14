@@ -24,11 +24,18 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
   const [emailClientError, setEmailClientError] = React.useState<
     string | undefined
   >(undefined);
-  const [allowRetry, setAllowRetry] = React.useState(false);
+  const [dismissedSubmittedAt, setDismissedSubmittedAt] = React.useState<
+    number | null
+  >(null);
 
   const emailError = emailClientError ?? state.fieldErrors?.email;
   const formError = state.error ?? errorMessage ?? null;
-  const showConfirmation = Boolean(state.submitted && !allowRetry);
+  const showConfirmation = Boolean(
+    !isPending &&
+      state.submitted &&
+      state.submittedAt !== undefined &&
+      dismissedSubmittedAt !== state.submittedAt
+  );
 
   if (showConfirmation) {
     return (
@@ -70,7 +77,9 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
 
           <button
             type="button"
-            onClick={() => setAllowRetry(true)}
+            onClick={() =>
+              setDismissedSubmittedAt(state.submittedAt ?? Date.now())
+            }
             className="qisma-btn-ghost min-h-12 w-full text-sm font-semibold"
           >
             تجربة بريد إلكتروني آخر
@@ -90,7 +99,6 @@ export function ForgotPasswordForm({ errorMessage }: ForgotPasswordFormProps) {
       <div className="flex flex-col gap-4">
         <form
           action={formAction}
-          onSubmit={() => setAllowRetry(false)}
           noValidate
           className="flex flex-col gap-4"
         >

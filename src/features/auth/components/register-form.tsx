@@ -111,6 +111,7 @@ export function RegisterForm({
 
           <form action={resendAction} className="flex flex-col gap-2">
             <input type="hidden" name="email" value={state.submittedEmail} />
+            <input type="hidden" name="next" value={nextPath} />
             <button
               type="submit"
               disabled={isResending}
@@ -352,11 +353,20 @@ export function RegisterForm({
                 disabled={isPending}
                 value={password}
                 onChange={(e) => {
-                  setPassword(e.target.value);
+                  const nextPassword = e.target.value;
+                  setPassword(nextPassword);
                   if (clientErrors.password) {
                     setFieldClientError(
                       "password",
-                      validateNewPassword(e.target.value)
+                      validateNewPassword(nextPassword)
+                    );
+                  }
+                  if (confirmPassword || clientErrors.confirmPassword) {
+                    setFieldClientError(
+                      "confirmPassword",
+                      confirmPassword && confirmPassword !== nextPassword
+                        ? "كلمتا المرور غير متطابقتين."
+                        : undefined
                     );
                   }
                 }}
@@ -383,7 +393,7 @@ export function RegisterForm({
                 aria-label={
                   showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
                 }
-                className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
@@ -472,7 +482,7 @@ export function RegisterForm({
                     ? "إخفاء تأكيد كلمة المرور"
                     : "إظهار تأكيد كلمة المرور"
                 }
-                className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
               >
                 {showConfirmPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />

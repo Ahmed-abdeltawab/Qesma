@@ -1,6 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
@@ -18,6 +18,13 @@ export class UserAuthError extends Error {
     super(message);
     this.name = "UserAuthError";
   }
+}
+
+function isUniqueEmailViolation(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = "code" in err ? String(err.code) : "";
+  const constraint = "constraint" in err ? String(err.constraint) : "";
+  return code === "23505" && constraint.includes("email");
 }
 
 function deriveFallbackName(user: User, normalizedEmail: string): string {
@@ -57,7 +64,9 @@ export function mapSupabaseUserToAuthUser(
 
 /**
  * Ensures a verified/authenticated Supabase user has a corresponding
- * `user_profiles` row in PostgreSQL. Safe to call repeatedly.
+ * `user_profiles` row in PostgreSQL. Avoids unnecessary writes when the
+ * profile is already synced, and safely repairs orphaned email collisions
+ * for verified users (e.g., deleted & re-registered Supabase Auth users).
  */
 export async function ensureUserProfile(user: User): Promise<AuthUser | null> {
   const email = user.email?.trim().toLowerCase();
@@ -65,36 +74,99 @@ export async function ensureUserProfile(user: User): Promise<AuthUser | null> {
     return null;
   }
 
+  const db = getDb();
+  const existing = await db.query.userProfiles.findFirst({
+    where: eq(userProfiles.id, user.id),
+    columns: {
+      email: true,
+      fullName: true,
+      whatsappE164: true,
+    },
+  });
+
   const fullName = deriveFallbackName(user, email);
   const whatsappE164 = deriveWhatsappFromMetadata(user);
-  const db = getDb();
 
-  const [upserted] = await db
-    .insert(userProfiles)
-    .values({
-      id: user.id,
-      email,
-      fullName,
-      whatsappE164,
-    })
-    .onConflictDoUpdate({
-      target: userProfiles.id,
-      set: {
+  if (
+    existing &&
+    existing.email === email &&
+    existing.fullName.trim().length > 0 &&
+    (existing.whatsappE164 !== null || whatsappE164 === null)
+  ) {
+    return mapSupabaseUserToAuthUser(user, existing);
+  }
+
+  const performUpsert = async () => {
+    const [upserted] = await db
+      .insert(userProfiles)
+      .values({
+        id: user.id,
         email,
-        fullName: sql`COALESCE(NULLIF(BTRIM(${userProfiles.fullName}), ''), ${fullName})`,
-        whatsappE164: sql`COALESCE(${userProfiles.whatsappE164}, ${whatsappE164})`,
-        updatedAt: new Date(),
-      },
-    })
-    .returning({
-      fullName: userProfiles.fullName,
-      whatsappE164: userProfiles.whatsappE164,
-    });
+        fullName,
+        whatsappE164,
+      })
+      .onConflictDoUpdate({
+        target: userProfiles.id,
+        set: {
+          email,
+          fullName: sql`COALESCE(NULLIF(BTRIM(${userProfiles.fullName}), ''), ${fullName})`,
+          whatsappE164: sql`COALESCE(${userProfiles.whatsappE164}, ${whatsappE164})`,
+          updatedAt: new Date(),
+        },
+      })
+      .returning({
+        fullName: userProfiles.fullName,
+        whatsappE164: userProfiles.whatsappE164,
+      });
 
-  return mapSupabaseUserToAuthUser(user, upserted ?? null);
+    return upserted ?? null;
+  };
+
+  try {
+    const upserted = await performUpsert();
+    return mapSupabaseUserToAuthUser(user, upserted);
+  } catch (err) {
+    if (isUniqueEmailViolation(err) && Boolean(user.email_confirmed_at)) {
+      const upserted = await db.transaction(async (tx) => {
+        await tx
+          .delete(userProfiles)
+          .where(
+            and(eq(userProfiles.email, email), ne(userProfiles.id, user.id))
+          );
+
+        const [row] = await tx
+          .insert(userProfiles)
+          .values({
+            id: user.id,
+            email,
+            fullName,
+            whatsappE164,
+          })
+          .onConflictDoUpdate({
+            target: userProfiles.id,
+            set: {
+              email,
+              fullName: sql`COALESCE(NULLIF(BTRIM(${userProfiles.fullName}), ''), ${fullName})`,
+              whatsappE164: sql`COALESCE(${userProfiles.whatsappE164}, ${whatsappE164})`,
+              updatedAt: new Date(),
+            },
+          })
+          .returning({
+            fullName: userProfiles.fullName,
+            whatsappE164: userProfiles.whatsappE164,
+          });
+
+        return row ?? null;
+      });
+
+      return mapSupabaseUserToAuthUser(user, upserted);
+    }
+
+    throw err;
+  }
 }
 
-export async function getAuthUser(): Promise<AuthUser | null> {
+export async function getVerifiedSupabaseUser(): Promise<User | null> {
   const cookieStore = await cookies();
   const hasSupabaseCookie = cookieStore
     .getAll()
@@ -111,6 +183,15 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   } = await supabase.auth.getUser();
 
   if (error || !user || !user.email) {
+    return null;
+  }
+
+  return user;
+}
+
+export async function getAuthUser(): Promise<AuthUser | null> {
+  const user = await getVerifiedSupabaseUser();
+  if (!user) {
     return null;
   }
 
@@ -160,29 +241,18 @@ export async function resolveAuthenticatedOrderUserId(): Promise<
   string | null
 > {
   try {
-    const cookieStore = await cookies();
-    const hasSupabaseCookie = cookieStore
-      .getAll()
-      .some((cookie) => cookie.name.startsWith("sb-"));
-
-    if (!hasSupabaseCookie) {
-      return null;
-    }
-
-    const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-
-    if (error || !user || !user.email) {
+    const user = await getVerifiedSupabaseUser();
+    if (!user) {
       return null;
     }
 
     const profile = await ensureUserProfile(user);
     return profile?.id ?? null;
   } catch (err) {
-    console.error("resolveAuthenticatedOrderUserId failed (continuing as guest):", err);
+    console.error(
+      "resolveAuthenticatedOrderUserId failed (continuing as guest):",
+      err
+    );
     return null;
   }
 }

@@ -172,7 +172,7 @@ export function LoginForm({
                 aria-label={
                   showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
                 }
-                className="absolute end-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
+                className="absolute end-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-(--ink-muted) transition-colors hover:text-(--ink-primary)"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
