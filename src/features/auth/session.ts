@@ -75,14 +75,15 @@ export async function ensureUserProfile(user: User): Promise<AuthUser | null> {
   }
 
   const db = getDb();
-  const existing = await db.query.userProfiles.findFirst({
-    where: eq(userProfiles.id, user.id),
-    columns: {
-      email: true,
-      fullName: true,
-      whatsappE164: true,
-    },
-  });
+  const [existing] = await db
+    .select({
+      email: userProfiles.email,
+      fullName: userProfiles.fullName,
+      whatsappE164: userProfiles.whatsappE164,
+    })
+    .from(userProfiles)
+    .where(eq(userProfiles.id, user.id))
+    .limit(1);
 
   const fullName = deriveFallbackName(user, email);
   const whatsappE164 = deriveWhatsappFromMetadata(user);
@@ -198,14 +199,15 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   let profile: { fullName: string; whatsappE164: string | null } | null = null;
   try {
     const db = getDb();
-    profile =
-      (await db.query.userProfiles.findFirst({
-        where: eq(userProfiles.id, user.id),
-        columns: {
-          fullName: true,
-          whatsappE164: true,
-        },
-      })) ?? null;
+    const [row] = await db
+      .select({
+        fullName: userProfiles.fullName,
+        whatsappE164: userProfiles.whatsappE164,
+      })
+      .from(userProfiles)
+      .where(eq(userProfiles.id, user.id))
+      .limit(1);
+    profile = row ?? null;
   } catch (err) {
     console.error("Failed to load user profile:", err);
   }
