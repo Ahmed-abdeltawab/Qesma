@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveAuthenticatedOrderUserId } from "@/features/auth/session";
 import {
   OrderServiceError,
   checkOrderRateLimit,
@@ -77,7 +78,8 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const order = await createOrderFromFormData(formData);
+    const userId = await resolveAuthenticatedOrderUserId();
+    const order = await createOrderFromFormData(formData, { userId });
     return jsonNoStore({ order }, 201);
   } catch (err) {
     if (err instanceof OrderServiceError) {

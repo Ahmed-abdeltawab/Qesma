@@ -14,6 +14,7 @@ interface CatalogShellProps {
   catalog: React.ReactNode;
   trustStrip: React.ReactNode;
   footer: React.ReactNode;
+  authSlot?: React.ReactNode;
 }
 
 export function CatalogShell({
@@ -21,6 +22,7 @@ export function CatalogShell({
   catalog,
   trustStrip,
   footer,
+  authSlot,
 }: CatalogShellProps) {
   const [utilitySheet, setUtilitySheet] = React.useState<UtilitySheetMode>(null);
 
@@ -41,6 +43,7 @@ export function CatalogShell({
       <FloatingNav
         onOpenTrack={() => setUtilitySheet("track")}
         onOpenOwner={() => setUtilitySheet("owner")}
+        authSlot={authSlot}
       />
 
       <main

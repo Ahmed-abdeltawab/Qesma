@@ -116,12 +116,30 @@ export const planTiers = pgTable(
   ]
 ).enableRLS();
 
+export const userProfiles = pgTable(
+  "user_profiles",
+  {
+    id: uuid("id").primaryKey(),
+    email: text("email").notNull().unique(),
+    fullName: text("full_name").notNull(),
+    whatsappE164: text("whatsapp_e164"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("user_profiles_email_idx").on(t.email)]
+).enableRLS();
+
 export const orders = pgTable(
   "orders",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     orderCode: text("order_code").notNull().unique(),
     trackingToken: text("tracking_token").notNull().unique(),
+    userId: uuid("user_id"),
     planId: uuid("plan_id").notNull(),
     planTierId: uuid("plan_tier_id").notNull(),
     renewalOfOrderId: uuid("renewal_of_order_id"),
@@ -163,8 +181,14 @@ export const orders = pgTable(
       foreignColumns: [t.id],
       name: "orders_renewal_of_order_fk",
     }).onDelete("set null"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [userProfiles.id],
+      name: "orders_user_id_fk",
+    }).onDelete("set null"),
     index("orders_status_created_idx").on(t.status, t.createdAt),
     index("orders_customer_whatsapp_idx").on(t.customerWhatsappE164),
+    index("orders_user_id_idx").on(t.userId),
     index("orders_plan_id_idx").on(t.planId),
     index("orders_plan_tier_plan_idx").on(t.planTierId, t.planId),
     index("orders_renewal_of_order_idx").on(t.renewalOfOrderId),
@@ -292,7 +316,15 @@ export const planTiersRelations = relations(planTiers, ({ one, many }) => ({
   orders: many(orders),
 }));
 
+export const userProfilesRelations = relations(userProfiles, ({ many }) => ({
+  orders: many(orders),
+}));
+
 export const ordersRelations = relations(orders, ({ one, many }) => ({
+  user: one(userProfiles, {
+    fields: [orders.userId],
+    references: [userProfiles.id],
+  }),
   plan: one(plans, {
     fields: [orders.planId],
     references: [plans.id],
@@ -335,6 +367,9 @@ export type NewPlanRecord = typeof plans.$inferInsert;
 
 export type PlanTierRecord = typeof planTiers.$inferSelect;
 export type NewPlanTierRecord = typeof planTiers.$inferInsert;
+
+export type UserProfileRecord = typeof userProfiles.$inferSelect;
+export type NewUserProfileRecord = typeof userProfiles.$inferInsert;
 
 export type OrderRecord = typeof orders.$inferSelect;
 export type NewOrderRecord = typeof orders.$inferInsert;

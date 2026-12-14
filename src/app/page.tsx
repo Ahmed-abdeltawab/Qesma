@@ -1,4 +1,9 @@
+import * as React from "react";
 import { SiteFooter } from "@/components/shared/site-footer";
+import {
+  AuthNavFallback,
+  AuthNavSlot,
+} from "@/features/auth/components/auth-nav-slot";
 import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
 import { CatalogHero } from "@/features/catalog/components/catalog-hero";
 import { CatalogShell } from "@/features/catalog/components/catalog-shell";
@@ -14,6 +19,11 @@ export default async function HomePage() {
       catalog={<CatalogBrowser catalog={catalog} />}
       trustStrip={<TrustStrip />}
       footer={<SiteFooter />}
+      authSlot={
+        <React.Suspense fallback={<AuthNavFallback />}>
+          <AuthNavSlot />
+        </React.Suspense>
+      }
     />
   );
 }

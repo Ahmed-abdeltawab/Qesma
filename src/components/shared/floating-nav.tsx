@@ -10,9 +10,14 @@ import { ThemeToggle } from "./theme-toggle";
 interface FloatingNavProps {
   onOpenTrack: () => void;
   onOpenOwner: () => void;
+  authSlot?: React.ReactNode;
 }
 
-export function FloatingNav({ onOpenTrack, onOpenOwner }: FloatingNavProps) {
+export function FloatingNav({
+  onOpenTrack,
+  onOpenOwner,
+  authSlot,
+}: FloatingNavProps) {
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
@@ -98,6 +103,8 @@ export function FloatingNav({ onOpenTrack, onOpenOwner }: FloatingNavProps) {
           >
             <span>شارك باقتك</span>
           </button>
+
+          {authSlot}
 
           <ThemeToggle />
         </div>

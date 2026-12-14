@@ -9,6 +9,18 @@ const dbEnvSchema = z.object({
   SUPABASE_CA_CERT: z.string().min(1).optional(),
 });
 
+const supabasePublicEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z
+    .string()
+    .url("NEXT_PUBLIC_SUPABASE_URL must be a valid URL"),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
+    .string()
+    .min(
+      1,
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is required in environment variables"
+    ),
+});
+
 const supabaseAdminEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z
     .string()
@@ -47,6 +59,14 @@ export function getDbEnv() {
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_URL_DIRECT: process.env.DATABASE_URL_DIRECT || undefined,
     SUPABASE_CA_CERT: process.env.SUPABASE_CA_CERT || undefined,
+  });
+}
+
+export function getSupabasePublicEnv() {
+  return supabasePublicEnvSchema.parse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 }
 
