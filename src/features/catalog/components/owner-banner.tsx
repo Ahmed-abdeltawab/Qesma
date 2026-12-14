@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Users } from "lucide-react";
 
 interface OwnerBannerProps {
   onOpenOwner: () => void;
@@ -11,38 +10,32 @@ export function OwnerBanner({ onOpenOwner }: OwnerBannerProps) {
   return (
     <section
       aria-labelledby="ownerBannerHeading"
-      className="qisma-glass-card mt-6 flex flex-col items-start justify-between gap-4 rounded-(--qisma-radius-lg) p-5 md:flex-row md:items-center md:p-6"
+      className="qisma-glass-featured mt-12 flex flex-col items-start justify-between gap-5 rounded-(--qisma-radius-lg) p-6 md:mt-16 md:flex-row md:items-center md:p-7"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
         <div
           aria-hidden="true"
-          style={
-            {
-              "--frame-inset": "4px",
-              "--frame-inner-radius": "12px",
-            } as React.CSSProperties
-          }
-          className="qisma-visual-frame h-[63px] w-[84px] shrink-0 rounded-2xl p-1 md:h-[84px] md:w-[112px] md:rounded-[18px] md:p-[5px]"
+          className="relative inline-flex size-14 shrink-0 items-center justify-center rounded-2xl border border-(--mint-border) bg-(--mint-soft) text-(--mint-ink) shadow-[var(--icon-tile-shadow)]"
         >
-          <Image
-            src="/images/owner-banner-visual.png"
-            alt=""
-            width={1200}
-            height={900}
-            sizes="(min-width: 768px) 112px, 84px"
-            className="h-full w-full rounded-xl object-cover object-center md:rounded-[13px]"
-          />
+          <Users className="size-6" strokeWidth={2} />
+          <span className="absolute -end-1 -top-1 inline-flex size-5 items-center justify-center rounded-full bg-(--cta-bg) text-(--cta-ink) shadow-sm">
+            <Plus className="size-3" strokeWidth={2.6} />
+          </span>
         </div>
 
         <div className="min-w-0">
+          <span className="inline-flex items-center rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-0.5 text-[0.72rem] font-bold text-(--mint-ink)">
+            قريباً لأصحاب الباقات
+          </span>
           <h2
             id="ownerBannerHeading"
-            className="m-0 text-[1.0625rem] font-bold text-(--ink-primary)"
+            className="mt-1.5 mb-0 text-[1.125rem] font-bold text-(--ink-primary) md:text-xl"
           >
             معاك باقة عائلية فاضية؟ شاركها واكسب
           </h2>
-          <p className="mt-1 mb-0 text-[0.875rem] text-(--ink-secondary)">
-            سجّل المقاعد المتاحة في باقتك وهنتواصل معاك فور فتح استقبال المُلاك.
+          <p className="mt-1 mb-0 max-w-[56ch] text-[0.875rem] leading-relaxed text-(--ink-secondary)">
+            سجّل المقاعد المتاحة في باقتك العائلية وهنتواصل معاك عبر واتساب فور
+            فتح استقبال المُلاك على قِسمة.
           </p>
         </div>
       </div>
@@ -50,7 +43,7 @@ export function OwnerBanner({ onOpenOwner }: OwnerBannerProps) {
       <button
         type="button"
         onClick={onOpenOwner}
-        className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full border border-(--mint-border) bg-(--mint-soft) px-[22px] text-[0.9rem] font-bold whitespace-nowrap text-(--mint-ink) transition-[transform,border-color] duration-160 ease-(--ease-out) hover:border-(--qisma-accent)"
+        className="qisma-btn-primary min-h-12 w-full shrink-0 px-6 text-[0.9rem] font-bold sm:w-auto"
       >
         <span>سجّل مقاعدك</span>
         <ArrowLeft className="size-4" strokeWidth={2.2} aria-hidden="true" />

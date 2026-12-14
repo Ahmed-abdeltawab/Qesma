@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -14,11 +16,16 @@ export default function GlobalError({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70dvh] w-full max-w-[560px] flex-col items-center justify-center px-4 py-12">
-      <div className="qisma-glass-card flex w-full flex-col items-center gap-4 rounded-(--qisma-radius-lg) p-8 text-center">
+    <main
+      id="main-content"
+      className="mx-auto flex min-h-[75dvh] w-full max-w-[560px] flex-col items-center justify-center px-4 py-12"
+    >
+      <div className="qisma-glass-featured flex w-full flex-col items-center gap-4 rounded-(--qisma-radius-lg) p-8 text-center">
+        <BrandLogo size="sm" />
+
         <span
           aria-hidden="true"
-          className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-subtle) text-destructive"
+          className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--danger-border) bg-(--danger-bg) text-(--danger-ink)"
         >
           <AlertCircle className="size-6" />
         </span>
@@ -32,14 +39,21 @@ export default function GlobalError({ error, reset }: ErrorProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={reset}
-          className="qisma-btn-primary px-6"
-        >
-          <RefreshCw className="size-4" aria-hidden="true" />
-          <span>إعادة المحاولة</span>
-        </button>
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={reset}
+            className="qisma-btn-primary px-6"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
+            <span>إعادة المحاولة</span>
+          </button>
+
+          <Link href="/" className="qisma-btn-ghost px-5 no-underline">
+            <ArrowRight className="size-4" aria-hidden="true" />
+            <span>العودة للرئيسية</span>
+          </Link>
+        </div>
       </div>
     </main>
   );

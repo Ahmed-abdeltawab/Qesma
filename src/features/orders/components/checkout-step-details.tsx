@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ShieldCheck } from "lucide-react";
+import { Check, Mail, Phone, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CheckoutStepDetailsProps {
@@ -9,6 +9,7 @@ interface CheckoutStepDetailsProps {
   phone: string;
   emailError?: string;
   phoneError?: string;
+  isCompleted?: boolean;
   disabled?: boolean;
   emailInputRef: React.RefObject<HTMLInputElement | null>;
   phoneInputRef: React.RefObject<HTMLInputElement | null>;
@@ -23,6 +24,7 @@ export function CheckoutStepDetails({
   phone,
   emailError,
   phoneError,
+  isCompleted = false,
   disabled = false,
   emailInputRef,
   phoneInputRef,
@@ -41,9 +43,14 @@ export function CheckoutStepDetails({
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) font-[family-name:var(--font-num)] text-[0.9rem] font-bold text-(--mint-ink)"
+            className={cn(
+              "inline-flex size-8 shrink-0 items-center justify-center rounded-full border font-[family-name:var(--font-num)] text-[0.9rem] font-bold transition-colors",
+              isCompleted
+                ? "border-(--mint-border) bg-(--cta-bg) text-(--cta-ink)"
+                : "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+            )}
           >
-            1
+            {isCompleted ? <Check className="size-4" strokeWidth={2.5} /> : "1"}
           </span>
           <h2
             id="step1Title"
@@ -71,30 +78,36 @@ export function CheckoutStepDetails({
             </span>
           </div>
 
-          <input
-            ref={emailInputRef}
-            id="customerEmail"
-            name="email"
-            type="email"
-            dir="ltr"
-            inputMode="email"
-            autoComplete="email"
-            maxLength={254}
-            disabled={disabled}
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => onEmailChange(e.target.value)}
-            onBlur={onEmailBlur}
-            aria-invalid={Boolean(emailError)}
-            aria-describedby={emailError ? "emailCallout emailError" : "emailCallout"}
-            required
-            className={cn(
-              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint) disabled:cursor-not-allowed disabled:opacity-60",
-              emailError
-                ? "border-(--danger-border) bg-(--danger-bg)"
-                : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
-            )}
-          />
+          <div className="relative flex items-center">
+            <Mail
+              className="pointer-events-none absolute start-3.5 size-4 text-(--ink-muted)"
+              aria-hidden="true"
+            />
+            <input
+              ref={emailInputRef}
+              id="customerEmail"
+              name="email"
+              type="email"
+              dir="ltr"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              maxLength={254}
+              disabled={disabled}
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => onEmailChange(e.target.value)}
+              onBlur={onEmailBlur}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "emailCallout emailError" : "emailCallout"}
+              required
+              className={cn(
+                "qisma-input ps-10 pe-3.5",
+                emailError &&
+                  "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
+              )}
+            />
+          </div>
 
           <div
             id="emailCallout"
@@ -134,30 +147,36 @@ export function CheckoutStepDetails({
             </span>
           </div>
 
-          <input
-            ref={phoneInputRef}
-            id="customerPhone"
-            name="phone"
-            type="tel"
-            dir="ltr"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={32}
-            disabled={disabled}
-            placeholder="01012345678"
-            value={phone}
-            onChange={(e) => onPhoneChange(e.target.value)}
-            onBlur={onPhoneBlur}
-            aria-invalid={Boolean(phoneError)}
-            aria-describedby={phoneError ? "phoneHelper phoneError" : "phoneHelper"}
-            required
-            className={cn(
-              "min-h-12 w-full rounded-(--qisma-radius-sm) border px-3.5 text-[0.9375rem] text-(--ink-primary) transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out) placeholder:text-(--ink-faint) disabled:cursor-not-allowed disabled:opacity-60",
-              phoneError
-                ? "border-(--danger-border) bg-(--danger-bg)"
-                : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
-            )}
-          />
+          <div className="relative flex items-center">
+            <Phone
+              className="pointer-events-none absolute start-3.5 size-4 text-(--ink-muted)"
+              aria-hidden="true"
+            />
+            <input
+              ref={phoneInputRef}
+              id="customerPhone"
+              name="phone"
+              type="tel"
+              dir="ltr"
+              inputMode="tel"
+              autoComplete="tel"
+              spellCheck={false}
+              maxLength={32}
+              disabled={disabled}
+              placeholder="01012345678"
+              value={phone}
+              onChange={(e) => onPhoneChange(e.target.value)}
+              onBlur={onPhoneBlur}
+              aria-invalid={Boolean(phoneError)}
+              aria-describedby={phoneError ? "phoneHelper phoneError" : "phoneHelper"}
+              required
+              className={cn(
+                "qisma-input ps-10 pe-3.5 font-[family-name:var(--font-num)]",
+                phoneError &&
+                  "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
+              )}
+            />
+          </div>
 
           <p
             id="phoneHelper"

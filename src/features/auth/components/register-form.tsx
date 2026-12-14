@@ -118,14 +118,14 @@ export function RegisterForm({
               className="qisma-btn-ghost min-h-12 w-full text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isResending
-                ? "جاري إعادة الإرسال..."
+                ? "جاري إعادة الإرسال…"
                 : "إعادة إرسال رابط التأكيد"}
             </button>
           </form>
 
           <Link
             href={loginHref}
-            className="qisma-btn-primary min-h-12 w-full text-sm font-bold"
+            className="qisma-btn-primary min-h-12 w-full text-sm font-bold no-underline"
           >
             الانتقال لتسجيل الدخول
           </Link>
@@ -190,10 +190,9 @@ export function RegisterForm({
                 }
                 placeholder="مثال: أحمد محمود"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-3.5 text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  fullNameError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-3.5",
+                  fullNameError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
             </div>
@@ -227,6 +226,7 @@ export function RegisterForm({
                 dir="ltr"
                 inputMode="email"
                 autoComplete="email"
+                spellCheck={false}
                 maxLength={254}
                 required
                 disabled={isPending}
@@ -249,10 +249,9 @@ export function RegisterForm({
                 }
                 placeholder="name@example.com"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-3.5 text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  emailError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-3.5",
+                  emailError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
             </div>
@@ -291,6 +290,7 @@ export function RegisterForm({
                 dir="ltr"
                 inputMode="tel"
                 autoComplete="tel"
+                spellCheck={false}
                 maxLength={32}
                 disabled={isPending}
                 value={phone}
@@ -312,10 +312,9 @@ export function RegisterForm({
                 }
                 placeholder="01012345678"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-3.5 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  phoneError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-3.5 font-[family-name:var(--font-num)]",
+                  phoneError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
             </div>
@@ -381,10 +380,9 @@ export function RegisterForm({
                 }
                 placeholder="••••••••"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  passwordError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]",
+                  passwordError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
               <button
@@ -468,10 +466,9 @@ export function RegisterForm({
                 }
                 placeholder="••••••••"
                 className={cn(
-                  "min-h-12 w-full rounded-(--qisma-radius-sm) border ps-10 pe-12 font-[family-name:var(--font-num)] text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
-                  confirmPasswordError
-                    ? "border-(--danger-border) bg-(--danger-bg)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                  "qisma-input ps-10 pe-12 font-[family-name:var(--font-num)]",
+                  confirmPasswordError &&
+                    "border-(--danger-border) bg-(--danger-bg) focus-visible:border-(--danger-ink)"
                 )}
               />
               <button
@@ -516,7 +513,7 @@ export function RegisterForm({
             disabled={isPending}
             className="qisma-btn-primary mt-1 min-h-12 w-full text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "جاري إنشاء الحساب..." : "إنشاء الحساب"}
+            {isPending ? "جاري إنشاء الحساب…" : "إنشاء الحساب"}
           </button>
         </form>
 

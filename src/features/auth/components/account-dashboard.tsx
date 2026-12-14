@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,6 +10,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { OrderStatus } from "@/db/schema";
 import { formatEgp } from "@/lib/formatters";
@@ -71,6 +71,7 @@ interface AccountDashboardProps {
 
 export function AccountDashboard({ data }: AccountDashboardProps) {
   const { user, orders } = data;
+  const activeOrdersCount = orders.filter((o) => o.status === "active").length;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -81,22 +82,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
             aria-label="قِسمة — الصفحة الرئيسية"
             className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1"
           >
-            <Image
-              src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-              alt="قِسمة"
-              width={128}
-              height={40}
-              unoptimized
-              className="block h-auto w-[108px] md:w-[128px] dark:hidden"
-            />
-            <Image
-              src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-              alt="قِسمة"
-              width={128}
-              height={40}
-              unoptimized
-              className="hidden h-auto w-[108px] md:w-[128px] dark:block"
-            />
+            <BrandLogo size="md" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -122,27 +108,40 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
         </header>
       </div>
 
-      <main className="mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-6 px-4 pt-6 pb-16 md:px-6 md:pt-8">
+      <main
+        id="main-content"
+        className="mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-6 px-4 pt-6 pb-16 md:px-6 md:pt-8"
+      >
         <section
           aria-labelledby="account-profile-heading"
-          className="qisma-glass-card rounded-(--qisma-radius-lg) p-5 md:p-7"
+          className="qisma-glass-featured rounded-(--qisma-radius-lg) p-5 md:p-7"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3.5">
               <div className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)">
                 <UserCheck className="size-6" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--qisma-accent)">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" />
-                  <span>حساب المشترك</span>
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--qisma-accent)">
+                    <ShieldCheck className="size-3.5" aria-hidden="true" />
+                    <span>حساب المشترك</span>
+                  </span>
+                  {user.emailConfirmed && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-0.5 text-[0.7rem] font-semibold text-(--mint-ink)">
+                      <CheckCircle2 className="size-3" aria-hidden="true" />
+                      <span>بريد موثق</span>
+                    </span>
+                  )}
+                </div>
+
                 <h1
                   id="account-profile-heading"
-                  className="mt-0.5 mb-1 text-xl font-bold text-(--ink-primary)"
+                  className="mt-1 mb-1 text-xl font-bold text-(--ink-primary)"
                 >
                   أهلاً، {user.fullName}
                 </h1>
+
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-(--ink-secondary)">
                   <span className="inline-flex items-center gap-1.5">
                     <Mail className="size-3.5 text-(--ink-muted)" aria-hidden="true" />
@@ -166,12 +165,32 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
               </div>
             </div>
 
-            {user.emailConfirmed && (
-              <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 py-1 text-xs font-semibold text-(--mint-ink)">
-                <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                <span>بريد موثق</span>
-              </span>
-            )}
+            {/* Compact 2-Metric Mini Summary */}
+            <div className="grid grid-cols-2 gap-2.5 sm:shrink-0">
+              <div className="qisma-glass-recessed flex flex-col gap-0.5 rounded-(--qisma-radius-sm) px-4 py-2.5 text-center">
+                <span
+                  dir="ltr"
+                  className="font-[family-name:var(--font-num)] text-xl font-bold text-(--ink-primary) tabular-nums"
+                >
+                  {orders.length}
+                </span>
+                <span className="text-[0.72rem] font-medium text-(--ink-muted)">
+                  إجمالي الطلبات
+                </span>
+              </div>
+
+              <div className="qisma-glass-recessed flex flex-col gap-0.5 rounded-(--qisma-radius-sm) px-4 py-2.5 text-center">
+                <span
+                  dir="ltr"
+                  className="font-[family-name:var(--font-num)] text-xl font-bold text-(--qisma-accent) tabular-nums"
+                >
+                  {activeOrdersCount}
+                </span>
+                <span className="text-[0.72rem] font-medium text-(--ink-muted)">
+                  اشتراكات نشطة
+                </span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -190,7 +209,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
             </div>
             <Link
               href="/#catalog"
-              className="qisma-btn-primary min-h-11 px-4 text-xs font-bold"
+              className="qisma-btn-primary min-h-11 px-4 text-xs font-bold no-underline"
             >
               <span>اشتراك جديد</span>
             </Link>
@@ -210,7 +229,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
               </p>
               <Link
                 href="/#catalog"
-                className="qisma-btn-primary mt-1 min-h-11 px-6 text-sm font-bold"
+                className="qisma-btn-primary mt-1 min-h-11 px-6 text-sm font-bold no-underline"
               >
                 <span>تصفح الباقات</span>
                 <ArrowLeft className="size-4" aria-hidden="true" />
@@ -223,7 +242,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
                 return (
                   <article
                     key={order.id}
-                    className="qisma-glass-card flex flex-col gap-3 rounded-(--qisma-radius-md) p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
+                    className="qisma-glass-card qisma-glass-card-hover flex flex-col gap-3 rounded-(--qisma-radius-md) p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
                   >
                     <div className="flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -234,9 +253,13 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
                           {order.orderCode}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusInfo.badgeClass}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusInfo.badgeClass}`}
                         >
-                          {statusInfo.label}
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 rounded-full bg-current"
+                          />
+                          <span>{statusInfo.label}</span>
                         </span>
                       </div>
 
@@ -266,7 +289,7 @@ export function AccountDashboard({ data }: AccountDashboardProps) {
                     <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                       <div
                         dir="ltr"
-                        className="font-[family-name:var(--font-num)] text-lg font-bold tabular-nums text-(--ink-primary)"
+                        className="font-[family-name:var(--font-num)] text-lg font-bold text-(--ink-primary) tabular-nums"
                       >
                         {formatEgp(order.amountEgp)}{" "}
                         <span className="text-xs font-semibold text-(--ink-muted)">

@@ -149,6 +149,17 @@ export function AdminOrdersPanel({
     }
   };
 
+  const handleRowKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    orderId: string
+  ) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onSelectOrder(orderId);
+    }
+  };
+
   return (
     <section aria-label="قائمة الطلبات" className="flex flex-col gap-4">
       <div className="qisma-glass-card flex flex-col gap-3 rounded-(--qisma-radius-lg) p-4">
@@ -160,10 +171,11 @@ export function AdminOrdersPanel({
             />
             <input
               type="search"
+              aria-label="بحث في الطلبات"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث بكود الطلب، الإيميل، الواتساب أو الباقة..."
-              className="min-h-11 w-full rounded-full border border-(--border-subtle) bg-(--surface-subtle) ps-10 pe-10 text-sm text-(--ink-primary) placeholder:text-(--ink-faint) transition-colors focus:border-(--qisma-accent) focus:outline-none"
+              placeholder="ابحث بكود الطلب، الإيميل، الواتساب أو الباقة…"
+              className="qisma-input min-h-11 rounded-full ps-10 pe-10"
             />
             {searchQuery && (
               <button
@@ -177,7 +189,7 @@ export function AdminOrdersPanel({
             )}
           </div>
 
-          <div className="flex items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1 self-start md:self-auto">
+          <div className="flex items-center gap-1 self-start rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1 md:self-auto">
             <SlidersHorizontal
               className="ms-2 size-3.5 text-(--ink-muted)"
               aria-hidden="true"
@@ -186,11 +198,12 @@ export function AdminOrdersPanel({
               <button
                 key={pill.id}
                 type="button"
+                aria-pressed={trackFilter === pill.id}
                 onClick={() => setTrackFilter(pill.id)}
                 className={cn(
-                  "min-h-8 cursor-pointer rounded-full px-3 text-xs font-semibold transition-colors",
+                  "min-h-9 cursor-pointer rounded-full px-3 text-xs font-semibold transition-colors",
                   trackFilter === pill.id
-                    ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_1px_4px_rgba(15,23,42,0.08)]"
+                    ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
                     : "text-(--ink-muted) hover:text-(--ink-primary)"
                 )}
               >
@@ -207,6 +220,7 @@ export function AdminOrdersPanel({
               <button
                 key={pill.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onStatusFilterChange(pill.id)}
                 className={cn(
                   "min-h-9 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors",
@@ -263,8 +277,11 @@ export function AdminOrdersPanel({
                     return (
                       <tr
                         key={order.id}
+                        tabIndex={0}
+                        aria-label={`فتح تفاصيل الطلب ${order.orderCode}`}
                         onClick={() => onSelectOrder(order.id)}
-                        className="cursor-pointer transition-colors hover:bg-(--surface-subtle)"
+                        onKeyDown={(e) => handleRowKeyDown(e, order.id)}
+                        className="cursor-pointer transition-colors hover:bg-(--surface-subtle) focus-visible:bg-(--surface-subtle)"
                       >
                         <td className="px-4 py-3.5 align-middle">
                           <div className="flex flex-col gap-0.5">
@@ -329,7 +346,7 @@ export function AdminOrdersPanel({
                                 }
                                 title="نسخ الإيميل"
                                 aria-label={`نسخ إيميل ${order.customerEmail}`}
-                                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-(--ink-muted) transition-colors hover:bg-(--surface-rail) hover:text-(--ink-primary)"
+                                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-(--ink-muted) transition-colors hover:bg-(--surface-rail) hover:text-(--ink-primary)"
                               >
                                 <Copy className="size-3.5" aria-hidden="true" />
                               </button>
@@ -349,7 +366,7 @@ export function AdminOrdersPanel({
                               dir="ltr"
                               className="w-fit font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
                             >
-                              {formatEgp(order.amountEgp)} EGP
+                              {formatEgp(order.amountEgp)} ج.م
                             </span>
                             <span className="text-xs text-(--ink-muted)">
                               {order.paymentMethod === "instapay"
@@ -411,7 +428,11 @@ export function AdminOrdersPanel({
               return (
                 <div
                   key={order.id}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`فتح تفاصيل الطلب ${order.orderCode}`}
                   onClick={() => onSelectOrder(order.id)}
+                  onKeyDown={(e) => handleRowKeyDown(e, order.id)}
                   className="qisma-glass-card flex cursor-pointer flex-col gap-3 rounded-(--qisma-radius-md) p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -456,7 +477,7 @@ export function AdminOrdersPanel({
                         dir="ltr"
                         className="font-[family-name:var(--font-num)] font-bold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
                       >
-                        {formatEgp(order.amountEgp)} EGP ·{" "}
+                        {formatEgp(order.amountEgp)} ج.م ·{" "}
                         {order.paymentMethod === "instapay"
                           ? "InstaPay"
                           : "فودافون كاش"}

@@ -36,7 +36,7 @@ export function ResponsiveGlassSheet({
 
         <DialogPrimitive.Popup
           className={cn(
-            "qisma-glass-sheet fixed z-60 overflow-y-auto outline-none",
+            "qisma-glass-sheet qisma-scroll fixed z-60 overflow-y-auto overscroll-contain outline-none",
             // Mobile: slide-up bottom sheet
             "inset-x-0 bottom-0 max-h-[min(88dvh,660px)] rounded-t-(--qisma-radius-lg) px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom,0px))]",
             // Desktop: centered glass dialog

@@ -59,79 +59,115 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Near-White Pearl Canvas */
-  --canvas-bg: #f8faf9;
-  --canvas-soft: #ffffff;
-  --mesh-1: rgba(0, 185, 130, 0.065);
-  --mesh-2: rgba(15, 23, 42, 0.035);
-  --mesh-3: rgba(186, 244, 218, 0.18);
+  /* Luminous Jade-Tinted Pearl Canvas */
+  --canvas-bg: #edf4f1;
+  --canvas-soft: #f6fbf9;
+  --mesh-1: rgba(0, 185, 130, 0.14);
+  --mesh-2: rgba(9, 61, 56, 0.065);
+  --mesh-3: rgba(167, 243, 208, 0.36);
+  --grid-dot: rgba(9, 61, 56, 0.06);
 
-  /* Glass Surfaces */
-  --glass-card-bg: rgba(255, 255, 255, 0.78);
-  --glass-card-hover-bg: rgba(255, 255, 255, 0.92);
-  --glass-card-blur: blur(18px) saturate(140%);
-  --glass-card-border: rgba(15, 23, 42, 0.075);
-  --glass-card-outline: rgba(255, 255, 255, 0.85);
+  /* 4-Tier Glass Surface System (Light) */
+  --glass-recessed-bg: rgba(255, 255, 255, 0.48);
+  --glass-recessed-border: rgba(9, 61, 56, 0.085);
+
+  --glass-card-bg: rgba(255, 255, 255, 0.72);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.86);
+  --glass-card-blur: blur(22px) saturate(165%);
+  --glass-card-border: rgba(9, 61, 56, 0.11);
+  --glass-card-outline: rgba(255, 255, 255, 0.9);
   --glass-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96);
   --glass-card-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 30px -12px rgba(15, 23, 42, 0.08);
+    0 2px 4px rgba(7, 38, 34, 0.04),
+    0 16px 36px -14px rgba(7, 38, 34, 0.1);
   --glass-card-shadow-hover:
-    0 4px 10px rgba(15, 23, 42, 0.06),
-    0 20px 42px -14px rgba(15, 23, 42, 0.12);
+    0 6px 14px rgba(7, 38, 34, 0.07),
+    0 24px 48px -16px rgba(0, 125, 85, 0.16);
 
-  --glass-nav-bg: rgba(255, 255, 255, 0.84);
-  --glass-nav-scrolled-bg: rgba(255, 255, 255, 0.94);
-  --glass-nav-blur: blur(24px) saturate(160%);
+  --glass-featured-bg:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(241, 251, 246, 0.8) 100%
+    );
+  --glass-featured-hover-bg:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(244, 252, 248, 0.9) 100%
+    );
+  --glass-featured-shadow:
+    0 4px 10px rgba(7, 38, 34, 0.05),
+    0 22px 50px -16px rgba(0, 125, 85, 0.18);
+
+  --glass-nav-bg: rgba(255, 255, 255, 0.8);
+  --glass-nav-scrolled-bg: rgba(255, 255, 255, 0.92);
+  --glass-nav-blur: blur(28px) saturate(180%);
   --glass-nav-shadow:
-    0 4px 20px -4px rgba(15, 23, 42, 0.07),
-    0 1px 2px rgba(15, 23, 42, 0.04);
+    0 6px 24px -6px rgba(7, 38, 34, 0.09),
+    0 1px 3px rgba(7, 38, 34, 0.04);
   --glass-nav-shadow-scrolled:
-    0 12px 36px -8px rgba(15, 23, 42, 0.12),
-    0 2px 6px rgba(15, 23, 42, 0.05);
+    0 14px 38px -10px rgba(7, 38, 34, 0.14),
+    0 2px 8px rgba(7, 38, 34, 0.06);
 
-  --glass-sheet-bg: rgba(255, 255, 255, 0.94);
-  --glass-sheet-blur: blur(28px) saturate(160%);
-  --glass-scrim: rgba(15, 23, 42, 0.34);
+  --glass-sheet-bg: rgba(255, 255, 255, 0.93);
+  --glass-sheet-blur: blur(28px) saturate(180%);
+  --glass-scrim: rgba(7, 38, 34, 0.38);
 
   /* Sub-surfaces & Icon Tiles */
-  --surface-subtle: #f1f5f3;
-  --surface-rail: rgba(15, 23, 42, 0.045);
-  --surface-pill-active: #ffffff;
-  --surface-icon-tile: #ffffff;
-  --icon-tile-border: rgba(15, 23, 42, 0.08);
-  --icon-tile-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --surface-subtle: rgba(232, 243, 238, 0.72);
+  --surface-rail: rgba(9, 61, 56, 0.055);
+  --surface-pill-active: rgba(255, 255, 255, 0.94);
+  --surface-icon-tile: rgba(255, 255, 255, 0.92);
+  --icon-tile-border: rgba(9, 61, 56, 0.1);
+  --icon-tile-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px rgba(7, 38, 34, 0.06);
+  --border-subtle: rgba(9, 61, 56, 0.1);
+  --border-strong: rgba(9, 61, 56, 0.22);
 
-  /* 4-Level Typographic Color Hierarchy */
-  --ink-primary: #0f172a;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
-  --ink-faint: #94a3b8;
+  /* 4-Level WCAG AA+ Jade-Tinted Typographic Hierarchy */
+  --ink-primary: #072622;
+  --ink-secondary: #2b4a44;
+  --ink-muted: #46635e;
+  --ink-faint: #58726d;
 
   /* Intentional Signal Accents & Signature Deep Jade CTA */
   --cta-bg: #093d38;
   --cta-hover: #0d524b;
-  --cta-ink: #ffffff;
-  --qisma-accent: #00875a;
+  --cta-ink: #f6fbf9;
+  --qisma-accent: #007d55;
   --accent-bright: #00b982;
-  --mint-soft: #e6f9f0;
-  --mint-border: rgba(0, 185, 130, 0.28);
-  --mint-ink: #065f46;
-  --track-badge-bg: #f1f5f9;
-  --track-badge-border: rgba(15, 23, 42, 0.09);
-  --track-badge-ink: #334155;
-  --focus-ring: rgba(0, 135, 90, 0.35);
+  --mint-soft: rgba(0, 185, 130, 0.13);
+  --mint-border: rgba(0, 143, 104, 0.3);
+  --mint-ink: #05523b;
+  --track-badge-bg: rgba(9, 61, 56, 0.065);
+  --track-badge-border: rgba(9, 61, 56, 0.13);
+  --track-badge-ink: #1e423b;
+  --focus-ring: rgba(0, 125, 85, 0.34);
   --danger-ink: #b91c1c;
-  --danger-bg: rgba(239, 68, 68, 0.08);
+  --danger-bg: rgba(239, 68, 68, 0.09);
   --danger-border: rgba(220, 38, 38, 0.35);
-  --status-pending-bg: #fef3c7;
-  --status-pending-border: rgba(217, 119, 6, 0.28);
+  --status-pending-bg: rgba(254, 243, 199, 0.85);
+  --status-pending-border: rgba(217, 119, 6, 0.3);
   --status-pending-ink: #92400e;
-  --status-info-bg: rgba(14, 116, 144, 0.08);
-  --status-info-border: rgba(14, 116, 144, 0.24);
+  --status-info-bg: rgba(14, 116, 144, 0.09);
+  --status-info-border: rgba(14, 116, 144, 0.26);
   --status-info-ink: #0e7490;
+
+  /* Local Payment Brand Tokens */
+  --brand-instapay: #6d28d9;
+  --brand-instapay-soft: rgba(109, 40, 217, 0.1);
+  --brand-instapay-border: rgba(109, 40, 217, 0.25);
+  --brand-vodafone: #dc2626;
+  --brand-vodafone-soft: rgba(220, 38, 38, 0.09);
+  --brand-vodafone-border: rgba(220, 38, 38, 0.25);
+
+  /* Custom Scrollbar Tokens (Light) */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(9, 61, 56, 0.22);
+  --scrollbar-thumb-hover: rgba(0, 125, 85, 0.5);
+  --scrollbar-thumb-active: #007d55;
 
   /* Spacing (4pt Base) */
   --space-1: 4px;
@@ -151,6 +187,9 @@
   --qisma-radius-md: 18px;
   --qisma-radius-lg: 24px;
   --radius-pill: 9999px;
+  --dur-fast: 140ms;
+  --dur-exit: 160ms;
+  --dur-enter: 240ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --z-sticky: 30;
   --z-dock: 40;
@@ -161,9 +200,9 @@
   /* shadcn/ui Semantic Mapping (Light) */
   --background: var(--canvas-bg);
   --foreground: var(--ink-primary);
-  --card: #ffffff;
+  --card: #f9fcfb;
   --card-foreground: var(--ink-primary);
-  --popover: #ffffff;
+  --popover: #f9fcfb;
   --popover-foreground: var(--ink-primary);
   --primary: var(--cta-bg);
   --primary-foreground: var(--cta-ink);
@@ -174,17 +213,17 @@
   --accent: var(--mint-soft);
   --accent-foreground: var(--mint-ink);
   --destructive: #dc2626;
-  --border: rgba(15, 23, 42, 0.09);
-  --input: rgba(15, 23, 42, 0.14);
+  --border: var(--border-subtle);
+  --input: rgba(9, 61, 56, 0.16);
   --ring: var(--qisma-accent);
 
-  --chart-1: #00875a;
+  --chart-1: #007d55;
   --chart-2: #00b982;
   --chart-3: #093d38;
-  --chart-4: #475569;
-  --chart-5: #94a3b8;
+  --chart-4: #2b4a44;
+  --chart-5: #58726d;
 
-  --sidebar: #ffffff;
+  --sidebar: #f6fbf9;
   --sidebar-foreground: var(--ink-primary);
   --sidebar-primary: var(--cta-bg);
   --sidebar-primary-foreground: var(--cta-ink);
@@ -198,79 +237,116 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Obsidian-Slate Canvas */
-  --canvas-bg: #0a1014;
-  --canvas-soft: #0e161b;
-  --mesh-1: rgba(0, 185, 130, 0.11);
-  --mesh-2: rgba(56, 189, 248, 0.04);
-  --mesh-3: rgba(16, 59, 53, 0.24);
+  /* Deep Jade Obsidian Canvas */
+  --canvas-bg: #061816;
+  --canvas-soft: #09221f;
+  --mesh-1: rgba(0, 185, 130, 0.2);
+  --mesh-2: rgba(45, 212, 191, 0.09);
+  --mesh-3: rgba(16, 85, 74, 0.4);
+  --grid-dot: rgba(199, 248, 222, 0.045);
 
-  --glass-card-bg: rgba(18, 28, 34, 0.72);
-  --glass-card-hover-bg: rgba(24, 37, 45, 0.86);
-  --glass-card-blur: blur(20px) saturate(145%);
-  --glass-card-border: rgba(226, 232, 240, 0.1);
-  --glass-card-outline: rgba(226, 232, 240, 0.05);
-  --glass-card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  /* 4-Tier Glass Surface System (Dark) */
+  --glass-recessed-bg: rgba(10, 31, 28, 0.56);
+  --glass-recessed-border: rgba(199, 248, 222, 0.09);
+
+  --glass-card-bg: rgba(13, 39, 35, 0.68);
+  --glass-card-hover-bg: rgba(17, 50, 45, 0.82);
+  --glass-card-blur: blur(22px) saturate(165%);
+  --glass-card-border: rgba(199, 248, 222, 0.13);
+  --glass-card-outline: rgba(199, 248, 222, 0.06);
+  --glass-card-specular: inset 0 1px 0 rgba(199, 248, 222, 0.16);
   --glass-card-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.26),
-    0 14px 36px -14px rgba(0, 0, 0, 0.48);
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    0 18px 40px -14px rgba(0, 0, 0, 0.56);
   --glass-card-shadow-hover:
-    0 6px 16px rgba(0, 0, 0, 0.34),
-    0 22px 44px -14px rgba(0, 0, 0, 0.62);
+    0 8px 20px rgba(0, 0, 0, 0.36),
+    0 24px 52px -16px rgba(0, 185, 130, 0.22);
 
-  --glass-nav-bg: rgba(15, 24, 30, 0.82);
-  --glass-nav-scrolled-bg: rgba(15, 24, 30, 0.92);
-  --glass-nav-blur: blur(24px) saturate(160%);
-  --glass-nav-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.42);
-  --glass-nav-shadow-scrolled: 0 14px 38px -8px rgba(0, 0, 0, 0.6);
+  --glass-featured-bg:
+    linear-gradient(
+      180deg,
+      rgba(19, 59, 52, 0.84) 0%,
+      rgba(12, 38, 34, 0.74) 100%
+    );
+  --glass-featured-hover-bg:
+    linear-gradient(
+      180deg,
+      rgba(22, 68, 60, 0.92) 0%,
+      rgba(15, 45, 40, 0.84) 100%
+    );
+  --glass-featured-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    0 24px 56px -16px rgba(0, 185, 130, 0.24);
 
-  --glass-sheet-bg: rgba(16, 26, 32, 0.94);
-  --glass-sheet-blur: blur(28px) saturate(160%);
-  --glass-scrim: rgba(2, 6, 9, 0.68);
+  --glass-nav-bg: rgba(10, 31, 28, 0.78);
+  --glass-nav-scrolled-bg: rgba(10, 31, 28, 0.9);
+  --glass-nav-blur: blur(28px) saturate(180%);
+  --glass-nav-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.48);
+  --glass-nav-shadow-scrolled: 0 16px 42px -8px rgba(0, 0, 0, 0.64);
 
-  --surface-subtle: rgba(30, 44, 52, 0.76);
-  --surface-rail: rgba(226, 232, 240, 0.06);
-  --surface-pill-active: rgba(38, 54, 64, 0.96);
-  --surface-icon-tile: rgba(255, 255, 255, 0.08);
-  --icon-tile-border: rgba(226, 232, 240, 0.14);
-  --icon-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --border-subtle: rgba(226, 232, 240, 0.1);
-  --border-strong: rgba(226, 232, 240, 0.2);
+  --glass-sheet-bg: rgba(11, 34, 30, 0.92);
+  --glass-sheet-blur: blur(28px) saturate(180%);
+  --glass-scrim: rgba(2, 10, 9, 0.72);
 
-  /* 4-Level Dark Typographic Hierarchy */
-  --ink-primary: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --ink-muted: #94a3b8;
-  --ink-faint: #64748b;
+  --surface-subtle: rgba(18, 50, 45, 0.68);
+  --surface-rail: rgba(199, 248, 222, 0.07);
+  --surface-pill-active: rgba(24, 65, 58, 0.92);
+  --surface-icon-tile: rgba(199, 248, 222, 0.09);
+  --icon-tile-border: rgba(199, 248, 222, 0.16);
+  --icon-tile-shadow:
+    inset 0 1px 0 rgba(199, 248, 222, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.28);
+  --border-subtle: rgba(199, 248, 222, 0.12);
+  --border-strong: rgba(199, 248, 222, 0.24);
+
+  /* 4-Level Dark Jade Typographic Hierarchy (WCAG AA+ >= 5.5:1) */
+  --ink-primary: #f2faf7;
+  --ink-secondary: #c5ded7;
+  --ink-muted: #93b5ad;
+  --ink-faint: #7ea199;
 
   --cta-bg: #34d399;
   --cta-hover: #4ee3ac;
-  --cta-ink: #052e25;
+  --cta-ink: #042821;
   --qisma-accent: #34d399;
   --accent-bright: #34d399;
-  --mint-soft: rgba(52, 211, 153, 0.14);
-  --mint-border: rgba(52, 211, 153, 0.28);
+  --mint-soft: rgba(52, 211, 153, 0.16);
+  --mint-border: rgba(52, 211, 153, 0.34);
   --mint-ink: #a7f3d0;
-  --track-badge-bg: rgba(148, 163, 184, 0.12);
-  --track-badge-border: rgba(148, 163, 184, 0.2);
-  --track-badge-ink: #cbd5e1;
+  --track-badge-bg: rgba(199, 248, 222, 0.09);
+  --track-badge-border: rgba(199, 248, 222, 0.18);
+  --track-badge-ink: #d4ece5;
   --focus-ring: rgba(52, 211, 153, 0.42);
   --danger-ink: #fca5a5;
-  --danger-bg: rgba(239, 68, 68, 0.14);
-  --danger-border: rgba(248, 113, 113, 0.38);
-  --status-pending-bg: rgba(245, 158, 11, 0.15);
-  --status-pending-border: rgba(251, 191, 36, 0.32);
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(248, 113, 113, 0.4);
+  --status-pending-bg: rgba(245, 158, 11, 0.16);
+  --status-pending-border: rgba(251, 191, 36, 0.34);
   --status-pending-ink: #fde68a;
-  --status-info-bg: rgba(56, 189, 248, 0.14);
-  --status-info-border: rgba(56, 189, 248, 0.28);
+  --status-info-bg: rgba(56, 189, 248, 0.15);
+  --status-info-border: rgba(56, 189, 248, 0.3);
   --status-info-ink: #7dd3fc;
+
+  /* Local Payment Brand Tokens (Dark) */
+  --brand-instapay: #a78bfa;
+  --brand-instapay-soft: rgba(167, 139, 250, 0.15);
+  --brand-instapay-border: rgba(167, 139, 250, 0.32);
+  --brand-vodafone: #f87171;
+  --brand-vodafone-soft: rgba(248, 113, 113, 0.15);
+  --brand-vodafone-border: rgba(248, 113, 113, 0.32);
+
+  /* Custom Scrollbar Tokens (Dark) */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(199, 248, 222, 0.2);
+  --scrollbar-thumb-hover: rgba(52, 211, 153, 0.52);
+  --scrollbar-thumb-active: #34d399;
 
   /* shadcn/ui Semantic Mapping (Dark) */
   --background: var(--canvas-bg);
   --foreground: var(--ink-primary);
-  --card: #121c22;
+  --card: #0c2622;
   --card-foreground: var(--ink-primary);
-  --popover: #101a20;
+  --popover: #0b221e;
   --popover-foreground: var(--ink-primary);
   --primary: var(--cta-bg);
   --primary-foreground: var(--cta-ink);
@@ -281,17 +357,17 @@
   --accent: var(--mint-soft);
   --accent-foreground: var(--mint-ink);
   --destructive: #ef4444;
-  --border: rgba(226, 232, 240, 0.1);
-  --input: rgba(226, 232, 240, 0.16);
+  --border: var(--border-subtle);
+  --input: rgba(199, 248, 222, 0.16);
   --ring: var(--qisma-accent);
 
   --chart-1: #34d399;
   --chart-2: #00b982;
   --chart-3: #a7f3d0;
-  --chart-4: #cbd5e1;
-  --chart-5: #64748b;
+  --chart-4: #c5ded7;
+  --chart-5: #7ea199;
 
-  --sidebar: #0e161b;
+  --sidebar: #09221f;
   --sidebar-foreground: var(--ink-primary);
   --sidebar-primary: var(--cta-bg);
   --sidebar-primary-foreground: var(--cta-ink);
@@ -309,7 +385,12 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    scroll-padding-bottom: 6rem;
     -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -319,6 +400,16 @@
     overflow-x: clip;
   }
 
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+
   :focus-visible {
     outline: 2px solid var(--qisma-accent);
     outline-offset: 2px;
@@ -326,6 +417,35 @@
   }
 }
 
+/* ==========================================================================
+   Skip Link (Keyboard Accessibility)
+   ========================================================================== */
+.qisma-skip-link {
+  position: fixed;
+  top: -120px;
+  inset-inline-start: 16px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+
+.qisma-skip-link:focus-visible {
+  top: 16px;
+}
+
+/* ==========================================================================
+   Luminous Atmospheric Backdrop for Glass Refraction
+   ========================================================================== */
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -333,15 +453,37 @@
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(60% 44% at 14% 4%, var(--mesh-1) 0%, transparent 72%),
-    radial-gradient(56% 42% at 88% 12%, var(--mesh-3) 0%, transparent 74%),
-    radial-gradient(58% 48% at 50% 94%, var(--mesh-2) 0%, transparent 75%),
+    radial-gradient(64% 48% at 12% 4%, var(--mesh-1) 0%, transparent 72%),
+    radial-gradient(56% 44% at 88% 10%, var(--mesh-3) 0%, transparent 74%),
+    radial-gradient(62% 52% at 50% 94%, var(--mesh-2) 0%, transparent 75%),
     linear-gradient(180deg, var(--canvas-soft) 0%, var(--canvas-bg) 100%);
 }
 
+.ambient-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 28%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 85% 75% at 50% 28%,
+    black 35%,
+    transparent 100%
+  );
+}
+
 /* ==========================================================================
-   Qisma Shared Glass Surfaces & Primitives (Variant 2: Calm Fintech)
+   Qisma 4-Tier Glass Surfaces & Interactive Primitives
    ========================================================================== */
+.qisma-glass-recessed {
+  background: var(--glass-recessed-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--glass-recessed-border);
+  box-shadow: inset 0 1px 0 var(--glass-card-outline);
+}
+
 .qisma-glass-card {
   background: var(--glass-card-bg);
   backdrop-filter: var(--glass-card-blur);
@@ -349,17 +491,36 @@
   border: 1px solid var(--glass-card-border);
   box-shadow: var(--glass-card-specular), var(--glass-card-shadow);
   transition:
-    transform 240ms var(--ease-out),
-    background-color 240ms var(--ease-out),
-    box-shadow 240ms var(--ease-out),
-    border-color 240ms var(--ease-out);
+    transform var(--dur-enter) var(--ease-out),
+    background-color var(--dur-exit) var(--ease-out),
+    box-shadow var(--dur-enter) var(--ease-out),
+    border-color var(--dur-exit) var(--ease-out);
+}
+
+.qisma-glass-featured {
+  background: var(--glass-featured-bg);
+  backdrop-filter: var(--glass-card-blur);
+  -webkit-backdrop-filter: var(--glass-card-blur);
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--glass-card-specular), var(--glass-featured-shadow);
+  transition:
+    transform var(--dur-enter) var(--ease-out),
+    background-color var(--dur-exit) var(--ease-out),
+    box-shadow var(--dur-enter) var(--ease-out),
+    border-color var(--dur-exit) var(--ease-out);
 }
 
 @media (hover: hover) {
   .qisma-glass-card-hover:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     background: var(--glass-card-hover-bg);
+    border-color: var(--border-strong);
     box-shadow: var(--glass-card-specular), var(--glass-card-shadow-hover);
+  }
+
+  .qisma-glass-featured.qisma-glass-card-hover:hover {
+    background: var(--glass-featured-hover-bg);
+    border-color: var(--qisma-accent);
   }
 }
 
@@ -370,9 +531,9 @@
   border: 1px solid var(--glass-card-border);
   box-shadow: var(--glass-card-specular), var(--glass-nav-shadow);
   transition:
-    background-color 240ms var(--ease-out),
-    box-shadow 240ms var(--ease-out),
-    border-color 240ms var(--ease-out);
+    background-color var(--dur-exit) var(--ease-out),
+    box-shadow var(--dur-enter) var(--ease-out),
+    border-color var(--dur-exit) var(--ease-out);
 }
 
 .qisma-glass-nav.is-scrolled {
@@ -385,56 +546,63 @@
   backdrop-filter: var(--glass-sheet-blur);
   -webkit-backdrop-filter: var(--glass-sheet-blur);
   border-top: 1px solid var(--glass-card-border);
-  box-shadow: var(--glass-card-specular), 0 -16px 48px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--glass-card-specular), 0 -16px 48px rgba(7, 38, 34, 0.24);
 }
 
 @media (min-width: 768px) {
   .qisma-glass-sheet {
     border: 1px solid var(--glass-card-border);
-    box-shadow: var(--glass-card-specular), 0 28px 64px -16px rgba(15, 23, 42, 0.3);
+    box-shadow:
+      var(--glass-card-specular),
+      0 28px 64px -16px rgba(7, 38, 34, 0.34);
   }
 }
 
-.qisma-visual-frame {
-  position: relative;
-  border-radius: var(--qisma-radius-lg);
-  background: var(--glass-card-bg);
-  backdrop-filter: var(--glass-card-blur);
-  -webkit-backdrop-filter: var(--glass-card-blur);
-  border: 1px solid var(--glass-card-border);
-  box-shadow: var(--glass-card-specular), var(--glass-card-shadow);
-  overflow: hidden;
+.qisma-input {
+  min-height: 48px;
+  width: 100%;
+  border-radius: var(--qisma-radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  font-size: 1rem;
   transition:
-    background-color 240ms var(--ease-out),
-    border-color 240ms var(--ease-out),
-    box-shadow 240ms var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.dark .qisma-visual-frame::after,
-[data-theme="dark"] .qisma-visual-frame::after {
-  content: "";
-  position: absolute;
-  inset: var(--frame-inset, 6px);
-  border-radius: var(--frame-inner-radius, calc(var(--qisma-radius-lg) - 6px));
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 45%,
-    transparent 45%,
-    rgba(10, 16, 20, 0.34) 100%
-  );
-  box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.1);
+@media (min-width: 640px) {
+  .qisma-input {
+    font-size: 0.9375rem;
+  }
 }
 
-.dark .qisma-visual-frame img,
-[data-theme="dark"] .qisma-visual-frame img {
-  filter: brightness(0.86) contrast(1.06) saturate(1.06);
+.qisma-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.qisma-input:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.qisma-input:focus-visible {
+  outline: none;
+  border-color: var(--qisma-accent);
+  background: var(--surface-pill-active);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.qisma-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .qisma-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 46px;
   padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
@@ -443,47 +611,340 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 16px -6px rgba(9, 61, 56, 0.35);
   transition:
-    background-color 180ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .qisma-btn-primary:hover {
   background: var(--cta-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 22px -6px rgba(0, 125, 85, 0.38);
 }
 
 .qisma-btn-primary:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .qisma-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 46px;
-  padding-inline: 14px;
+  padding-inline: 16px;
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--glass-recessed-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   color: var(--ink-secondary);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .qisma-btn-ghost:hover {
   border-color: var(--border-strong);
-  background: var(--surface-subtle);
+  background: var(--surface-pill-active);
   color: var(--ink-primary);
+}
+
+.qisma-btn-ghost:active {
+  transform: scale(0.985);
+}
+
+/* ==========================================================================
+   Theme-Aware Custom Scrollbar (Global + Compact Inner Containers)
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.qisma-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.qisma-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.qisma-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.qisma-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.qisma-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+.qisma-scroll::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+/* ==========================================================================
+   Creative Brand Entry Splash Loader
+   ========================================================================== */
+html:not([data-qisma-splash="active"]):not([data-qisma-splash="exiting"])
+  .qisma-splash-overlay {
+  display: none !important;
+}
+
+html[data-qisma-splash="active"],
+html[data-qisma-splash="active"] body {
+  overflow: hidden !important;
+}
+
+html[data-qisma-splash="active"] .qisma-app-shell {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.qisma-splash-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: pointer;
+  overflow: hidden;
+  background-color: var(--canvas-bg);
+  background-image:
+    radial-gradient(64% 48% at 12% 4%, var(--mesh-1) 0%, transparent 72%),
+    radial-gradient(56% 44% at 88% 10%, var(--mesh-3) 0%, transparent 74%),
+    radial-gradient(62% 52% at 50% 94%, var(--mesh-2) 0%, transparent 75%),
+    linear-gradient(180deg, var(--canvas-soft) 0%, var(--canvas-bg) 100%);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 450ms var(--ease-out),
+    transform 450ms var(--ease-out);
+}
+
+.qisma-splash-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 45%,
+    black 30%,
+    transparent 100%
+  );
+}
+
+.qisma-splash-overlay[data-state="exiting"] {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-12px) scale(1.015);
+}
+
+.qisma-splash-halo {
+  background: radial-gradient(
+    circle,
+    var(--mesh-1) 0%,
+    var(--mint-soft) 45%,
+    transparent 74%
+  );
+  animation: qisma-emblem-halo 2200ms var(--ease-out) infinite alternate;
+}
+
+.qisma-splash-arc-1,
+.qisma-splash-arc-2 {
+  stroke-dasharray: 185;
+  stroke-dashoffset: 185;
+  animation: qisma-arc-draw 880ms var(--ease-out) forwards;
+}
+
+.qisma-splash-arc-2 {
+  animation-delay: 180ms;
+}
+
+.qisma-splash-rise {
+  animation: qisma-splash-rise 480ms var(--ease-out) both;
+}
+
+.qisma-splash-progress-fill {
+  transform-origin: right center;
+  animation: qisma-progress-fill 2800ms var(--ease-out) forwards;
+}
+
+@keyframes qisma-arc-draw {
+  from {
+    stroke-dashoffset: 185;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes qisma-emblem-halo {
+  from {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+@keyframes qisma-splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes qisma-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ==========================================================================
+   Glassmorphic Toasts, Scroll Reveal & Copy Pulse Micro-Interactions
+   ========================================================================== */
+.qisma-glass-toast {
+  background: var(--glass-nav-scrolled-bg) !important;
+  backdrop-filter: var(--glass-nav-blur);
+  -webkit-backdrop-filter: var(--glass-nav-blur);
+  border: 1px solid var(--glass-card-border) !important;
+  border-radius: var(--qisma-radius-md) !important;
+  color: var(--ink-primary) !important;
+  box-shadow:
+    var(--glass-card-specular),
+    var(--glass-nav-shadow-scrolled) !important;
+}
+
+.qisma-glass-toast[data-type="success"] {
+  border-color: var(--mint-border) !important;
+}
+
+.qisma-glass-toast[data-type="error"] {
+  border-color: var(--danger-border) !important;
+}
+
+.qisma-glass-toast[data-type="warning"] {
+  border-color: var(--status-pending-border) !important;
+}
+
+.qisma-glass-toast[data-type="info"] {
+  border-color: var(--status-info-border) !important;
+}
+
+.qisma-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 520ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+
+.qisma-reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes qisma-copy-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--focus-ring);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.qisma-copy-pulse {
+  animation: qisma-copy-pulse 480ms var(--ease-out);
+}
+
+/* ==========================================================================
+   Accessibility Media Fallbacks (Reduced Transparency & Reduced Motion)
+   ========================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  .qisma-glass-recessed,
+  .qisma-glass-card,
+  .qisma-glass-featured,
+  .qisma-glass-nav,
+  .qisma-glass-nav.is-scrolled,
+  .qisma-glass-sheet,
+  .qisma-btn-ghost,
+  .qisma-splash-medallion,
+  .qisma-glass-toast {
+    background: var(--card) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .qisma-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   *,

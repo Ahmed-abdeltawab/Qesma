@@ -153,7 +153,7 @@ export function AdminWaitlistPanel({
                         href={buildWaitlistWhatsAppUrl(item)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 text-xs font-bold text-(--mint-ink) transition-colors hover:border-(--qisma-accent)"
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 text-xs font-bold text-(--mint-ink) transition-colors hover:border-(--qisma-accent)"
                       >
                         <MessageCircle className="size-3.5" aria-hidden="true" />
                         <span>واتساب</span>
@@ -162,7 +162,7 @@ export function AdminWaitlistPanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleToggleContacted(item)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary) hover:border-(--border-strong) disabled:opacity-60"
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary) hover:border-(--border-strong) disabled:opacity-60"
                       >
                         <Check className="size-3.5" aria-hidden="true" />
                         <span>{contacted ? "تراجع" : "تم التواصل"}</span>

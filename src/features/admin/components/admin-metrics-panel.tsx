@@ -73,7 +73,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
             <span className="text-xs text-(--ink-muted)">الطلبات المؤكدة</span>
             <p
               dir="ltr"
@@ -83,7 +83,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
             </p>
           </div>
 
-          <div className="rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
             <span className="text-xs text-(--ink-muted)">الإيرادات</span>
             <p
               dir="ltr"
@@ -91,7 +91,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
             >
               {formatEgp(metrics.confirmedRevenueEgp)}{" "}
               <span className="text-xs font-semibold text-(--ink-muted)">
-                EGP
+                ج.م
               </span>
             </p>
           </div>
@@ -100,8 +100,8 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         <p className="m-0 text-xs text-(--ink-secondary)">
           {metrics.hasCostData
             ? metrics.costedOrdersCount < metrics.paidOrdersCount
-              ? `الهامش لـ ${metrics.costedOrdersCount} من أصل ${metrics.paidOrdersCount} طلب مسعّر التكلفة: ${formatEgp(metrics.confirmedMarginEgp)} EGP`
-              : `إجمالي الهامش التقديري بعد التكلفة: ${formatEgp(metrics.confirmedMarginEgp)} EGP`
+              ? `الهامش لـ ${metrics.costedOrdersCount} من أصل ${metrics.paidOrdersCount} طلب مسعّر التكلفة: ${formatEgp(metrics.confirmedMarginEgp)} ج.م`
+              : `إجمالي الهامش التقديري بعد التكلفة: ${formatEgp(metrics.confirmedMarginEgp)} ج.م`
             : "يمكن تسجيل تكلفة المقعد في الباقات لحساب الهامش الصافي تلقائياً."}
         </p>
       </div>
@@ -133,12 +133,12 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
                   dir="ltr"
                   className="font-[family-name:var(--font-num)] font-bold text-(--ink-secondary) tabular-nums [unicode-bidi:isolate]"
                 >
-                  {track.count} طلب · {formatEgp(track.revenueEgp)} EGP
+                  {track.count} طلب · {formatEgp(track.revenueEgp)} ج.م
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
                 <div
-                  className="h-full rounded-full bg-(--qisma-accent) transition-all duration-300"
+                  className="h-full rounded-full bg-(--qisma-accent) transition-[width] duration-300 ease-(--ease-out)"
                   style={{
                     width: `${metrics.paidOrdersCount === 0 ? 0 : Math.max(track.count > 0 ? 6 : 0, track.percent)}%`,
                   }}
@@ -166,7 +166,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
             <span className="text-xs text-(--ink-muted)">نسبة التجديد</span>
             <p
               dir="ltr"
@@ -183,7 +183,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
             </span>
           </div>
 
-          <div className="rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
             <span className="text-xs text-(--ink-muted)">قائمة المُلاك</span>
             <p
               dir="ltr"
@@ -233,7 +233,7 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
                   <div
-                    className="h-full rounded-full bg-(--cta-bg) transition-all duration-300"
+                    className="h-full rounded-full bg-(--cta-bg) transition-[width] duration-300 ease-(--ease-out)"
                     style={{
                       width: `${step.value > 0 ? Math.max(6, pct) : 0}%`,
                     }}

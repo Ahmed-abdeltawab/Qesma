@@ -1,7 +1,7 @@
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 interface AuthPageShellProps {
@@ -24,7 +24,7 @@ export function AuthPageShell({
       <div className="mx-auto flex w-full max-w-[460px] items-center justify-between">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--glass-card-bg) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--border-strong) hover:text-(--ink-primary)"
+          className="qisma-btn-ghost min-h-11 px-3.5 text-xs"
         >
           <ArrowRight className="size-3.5" aria-hidden="true" />
           <span>العودة للباقات</span>
@@ -32,30 +32,15 @@ export function AuthPageShell({
         <ThemeToggle />
       </div>
 
-      <main className="mx-auto my-8 w-full max-w-[460px]">
-        <div className="qisma-glass-card rounded-(--qisma-radius-lg) p-6 md:p-8">
+      <main id="main-content" className="mx-auto my-8 w-full max-w-[460px]">
+        <div className="qisma-glass-featured rounded-(--qisma-radius-lg) p-6 md:p-8">
           <div className="mb-6 flex flex-col items-center gap-3 text-center">
             <Link
               href="/"
               aria-label="قِسمة — الصفحة الرئيسية"
-              className="inline-flex items-center"
+              className="inline-flex items-center rounded-full"
             >
-              <Image
-                src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-                alt="قِسمة"
-                width={132}
-                height={40}
-                unoptimized
-                className="block h-auto w-[124px] dark:hidden"
-              />
-              <Image
-                src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-                alt="قِسمة"
-                width={132}
-                height={40}
-                unoptimized
-                className="hidden h-auto w-[124px] dark:block"
-              />
+              <BrandLogo size="lg" className="w-[124px]" />
             </Link>
 
             {badgeText && (
@@ -77,7 +62,7 @@ export function AuthPageShell({
         </div>
       </main>
 
-      <p className="m-0 text-center text-xs text-(--ink-faint)">
+      <p className="m-0 text-center text-xs text-(--ink-muted)">
         قِسمة — اشتراك كامل. سعر مقسوم.
       </p>
     </div>
