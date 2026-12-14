@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -36,22 +36,7 @@ export function TrackingNav({ activePage = "lookup" }: TrackingNavProps) {
           aria-label="قِسمة — الصفحة الرئيسية"
           className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1"
         >
-          <Image
-            src="/brand-kit/Qisma-brand-kit/logo-ar-light.svg"
-            alt="قِسمة"
-            width={132}
-            height={41}
-            unoptimized
-            className="block h-auto w-[108px] md:w-[132px] dark:hidden"
-          />
-          <Image
-            src="/brand-kit/Qisma-brand-kit/logo-ar-dark.svg"
-            alt="قِسمة"
-            width={132}
-            height={41}
-            unoptimized
-            className="hidden h-auto w-[108px] md:w-[132px] dark:block"
-          />
+          <BrandLogo size="md" />
         </Link>
 
         <nav

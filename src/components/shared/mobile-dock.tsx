@@ -14,18 +14,19 @@ export function MobileDock({
   activeRoute = "home",
 }: MobileDockProps) {
   const itemBase =
-    "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[0.72rem] transition-[background-color,color] duration-180 ease-(--ease-out)";
-
-  const activeClasses = "bg-(--cta-bg) font-bold text-(--cta-ink)";
-  const inactiveClasses = "font-medium text-(--ink-muted) hover:text-(--ink-primary)";
+    "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[0.72rem] transition-[background-color,color,border-color] duration-180 ease-(--ease-out)";
+  const activeClasses =
+    "border border-(--mint-border) bg-(--mint-soft) font-bold text-(--mint-ink)";
+  const inactiveClasses =
+    "font-medium text-(--ink-muted) hover:text-(--ink-primary)";
 
   return (
     <nav
       aria-label="شريط التنقل السفلي"
-      className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-40 grid grid-cols-3 gap-1 rounded-full border border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) p-[5px] shadow-[var(--glass-card-specular),var(--glass-nav-shadow-scrolled)] backdrop-blur-xl backdrop-saturate-160 md:hidden"
+      className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-40 grid grid-cols-3 gap-1 rounded-full border border-(--glass-card-border) bg-(--glass-nav-scrolled-bg) p-[5px] shadow-[var(--glass-card-specular),var(--glass-nav-shadow-scrolled)] backdrop-blur-xl backdrop-saturate-180 md:hidden"
     >
       <Link
-        href="/"
+        href={activeRoute === "home" ? "#top" : "/"}
         aria-current={activeRoute === "home" ? "page" : undefined}
         className={cn(
           itemBase,
@@ -52,7 +53,7 @@ export function MobileDock({
         <button
           type="button"
           onClick={onOpenOwner}
-          className={cn(itemBase, inactiveClasses, "cursor-pointer")}
+          className={cn(itemBase, "cursor-pointer", inactiveClasses)}
         >
           <Plus className="size-[19px]" aria-hidden="true" />
           <span>شارك باقتك</span>

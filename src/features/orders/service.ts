@@ -114,7 +114,8 @@ function isUniqueOrderCodeViolation(err: unknown): boolean {
 async function executeCreateOrder(
   fields: CreateOrderFieldsInput,
   normalizedPhone: string,
-  receiptEntry: File
+  receiptEntry: File,
+  userId?: string | null
 ): Promise<CreatedOrderDto> {
   let preparedReceipt;
   try {
@@ -196,6 +197,7 @@ async function executeCreateOrder(
             .values({
               orderCode,
               trackingToken,
+              userId: userId ?? null,
               planId: plan.id,
               planTierId: tier.id,
               renewalOfOrderId: null,
@@ -283,8 +285,13 @@ async function executeCreateOrder(
   }
 }
 
+export interface CreateOrderOptions {
+  userId?: string | null;
+}
+
 export async function createOrderFromFormData(
-  formData: FormData
+  formData: FormData,
+  options?: CreateOrderOptions
 ): Promise<CreatedOrderDto> {
   const rawSessionId = getFormString(formData, "sessionId").trim();
   const rawExpectedAmount = getFormString(formData, "expectedAmountEgp").trim();
@@ -352,8 +359,14 @@ export async function createOrderFromFormData(
   }
 
   const idempotencyKey = parsedFields.data.idempotencyKey;
+  const userId = options?.userId ?? null;
   if (!idempotencyKey) {
-    return executeCreateOrder(parsedFields.data, normalizedPhone, receiptEntry);
+    return executeCreateOrder(
+      parsedFields.data,
+      normalizedPhone,
+      receiptEntry,
+      userId
+    );
   }
 
   const now = Date.now();
@@ -368,7 +381,8 @@ export async function createOrderFromFormData(
   const creationPromise = executeCreateOrder(
     parsedFields.data,
     normalizedPhone,
-    receiptEntry
+    receiptEntry,
+    userId
   ).catch((err) => {
     idempotencyStore.delete(compositeKey);
     throw err;

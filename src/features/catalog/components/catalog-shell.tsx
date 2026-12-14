@@ -5,55 +5,74 @@ import { toast } from "sonner";
 import { FloatingNav } from "@/components/shared/floating-nav";
 import { MobileDock } from "@/components/shared/mobile-dock";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { OwnerBanner } from "./owner-banner";
+
+type UtilitySheetMode = "owner" | null;
 
 interface CatalogShellProps {
   hero: React.ReactNode;
   catalog: React.ReactNode;
+  savingsCalculator?: React.ReactNode;
+  howItWorks?: React.ReactNode;
   trustStrip: React.ReactNode;
+  faq?: React.ReactNode;
   footer: React.ReactNode;
+  authSlot?: React.ReactNode;
 }
 
 export function CatalogShell({
   hero,
   catalog,
+  savingsCalculator,
+  howItWorks,
   trustStrip,
+  faq,
   footer,
+  authSlot,
 }: CatalogShellProps) {
-  const [ownerSheetOpen, setOwnerSheetOpen] = React.useState(false);
+  const [utilitySheet, setUtilitySheet] = React.useState<UtilitySheetMode>(null);
 
   const handleOwnerSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setOwnerSheetOpen(false);
+    setUtilitySheet(null);
     toast.success("تم تسجيل بيانات باقتك بنجاح (معاينة النموذج)");
   };
 
   return (
-    <>
+    <div id="top" className="flex min-h-dvh flex-col">
       <FloatingNav
         activeRoute="home"
-        onOpenOwner={() => setOwnerSheetOpen(true)}
+        onOpenOwner={() => setUtilitySheet("owner")}
+        authSlot={authSlot}
       />
 
       <main
-        id="top"
+        id="main-content"
         className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 pb-28 md:px-6 md:pt-8 md:pb-16"
       >
         {hero}
         {catalog}
-        {trustStrip}
-        <OwnerBanner onOpenOwner={() => setOwnerSheetOpen(true)} />
+        {savingsCalculator && <ScrollReveal>{savingsCalculator}</ScrollReveal>}
+        {howItWorks && <ScrollReveal delayMs={60}>{howItWorks}</ScrollReveal>}
+        <ScrollReveal delayMs={60}>{trustStrip}</ScrollReveal>
+        {faq && <ScrollReveal delayMs={60}>{faq}</ScrollReveal>}
+        <ScrollReveal delayMs={60}>
+          <OwnerBanner onOpenOwner={() => setUtilitySheet("owner")} />
+        </ScrollReveal>
         {footer}
       </main>
 
       <MobileDock
         activeRoute="home"
-        onOpenOwner={() => setOwnerSheetOpen(true)}
+        onOpenOwner={() => setUtilitySheet("owner")}
       />
 
       <ResponsiveGlassSheet
-        open={ownerSheetOpen}
-        onOpenChange={setOwnerSheetOpen}
+        open={utilitySheet === "owner"}
+        onOpenChange={(open) => {
+          if (!open) setUtilitySheet(null);
+        }}
         title="شارك باقتك واكسب"
         description="معاينة سريعة لنموذج انتظار المُلاك"
       >
@@ -68,9 +87,9 @@ export function CatalogShell({
             <input
               id="ownerService"
               type="text"
-              placeholder="مثال: YouTube Premium Family"
+              placeholder="مثال: YouTube Premium Family…"
               required
-              className="min-h-[46px] w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.9375rem] text-(--ink-primary)"
+              className="qisma-input px-3.5"
             />
           </div>
 
@@ -88,7 +107,7 @@ export function CatalogShell({
               max={5}
               defaultValue={2}
               required
-              className="min-h-[46px] w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.9375rem] text-(--ink-primary)"
+              className="qisma-input px-3.5"
             />
           </div>
 
@@ -103,9 +122,11 @@ export function CatalogShell({
               id="ownerPhone"
               type="tel"
               dir="ltr"
+              inputMode="tel"
+              spellCheck={false}
               placeholder="010XXXXXXXX"
               required
-              className="min-h-[46px] w-full rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.9375rem] text-(--ink-primary)"
+              className="qisma-input px-3.5"
             />
           </div>
 
@@ -114,6 +135,6 @@ export function CatalogShell({
           </button>
         </form>
       </ResponsiveGlassSheet>
-    </>
+    </div>
   );
 }

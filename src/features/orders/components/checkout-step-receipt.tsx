@@ -30,6 +30,7 @@ export function CheckoutStepReceipt({
 }: CheckoutStepReceiptProps) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const [isDragOver, setIsDragOver] = React.useState(false);
+  const isCompleted = Boolean(receiptFile && receiptPreviewUrl);
 
   const openFilePicker = () => {
     if (disabled) return;
@@ -81,9 +82,14 @@ export function CheckoutStepReceipt({
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) font-[family-name:var(--font-num)] text-[0.9rem] font-bold text-(--mint-ink)"
+            className={cn(
+              "inline-flex size-8 shrink-0 items-center justify-center rounded-full border font-[family-name:var(--font-num)] text-[0.9rem] font-bold transition-colors",
+              isCompleted
+                ? "border-(--mint-border) bg-(--cta-bg) text-(--cta-ink)"
+                : "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+            )}
           >
-            3
+            {isCompleted ? <Check className="size-4" strokeWidth={2.5} /> : "3"}
           </span>
           <h2
             id="step3Title"
@@ -130,29 +136,34 @@ export function CheckoutStepReceipt({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "relative flex min-h-[172px] flex-col items-center justify-center gap-2 rounded-(--qisma-radius-md) border-[1.5px] border-dashed p-5 text-center transition-[border-color,background-color] duration-180 ease-(--ease-out)",
+            "relative flex min-h-[184px] flex-col items-center justify-center gap-2.5 rounded-(--qisma-radius-md) border-[1.5px] border-dashed p-5 text-center transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out)",
             disabled
               ? "cursor-not-allowed opacity-60"
               : "cursor-pointer",
             receiptError
               ? "border-(--danger-border) bg-(--danger-bg)"
               : isDragOver
-                ? "border-(--qisma-accent) bg-(--mint-soft)"
+                ? "border-(--qisma-accent) bg-(--mint-soft) shadow-[0_0_0_4px_var(--focus-ring)]"
                 : "border-(--border-strong) bg-(--surface-subtle) hover:border-(--qisma-accent) hover:bg-(--mint-soft)"
           )}
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-12 items-center justify-center rounded-[14px] border border-(--border-subtle) bg-(--surface-pill-active) text-(--qisma-accent) shadow-(--icon-tile-shadow)"
+            className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--mint-border) bg-(--surface-pill-active) text-(--qisma-accent) shadow-(--icon-tile-shadow)"
           >
             <Upload className="size-[22px]" strokeWidth={2} />
           </span>
-          <p className="mt-1 mb-0 text-[0.9375rem] font-semibold text-(--ink-primary)">
+          <p className="mt-0.5 mb-0 text-[0.9375rem] font-semibold text-(--ink-primary)">
             اضغط لاختيار صورة الإيصال أو اسحبها هنا
           </p>
-          <p className="m-0 text-[0.8rem] text-(--ink-muted)">
-            PNG أو JPG أو WEBP — بحد أقصى 4 ميجابايت
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[0.75rem] font-semibold text-(--ink-muted)">
+            <span className="rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-0.5 font-[family-name:var(--font-num)]">
+              PNG / JPG / WEBP
+            </span>
+            <span className="rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-0.5">
+              بحد أقصى 4&nbsp;MB
+            </span>
+          </div>
         </div>
       ) : (
         <div
@@ -169,12 +180,14 @@ export function CheckoutStepReceipt({
                 : "border-(--mint-border) bg-(--surface-subtle)"
           )}
         >
-          <div className="flex items-center gap-3">
-            <div className="h-[92px] w-[72px] shrink-0 overflow-hidden rounded-[12px] border border-(--border-subtle) bg-(--canvas-soft)">
+          <div className="flex items-center gap-3.5">
+            <div className="h-[92px] w-[72px] shrink-0 overflow-hidden rounded-[12px] border border-(--border-subtle) bg-(--canvas-soft) shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={receiptPreviewUrl}
                 alt="معاينة إيصال التحويل"
+                width={72}
+                height={92}
                 className="size-full object-cover"
               />
             </div>
@@ -190,7 +203,7 @@ export function CheckoutStepReceipt({
               >
                 {receiptFile.name}
               </p>
-              <p className="mt-0.5 mb-0 font-[family-name:var(--font-num)] text-[0.78rem] text-(--ink-muted)">
+              <p className="mt-0.5 mb-0 font-[family-name:var(--font-num)] text-[0.78rem] text-(--ink-muted) tabular-nums">
                 {formatFileSize(receiptFile.size)}
               </p>
             </div>
@@ -201,7 +214,7 @@ export function CheckoutStepReceipt({
               type="button"
               disabled={disabled}
               onClick={openFilePicker}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-4 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>تغيير الصورة</span>
             </button>
@@ -210,7 +223,7 @@ export function CheckoutStepReceipt({
               type="button"
               disabled={disabled}
               onClick={onRemoveFile}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--danger-border) hover:text-(--danger-ink) disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-4 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors duration-180 ease-(--ease-out) hover:border-(--danger-border) hover:text-(--danger-ink) disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>حذف</span>
             </button>

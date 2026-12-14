@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Readex_Pro } from "next/font/google";
+import { AppSplashLoader } from "@/components/shared/app-splash-loader";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { TopProgressBar } from "@/components/shared/top-progress-bar";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -13,13 +16,20 @@ const readexPro = Readex_Pro({
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-instrument-sans",
   display: "swap",
 });
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:4827";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#edf4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#061816" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -51,10 +61,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrumentSans.variable} ${readexPro.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var done=sessionStorage.getItem("qisma_splash_v2")==="1"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;document.documentElement.setAttribute("data-qisma-splash",done?"done":"active");}catch(e){document.documentElement.setAttribute("data-qisma-splash","done");}})();`,
+          }}
+        />
         <ThemeProvider>
+          <a href="#main-content" className="qisma-skip-link">
+            تخطي إلى المحتوى الرئيسي
+          </a>
           <div className="ambient-bg" aria-hidden="true" />
-          {children}
-          <Toaster dir="rtl" position="bottom-center" />
+          <AppSplashLoader />
+          <div className="qisma-app-shell flex min-h-full flex-1 flex-col">
+            <Suspense fallback={null}>
+              <TopProgressBar />
+            </Suspense>
+            {children}
+            <Toaster dir="rtl" position="bottom-center" />
+          </div>
         </ThemeProvider>
       </body>
     </html>
