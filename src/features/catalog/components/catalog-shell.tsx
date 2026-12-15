@@ -1,14 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { toast } from "sonner";
 import { FloatingNav } from "@/components/shared/floating-nav";
 import { MobileDock } from "@/components/shared/mobile-dock";
-import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
+import { useOwnerSheet } from "@/components/shared/owner-sheet-context";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { OwnerBanner } from "./owner-banner";
-
-type UtilitySheetMode = "owner" | null;
 
 interface CatalogShellProps {
   hero: React.ReactNode;
@@ -31,19 +28,13 @@ export function CatalogShell({
   footer,
   authSlot,
 }: CatalogShellProps) {
-  const [utilitySheet, setUtilitySheet] = React.useState<UtilitySheetMode>(null);
-
-  const handleOwnerSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setUtilitySheet(null);
-    toast.success("تم تسجيل بيانات باقتك بنجاح (معاينة النموذج)");
-  };
+  const { openSheet } = useOwnerSheet();
 
   return (
     <div id="top" className="flex min-h-dvh flex-col">
       <FloatingNav
         activeRoute="home"
-        onOpenOwner={() => setUtilitySheet("owner")}
+        onOpenOwner={openSheet}
         authSlot={authSlot}
       />
 
@@ -58,83 +49,12 @@ export function CatalogShell({
         <ScrollReveal delayMs={60}>{trustStrip}</ScrollReveal>
         {faq && <ScrollReveal delayMs={60}>{faq}</ScrollReveal>}
         <ScrollReveal delayMs={60}>
-          <OwnerBanner onOpenOwner={() => setUtilitySheet("owner")} />
+          <OwnerBanner onOpenOwner={openSheet} />
         </ScrollReveal>
         {footer}
       </main>
 
-      <MobileDock
-        activeRoute="home"
-        onOpenOwner={() => setUtilitySheet("owner")}
-      />
-
-      <ResponsiveGlassSheet
-        open={utilitySheet === "owner"}
-        onOpenChange={(open) => {
-          if (!open) setUtilitySheet(null);
-        }}
-        title="شارك باقتك واكسب"
-        description="معاينة سريعة لنموذج انتظار المُلاك"
-      >
-        <form onSubmit={handleOwnerSubmit}>
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label
-              htmlFor="ownerService"
-              className="text-[0.84rem] font-semibold text-(--ink-primary)"
-            >
-              اسم الباقة العائلية
-            </label>
-            <input
-              id="ownerService"
-              type="text"
-              placeholder="مثال: YouTube Premium Family…"
-              required
-              className="qisma-input px-3.5"
-            />
-          </div>
-
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label
-              htmlFor="ownerSeats"
-              className="text-[0.84rem] font-semibold text-(--ink-primary)"
-            >
-              عدد المقاعد الفاضية
-            </label>
-            <input
-              id="ownerSeats"
-              type="number"
-              min={1}
-              max={5}
-              defaultValue={2}
-              required
-              className="qisma-input px-3.5"
-            />
-          </div>
-
-          <div className="mb-3 flex flex-col gap-1.5">
-            <label
-              htmlFor="ownerPhone"
-              className="text-[0.84rem] font-semibold text-(--ink-primary)"
-            >
-              رقم الواتساب
-            </label>
-            <input
-              id="ownerPhone"
-              type="tel"
-              dir="ltr"
-              inputMode="tel"
-              spellCheck={false}
-              placeholder="010XXXXXXXX"
-              required
-              className="qisma-input px-3.5"
-            />
-          </div>
-
-          <button type="submit" className="qisma-btn-primary mt-2 w-full">
-            <span>تسجيل المقاعد</span>
-          </button>
-        </form>
-      </ResponsiveGlassSheet>
+      <MobileDock activeRoute="home" onOpenOwner={openSheet} />
     </div>
   );
 }
