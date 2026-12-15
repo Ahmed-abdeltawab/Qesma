@@ -24,7 +24,7 @@
 
 1. **`src/features/owner-waitlist/types.ts`**
    - `OWNER_SERVICE_PRESETS`: قائمة الاقتراحات السريعة للباقات الشائعة (`YouTube Premium Family`، `Spotify Family`، `Google One (2TB)`، `Microsoft 365 Family`، `Shahid VIP`، `Apple One Family`).
-   - أنواع `OwnerWaitlistFieldErrors`، `OwnerWaitlistEntryDto`، `OwnerWaitlistErrorCode`، والاتحاد المميّز `OwnerWaitlistSubmitResult`.
+   - أنواع `OwnerWaitlistFieldErrors`، `OwnerWaitlistEntryDto` (`{ serviceName, availableSeats, maskedWhatsapp, notes }` فقط دون تعريض رقم الواتساب الخام أو معرّفات قاعدة البيانات)، `OwnerWaitlistErrorCode`، والاتحاد المميّز `OwnerWaitlistSubmitResult`.
 2. **`src/features/owner-waitlist/schemas.ts`**
    - يعتمد على **Zod v4** بصيغة `{ error: "..." }` ويعيد استخدام `normalizeEgyptPhone` من `@/lib/formatters`.
    - `normalizeServiceName`: تقليم المسافات الزائدة وتوحيدها، مع `ownerServiceNameSchema` (من 2 إلى 80 حرفاً).
@@ -39,17 +39,18 @@
      - حد رقم الواتساب (`checkOwnerWaitlistPhoneRateLimit`): **3 محاولات كل 60 دقيقة**.
    - **حقل Honeypot (`website`)**: عند تعبئة الحقل المخفي، يعيد استجابة نجاح اصطناعية دون لمس PostgreSQL أو تسجيل حدث في `funnel_events`.
    - **منع التكرار خلال 24 ساعة + المعاملة الذرية (`db.transaction`)**:
-     - يتحقق من وجود سجل لنفس `whatsappE164` ونفس `lower(service_name)` خلال آخر 24 ساعة؛ إن وُجد يعيد `{ alreadyRegistered: true, entry }` دون تكرار الصف أو الحدث.
+     - يستحوذ أولاً على قفل استشاري على مستوى المعاملة (`pg_advisory_xact_lock(hashtext(...))`) لمفتاح `whatsappE164:lowercase(serviceName)` لمنع التسابق المتزامن تحت مستوى عزل `READ COMMITTED`.
+     - يتحقق من وجود سجل لنفس `whatsappE164` ونفس `lower(service_name)` خلال آخر 24 ساعة؛ إن وُجد يعيد `{ alreadyRegistered: true, entry }` ببيانات الطلب الحالي المنقّحة (`notes: null` و`maskedWhatsapp` فقط) دون تسريب أي حقول مخزنة من القاعدة ودون تكرار الصف أو الحدث.
      - وإلا يُدرج السجل في `owner_waitlist` ويسجل حدث `owner_waitlist_submitted` في `funnel_events` (مع `sessionId` أو `anon-<nanoid(12)>` و`metadata: { serviceName, availableSeats }`)، ويعيد `maskedWhatsapp` باستخدام `maskPhone`.
 4. **`src/features/owner-waitlist/actions.ts`** (`"use server"`)
    - `submitOwnerWaitlistAction`: يتحقق من الأصل عبر `isAllowedRequestOrigin(await headers())`، ويستخرج مفتاح المعدل عبر `extractClientRateLimitKey`، ويستدعي `createOwnerWaitlistEntry` مع إرجاع استجابات عربية مهيكلة دون رمي أخطاء غير معالجة.
 5. **`src/features/owner-waitlist/components/owner-waitlist-sheet.tsx`** (`"use client"`)
    - مبني على `ResponsiveGlassSheet` ويتصل بـ `useOptionalOwnerSheet()` مع دعم `open` / `onOpenChange` الاختيارية.
-   - يحفظ/يقرأ `qisma_session_id` في `window.sessionStorage`.
+   - يحفظ/يقرأ `qisma_session_id` في `window.sessionStorage` مع التحقق من أن الطول بين 4 و128 حرفاً.
    - واجهة النموذج بالهوية الزجاجية المتكيفة مع الوضعين الفاتح والداكن وRTL:
      - رسالة ثقة واضحة (*بدون مشاركة كلمة المرور*).
-     - شرائح اختيار سريعة (`OWNER_SERVICE_PRESETS`) + حقل اسم الباقة مع التحقق الفوري.
-     - محدد بصري للمقاعد (`1..5`) بأزرار لا يقل ارتفاعها عن `44px` (`min-h-11`) ودعم الأسهم بلوحة المفاتيح.
+     - شرائح اختيار سريعة (`OWNER_SERVICE_PRESETS`) بأهداف لمس لا تقل عن `44px` على الموبايل (`min-h-11 md:min-h-9`) + حقل اسم الباقة مع التحقق الفوري.
+     - محدد بصري للمقاعد (`1..5`) بـ `aria-labelledby="ownerSeatsLabel"` وroving `tabIndex` وأزرار لا يقل ارتفاعها عن `44px` (`min-h-11`) ودعم الأسهم و`Home`/`End` بلوحة المفاتيح مع مراعاة RTL.
      - حقل رقم الواتساب (`dir="ltr"`) وحقل ملاحظات اختياري بعداد أحرف حي (`0 / 300`) وحقل honeypot مخفي (`sr-only`).
    - شاشة تأكيد داخل نفس النافذة بعد الإرسال مع إشعار `sonner`، تعرض حالة السجل (جديد أو مسجّل مسبقاً)، ملخص البيانات مع رقم واتساب مقنّع، وأزرار «إغلاق» و«تسجيل باقة أخرى».
 
@@ -69,6 +70,7 @@
 
 - **`src/features/catalog/components/catalog-shell.tsx`**: إزالة النموذج التجريبي المؤقت وربط `FloatingNav` و`OwnerBanner` و`MobileDock` بدالة `openSheet` من `useOwnerSheet()`.
 - **`src/app/page.tsx`**: تغليف `CatalogShell` و`OwnerWaitlistSheet` داخل `OwnerSheetProvider` مع بقاء المسار خفيفاً ومتوافقاً مع `Partial Prerender`.
+- **`src/components/shared/floating-nav.tsx`** و **`src/components/shared/mobile-dock.tsx`**: توجيه روابط «شارك باقتك» في المسارات الثانوية (مثل `/track`) إلى `/?owner=1` لفتح نافذة المُلاك مباشرة عند الانتقال للصفحة الرئيسية.
 - **`src/features/catalog/components/owner-banner.tsx`**: التحقق من بقاء `id="owner-banner"` والنصوص التسويقية متوافقة مع التسجيل الفعلي.
 
 ---

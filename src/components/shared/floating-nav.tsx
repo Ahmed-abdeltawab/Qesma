@@ -150,7 +150,7 @@ export function FloatingNav({
               <span>شارك باقتك</span>
             </button>
           ) : (
-            <Link href="/#owner-banner" className={ownerControlClasses}>
+            <Link href="/?owner=1" className={ownerControlClasses}>
               <span>شارك باقتك</span>
             </Link>
           )}

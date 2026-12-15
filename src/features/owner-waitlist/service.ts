@@ -1,13 +1,8 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { getDb } from "@/db";
-import {
-  funnelEvents,
-  ownerWaitlist,
-  type OwnerWaitlistRecord,
-} from "@/db/schema";
+import { funnelEvents, ownerWaitlist } from "@/db/schema";
 import { maskPhone, normalizeEgyptPhone } from "@/lib/formatters";
 import { ownerWaitlistSubmissionSchema } from "./schemas";
 import type {
@@ -103,20 +98,6 @@ export function getOwnerWaitlistSuccessMessage(
     : "تم تسجيل مقاعدك في قائمة المُلاك بنجاح. سنتواصل معك عبر واتساب فور فتح دفعة المُلاك.";
 }
 
-function mapWaitlistRowToDto(
-  row: OwnerWaitlistRecord
-): OwnerWaitlistEntryDto {
-  return {
-    id: row.id,
-    serviceName: row.serviceName,
-    availableSeats: row.availableSeats,
-    whatsappE164: row.whatsappE164,
-    maskedWhatsapp: maskPhone(row.whatsappE164),
-    notes: row.notes ?? null,
-    createdAt: row.createdAt.toISOString(),
-  };
-}
-
 export async function createOwnerWaitlistEntry(
   rawInput: unknown,
   context: { clientKey: string }
@@ -166,17 +147,16 @@ export async function createOwnerWaitlistEntry(
     );
   }
 
+  const maskedWhatsapp = maskPhone(whatsappE164);
+
   if (parsed.data.website && parsed.data.website.trim().length > 0) {
     return {
       alreadyRegistered: false,
       entry: {
-        id: randomUUID(),
         serviceName: parsed.data.serviceName,
         availableSeats: parsed.data.availableSeats,
-        whatsappE164,
-        maskedWhatsapp: maskPhone(whatsappE164),
+        maskedWhatsapp,
         notes: parsed.data.notes,
-        createdAt: new Date().toISOString(),
       },
     };
   }
@@ -193,10 +173,13 @@ export async function createOwnerWaitlistEntry(
   const db = getDb();
 
   return db.transaction(async (tx) => {
+    const lockKey = `${whatsappE164}:${parsed.data.serviceName.toLowerCase()}`;
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`);
+
     const duplicateCutoff = new Date(Date.now() - DUPLICATE_WINDOW_MS);
 
     const [existing] = await tx
-      .select()
+      .select({ id: ownerWaitlist.id })
       .from(ownerWaitlist)
       .where(
         and(
@@ -205,13 +188,17 @@ export async function createOwnerWaitlistEntry(
           gte(ownerWaitlist.createdAt, duplicateCutoff)
         )
       )
-      .orderBy(desc(ownerWaitlist.createdAt))
       .limit(1);
 
     if (existing) {
       return {
         alreadyRegistered: true,
-        entry: mapWaitlistRowToDto(existing),
+        entry: {
+          serviceName: parsed.data.serviceName,
+          availableSeats: parsed.data.availableSeats,
+          maskedWhatsapp,
+          notes: null,
+        },
       };
     }
 
@@ -223,7 +210,11 @@ export async function createOwnerWaitlistEntry(
         whatsappE164,
         notes: parsed.data.notes,
       })
-      .returning();
+      .returning({
+        serviceName: ownerWaitlist.serviceName,
+        availableSeats: ownerWaitlist.availableSeats,
+        notes: ownerWaitlist.notes,
+      });
 
     if (!inserted) {
       throw new Error("Failed to insert owner_waitlist row");
@@ -243,7 +234,12 @@ export async function createOwnerWaitlistEntry(
 
     return {
       alreadyRegistered: false,
-      entry: mapWaitlistRowToDto(inserted),
+      entry: {
+        serviceName: inserted.serviceName,
+        availableSeats: inserted.availableSeats,
+        maskedWhatsapp,
+        notes: inserted.notes ?? null,
+      },
     };
   });
 }

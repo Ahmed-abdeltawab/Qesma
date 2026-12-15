@@ -60,9 +60,9 @@ function getOrCreateSessionId(): string | undefined {
     return undefined;
   }
   try {
-    const existing = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (existing && existing.trim().length >= 4) {
-      return existing.trim();
+    const existing = window.sessionStorage.getItem(SESSION_STORAGE_KEY)?.trim();
+    if (existing && existing.length >= 4 && existing.length <= 128) {
+      return existing;
     }
     const created = `sess_${generateClientUuid()}`;
     window.sessionStorage.setItem(SESSION_STORAGE_KEY, created);
@@ -179,12 +179,16 @@ export function OwnerWaitlistSheet({
     currentSeats: number
   ) => {
     let nextSeats: number | null = null;
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
       nextSeats =
         currentSeats >= OWNER_SEATS_MAX ? OWNER_SEATS_MIN : currentSeats + 1;
-    } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       nextSeats =
         currentSeats <= OWNER_SEATS_MIN ? OWNER_SEATS_MAX : currentSeats - 1;
+    } else if (event.key === "Home") {
+      nextSeats = OWNER_SEATS_MIN;
+    } else if (event.key === "End") {
+      nextSeats = OWNER_SEATS_MAX;
     }
 
     if (nextSeats !== null) {
@@ -407,7 +411,7 @@ export function OwnerWaitlistSheet({
                     onClick={() => handleSelectPreset(preset)}
                     dir="ltr"
                     className={cn(
-                      "inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3 font-[family-name:var(--font-num)] text-[0.78rem] font-semibold transition-[background-color,border-color,color] duration-150 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60 [unicode-bidi:isolate]",
+                      "inline-flex min-h-11 md:min-h-9 cursor-pointer items-center rounded-full border px-3 font-[family-name:var(--font-num)] text-[0.78rem] font-semibold transition-[background-color,border-color,color] duration-150 ease-(--ease-out) disabled:cursor-not-allowed disabled:opacity-60 [unicode-bidi:isolate]",
                       isSelected
                         ? "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
                         : "border-(--border-subtle) bg-(--surface-subtle) text-(--ink-secondary) hover:border-(--border-strong) hover:text-(--ink-primary)"
@@ -484,7 +488,7 @@ export function OwnerWaitlistSheet({
 
             <div
               role="radiogroup"
-              aria-label="عدد المقاعد الفاضية"
+              aria-labelledby="ownerSeatsLabel"
               className="qisma-glass-recessed grid grid-cols-5 gap-1.5 rounded-(--qisma-radius-md) p-1.5"
             >
               {SEAT_OPTIONS.map((seatCount, index) => {
@@ -498,6 +502,7 @@ export function OwnerWaitlistSheet({
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     aria-label={formatArabicSeatsCount(seatCount)}
                     disabled={isPending}
                     onClick={() => handleSeatsChange(seatCount)}

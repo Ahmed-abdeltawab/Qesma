@@ -17,13 +17,10 @@ export interface OwnerWaitlistFieldErrors {
 }
 
 export interface OwnerWaitlistEntryDto {
-  id: string;
   serviceName: string;
   availableSeats: number;
-  whatsappE164: string;
   maskedWhatsapp: string;
   notes: string | null;
-  createdAt: string;
 }
 
 export type OwnerWaitlistErrorCode =
