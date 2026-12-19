@@ -33,6 +33,12 @@ interface CheckoutExperienceProps {
   plans: CheckoutPlanOption[];
   initialPlanSlug: string;
   initialTierKey: TierKey;
+  initialEmail?: string;
+  initialPhone?: string;
+  selectedListing?: {
+    id: string;
+    ownerFirstName: string;
+  } | null;
   requestedPlanUnavailable?: boolean;
   paymentConfig: PublicPaymentConfig;
 }
@@ -150,6 +156,9 @@ export function CheckoutExperience({
   plans,
   initialPlanSlug,
   initialTierKey,
+  initialEmail = "",
+  initialPhone = "",
+  selectedListing = null,
   requestedPlanUnavailable = false,
   paymentConfig,
 }: CheckoutExperienceProps) {
@@ -157,6 +166,7 @@ export function CheckoutExperience({
 
   const [planSlug, setPlanSlug] = React.useState(initialPlanSlug);
   const [tierKey, setTierKey] = React.useState<TierKey>(initialTierKey);
+  const [activeListing, setActiveListing] = React.useState(selectedListing);
   const [paymentMethod, setPaymentMethod] =
     React.useState<PaymentMethod>("instapay");
   const [mobileSummaryOpen, setMobileSummaryOpen] = React.useState(false);
@@ -170,8 +180,8 @@ export function CheckoutExperience({
     getServerSubmittedOrderSnapshot
   );
 
-  const [email, setEmail] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [email, setEmail] = React.useState(initialEmail);
+  const [phone, setPhone] = React.useState(initialPhone);
   const [fieldErrors, setFieldErrors] = React.useState<OrderFieldErrors>({});
 
   const [receiptFile, setReceiptFile] = React.useState<File | null>(null);
@@ -273,9 +283,28 @@ export function CheckoutExperience({
     };
   }, []);
 
+  const selectedListingId = selectedListing?.id ?? null;
+  const selectedListingOwnerName = selectedListing?.ownerFirstName ?? null;
+  const selectedListingKey = selectedListingId
+    ? `${selectedListingId}:${selectedListingOwnerName ?? ""}`
+    : null;
+  const [prevSelectedListingKey, setPrevSelectedListingKey] =
+    React.useState(selectedListingKey);
+
+  if (prevSelectedListingKey !== selectedListingKey) {
+    setPrevSelectedListingKey(selectedListingKey);
+    setActiveListing(
+      selectedListingId && selectedListingOwnerName
+        ? { id: selectedListingId, ownerFirstName: selectedListingOwnerName }
+        : null
+    );
+  }
+
+  const activeListingId = activeListing?.id ?? null;
+
   React.useEffect(() => {
     idempotencyKeyRef.current = generateClientUuid();
-  }, [planSlug, tierKey, email, phone, paymentMethod, receiptFile]);
+  }, [planSlug, tierKey, email, phone, paymentMethod, receiptFile, activeListingId]);
 
   React.useEffect(() => {
     const sessionId = getOrCreateSessionId();
@@ -299,7 +328,11 @@ export function CheckoutExperience({
   }, [initialPlanSlug, initialTierKey]);
 
   const syncUrlParams = React.useCallback(
-    (nextSlug: string, nextTier: TierKey) => {
+    (
+      nextSlug: string,
+      nextTier: TierKey,
+      options?: { clearListing?: boolean }
+    ) => {
       lastInitialRef.current = {
         planSlug: nextSlug,
         tierKey: nextTier,
@@ -309,6 +342,9 @@ export function CheckoutExperience({
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set("plan", nextSlug);
         nextUrl.searchParams.set("tier", nextTier);
+        if (options?.clearListing) {
+          nextUrl.searchParams.delete("listing");
+        }
         window.history.replaceState({}, "", nextUrl.toString());
       } catch {
         // Ignore history errors in restricted contexts
@@ -336,8 +372,9 @@ export function CheckoutExperience({
 
     setPlanSlug(nextPlan.slug);
     setTierKey(nextTier.tierKey);
+    setActiveListing(null);
     setUnavailableNoticeDismissed(true);
-    syncUrlParams(nextPlan.slug, nextTier.tierKey);
+    syncUrlParams(nextPlan.slug, nextTier.tierKey, { clearListing: true });
     notifyIfPriceChangedWithReceipt(nextTier.priceEgp);
   };
 
@@ -463,6 +500,9 @@ export function CheckoutExperience({
       formData.set("customerPhone", phone.trim());
       formData.set("paymentMethod", paymentMethod);
       formData.set("expectedAmountEgp", String(activeTier.priceEgp));
+      if (activeListing?.id) {
+        formData.set("ownerListingId", activeListing.id);
+      }
       formData.set("idempotencyKey", idempotencyKeyRef.current);
       formData.set("sessionId", getOrCreateSessionId());
       formData.set("receipt", receiptFile);
@@ -481,6 +521,19 @@ export function CheckoutExperience({
       if (!response.ok || !payload || !("order" in payload) || !payload.order) {
         const errPayload = payload as CreateOrderErrorResponse | null;
         if (response.status === 409) {
+          if (errPayload?.code === "LISTING_FULL_OR_UNAVAILABLE") {
+            setActiveListing(null);
+            syncUrlParams(activePlan.slug, activeTier.tierKey, {
+              clearListing: true,
+            });
+            idempotencyKeyRef.current = generateClientUuid();
+            toast.error(
+              errPayload.error ||
+                "اكتملت مقاعد هذه المجموعة. يمكنك إتمام الطلب عبر مجموعة قِسمة الرسمية."
+            );
+            router.refresh();
+            return;
+          }
           toast.error(
             errPayload?.error ||
               "تم تحديث سعر الباقة. جاري تحديث الصفحة بالأسعار الجديدة."
@@ -594,12 +647,13 @@ export function CheckoutExperience({
             id="checkoutHeading"
             className="m-0 text-[clamp(1.45rem,3vw,2rem)] leading-[1.22] font-bold tracking-[-0.015em] text-(--ink-primary)"
           >
-            إتمام الاشتراك في 3 خطوات
+            إتمام الاشتراك
           </h1>
 
           <p className="m-0 text-[0.9375rem] text-(--ink-secondary)">
-            أدخل بيانات استلام الدعوة، حوّل المبلغ محلياً، وارفع لقطة شاشة
-            الإيصال.
+            {activeListing
+              ? `انضمام إلى مجموعة ${activeListing.ownerFirstName}`
+              : "أدخل بيانات الدعوة وحوّل محلياً وارفع الإيصال."}
           </p>
         </div>
 
@@ -712,6 +766,7 @@ export function CheckoutExperience({
                   plans={plans}
                   activePlan={activePlan}
                   activeTier={activeTier}
+                  selectedGroupName={activeListing?.ownerFirstName}
                   isSubmitting={isBusy}
                   selectId="mobilePlanSelect"
                   hideDesktopSubmit={true}
@@ -783,6 +838,7 @@ export function CheckoutExperience({
               plans={plans}
               activePlan={activePlan}
               activeTier={activeTier}
+              selectedGroupName={activeListing?.ownerFirstName}
               isSubmitting={isBusy}
               selectId="planSelect"
               onPlanChange={handlePlanChange}

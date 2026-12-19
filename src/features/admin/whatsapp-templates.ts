@@ -1,4 +1,8 @@
-import type { AdminOrderListItem, AdminWaitlistItem } from "./types";
+import type {
+  AdminOrderListItem,
+  AdminOwnerListingItem,
+  AdminWaitlistItem,
+} from "./types";
 
 export type OrderWhatsAppTemplateKind =
   | "invite_sent"
@@ -105,6 +109,21 @@ export function buildWaitlistWhatsAppUrl(
     `أهلاً بك من فريق قِسمة 👋`,
     `شكراً لتسجيلك معنا بخصوص مشاركة باقة ${item.serviceName} (${item.availableSeats} مقاعد متاحة).`,
     `نتواصل معك بخصوص الانضمام لدفعة الملاك الأوائل في قِسمة، هل الوقت مناسب للتفاصيل؟`,
+  ].join("\n");
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildOwnerListingWhatsAppUrl(
+  item: Pick<
+    AdminOwnerListingItem,
+    "ownerDisplayName" | "planName" | "totalSeats" | "occupiedSeats" | "whatsappE164"
+  >
+): string {
+  const digits = toWhatsAppDigits(item.whatsappE164);
+  const text = [
+    `أهلاً ${item.ownerDisplayName}، معاك فريق قِسمة 👋`,
+    `بخصوص مجموعتك المعروضة لباقة ${item.planName} (${item.occupiedSeats}/${item.totalSeats} مقاعد مشغولة).`,
   ].join("\n");
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

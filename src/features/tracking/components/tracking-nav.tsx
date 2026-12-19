@@ -44,7 +44,7 @@ export function TrackingNav({ activePage = "lookup" }: TrackingNavProps) {
           className="hidden items-center gap-0.5 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1 md:inline-flex"
         >
           <Link
-            href="/"
+            href="/plans"
             className="inline-flex min-h-9 items-center justify-center rounded-full px-4 text-sm font-medium text-(--ink-muted) transition-[background-color,color,box-shadow] duration-200 ease-(--ease-out) hover:text-(--ink-primary)"
           >
             الباقات
@@ -60,10 +60,10 @@ export function TrackingNav({ activePage = "lookup" }: TrackingNavProps) {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href="/plans"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ink-primary) transition-[background-color,border-color] duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:min-h-10 md:px-4 md:text-sm"
           >
-            <span>← العودة للباقات</span>
+            <span>← الباقات</span>
           </Link>
 
           <ThemeToggle />

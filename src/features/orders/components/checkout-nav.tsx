@@ -41,16 +41,16 @@ export function CheckoutNav() {
           className="hidden min-h-9 items-center gap-2 rounded-full border border-(--border-subtle) bg-(--surface-rail) px-3.5 text-[0.8125rem] font-medium text-(--ink-secondary) lg:inline-flex"
         >
           <span className="size-2 shrink-0 rounded-full bg-(--accent-bright) shadow-[0_0_0_3px_var(--mint-soft)]" />
-          <span>طلب سريع بدون تسجيل حساب · دعوة رسمية لإيميلك</span>
+          <span>دعوة رسمية لإيميلك · بدون كلمة مرور</span>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href="/plans"
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ink-primary) transition-[background-color,border-color] duration-180 ease-(--ease-out) hover:border-(--border-strong) hover:bg-(--glass-card-hover-bg) md:min-h-10 md:px-4 md:text-sm"
           >
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            <span>العودة للباقات</span>
+            <span>الباقات</span>
           </Link>
 
           <ThemeToggle />

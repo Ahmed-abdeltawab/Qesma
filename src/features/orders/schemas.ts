@@ -53,6 +53,7 @@ export const createOrderFieldsSchema = z.object({
     error: "يرجى اختيار وسيلة دفع صالحة.",
   }),
   expectedAmountEgp: z.coerce.number().int().positive().max(1_000_000).optional(),
+  ownerListingId: z.string().uuid("معرّف المجموعة غير صالح.").optional(),
   idempotencyKey: z.string().trim().min(8).max(128).optional(),
   sessionId: z.string().trim().min(4).max(128).optional(),
 });

@@ -1,5 +1,6 @@
 import type {
   OrderStatus,
+  OwnerListingStatus,
   PaymentMethod,
   PlanTrack,
   TierKey,
@@ -18,6 +19,7 @@ export interface AdminOrderListItem {
   orderCode: string;
   trackingToken: string;
   status: OrderStatus;
+  ownerListingId?: string | null;
   planId: string;
   planSlug: string;
   planName: string;
@@ -75,6 +77,22 @@ export interface AdminOrdersKpi {
   hasCostData: boolean;
 }
 
+export interface AdminOwnerListingItem {
+  id: string;
+  planId: string;
+  planSlug: string;
+  planName: string;
+  ownerDisplayName: string;
+  totalSeats: number;
+  occupiedSeats: number;
+  payoutMethod: PaymentMethod;
+  payoutAccount: string;
+  whatsappE164: string;
+  notes: string | null;
+  status: OwnerListingStatus;
+  createdAt: string;
+}
+
 export interface AdminWaitlistItem {
   id: string;
   serviceName: string;
@@ -122,6 +140,7 @@ export interface AdminMvpMetrics {
 export interface AdminDashboardPayload {
   orders: AdminOrderListItem[];
   kpi: AdminOrdersKpi;
+  ownerListings: AdminOwnerListingItem[];
   waitlist: AdminWaitlistItem[];
   metrics: AdminMvpMetrics;
   siteUrl: string;

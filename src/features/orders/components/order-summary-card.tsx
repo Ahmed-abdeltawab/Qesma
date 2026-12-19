@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Users } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
 import type { CheckoutPlanOption, CheckoutTierOption } from "../types";
@@ -9,6 +9,7 @@ interface OrderSummaryCardProps {
   plans: CheckoutPlanOption[];
   activePlan: CheckoutPlanOption;
   activeTier: CheckoutTierOption;
+  selectedGroupName?: string | null;
   isSubmitting: boolean;
   selectId?: string;
   hideDesktopSubmit?: boolean;
@@ -19,6 +20,7 @@ export function OrderSummaryCard({
   plans,
   activePlan,
   activeTier,
+  selectedGroupName,
   isSubmitting,
   selectId = "planSelect",
   hideDesktopSubmit = false,
@@ -59,6 +61,12 @@ export function OrderSummaryCard({
 
       {/* Quick Plan & Tier Switcher */}
       <div className="mb-4 flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+        {selectedGroupName && (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 py-1 text-xs font-bold text-(--mint-ink)">
+            <Users className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>الانضمام إلى مجموعة {selectedGroupName}</span>
+          </div>
+        )}
         <div>
           <label
             htmlFor={selectId}

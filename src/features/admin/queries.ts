@@ -7,7 +7,9 @@ import {
   funnelEvents,
   orderStatusEvents,
   orders,
+  ownerListings,
   ownerWaitlist,
+  plans,
 } from "@/db/schema";
 import { getSiteUrl } from "@/lib/env";
 import { isOrderExpired } from "@/lib/formatters";
@@ -19,6 +21,7 @@ import type {
   AdminDashboardPayload,
   AdminOrderDetail,
   AdminOrderListItem,
+  AdminOwnerListingItem,
   AdminWaitlistItem,
 } from "./types";
 
@@ -63,35 +66,56 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
   const db = getDb();
   const now = new Date();
 
-  const [orderRows, waitlistRows, funnelCounts] = await Promise.all([
-    db.query.orders.findMany({
-      orderBy: [desc(orders.createdAt)],
-      with: {
-        plan: {
-          columns: {
-            slug: true,
-            track: true,
-            iconKey: true,
+  const [orderRows, ownerListingRows, waitlistRows, funnelCounts] =
+    await Promise.all([
+      db.query.orders.findMany({
+        orderBy: [desc(orders.createdAt)],
+        with: {
+          plan: {
+            columns: {
+              slug: true,
+              track: true,
+              iconKey: true,
+            },
+          },
+          planTier: {
+            columns: {
+              tierKey: true,
+            },
           },
         },
-        planTier: {
-          columns: {
-            tierKey: true,
-          },
-        },
-      },
-    }),
-    db.query.ownerWaitlist.findMany({
-      orderBy: [desc(ownerWaitlist.createdAt)],
-    }),
-    db
-      .select({
-        eventType: funnelEvents.eventType,
-        count: sql<number>`count(*)::int`,
-      })
-      .from(funnelEvents)
-      .groupBy(funnelEvents.eventType),
-  ]);
+      }),
+      db
+        .select({
+          id: ownerListings.id,
+          planId: ownerListings.planId,
+          planSlug: plans.slug,
+          planName: plans.name,
+          ownerDisplayName: ownerListings.ownerDisplayName,
+          totalSeats: ownerListings.totalSeats,
+          occupiedSeats: ownerListings.occupiedSeats,
+          payoutMethod: ownerListings.payoutMethod,
+          payoutAccount: ownerListings.payoutAccount,
+          whatsappE164: ownerListings.whatsappE164,
+          notes: ownerListings.notes,
+          status: ownerListings.status,
+          createdAt: ownerListings.createdAt,
+        })
+        .from(ownerListings)
+        .innerJoin(plans, eq(ownerListings.planId, plans.id))
+        .orderBy(desc(ownerListings.createdAt))
+        .catch(() => []),
+      db.query.ownerWaitlist.findMany({
+        orderBy: [desc(ownerWaitlist.createdAt)],
+      }),
+      db
+        .select({
+          eventType: funnelEvents.eventType,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(funnelEvents)
+        .groupBy(funnelEvents.eventType),
+    ]);
 
   const mappedOrders: AdminOrderListItem[] = orderRows.map((row) => {
     const expired = isOrderExpired(
@@ -105,6 +129,7 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
       orderCode: row.orderCode,
       trackingToken: row.trackingToken,
       status: row.status,
+      ownerListingId: row.ownerListingId,
       planId: row.planId,
       planSlug: row.plan?.slug ?? "",
       planName: row.planNameSnapshot,
@@ -136,6 +161,24 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
 
   const kpi = computeAdminKpi(mappedOrders);
 
+  const mappedOwnerListings: AdminOwnerListingItem[] = ownerListingRows.map(
+    (row) => ({
+      id: row.id,
+      planId: row.planId,
+      planSlug: row.planSlug,
+      planName: row.planName,
+      ownerDisplayName: row.ownerDisplayName,
+      totalSeats: row.totalSeats,
+      occupiedSeats: row.occupiedSeats,
+      payoutMethod: row.payoutMethod,
+      payoutAccount: row.payoutAccount,
+      whatsappE164: row.whatsappE164,
+      notes: row.notes,
+      status: row.status,
+      createdAt: row.createdAt.toISOString(),
+    })
+  );
+
   const mappedWaitlist: AdminWaitlistItem[] = waitlistRows.map((row) => ({
     id: row.id,
     serviceName: row.serviceName,
@@ -163,6 +206,7 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
   return {
     orders: mappedOrders,
     kpi,
+    ownerListings: mappedOwnerListings,
     waitlist: mappedWaitlist,
     metrics,
     siteUrl: getSiteUrl(),
@@ -224,6 +268,7 @@ export async function getAdminOrderDetail(
     orderCode: row.orderCode,
     trackingToken: row.trackingToken,
     status: row.status,
+    ownerListingId: row.ownerListingId,
     planId: row.planId,
     planSlug: row.plan?.slug ?? "",
     planName: row.planNameSnapshot,

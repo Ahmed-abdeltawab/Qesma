@@ -82,6 +82,11 @@ export const toggleWaitlistContactedSchema = z.object({
   contacted: z.boolean(),
 });
 
+export const toggleOwnerListingStatusSchema = z.object({
+  id: z.string().uuid("معرّف العرض غير صالح."),
+  status: z.enum(["active", "paused"]),
+});
+
 export type TransitionOrderStatusInput = z.input<
   typeof transitionOrderStatusSchema
 >;
@@ -90,4 +95,7 @@ export type UpdateOrderMetadataInput = z.input<
 >;
 export type ToggleWaitlistContactedInput = z.input<
   typeof toggleWaitlistContactedSchema
+>;
+export type ToggleOwnerListingStatusInput = z.input<
+  typeof toggleOwnerListingStatusSchema
 >;

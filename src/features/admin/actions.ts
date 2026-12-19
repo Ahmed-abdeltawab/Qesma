@@ -15,12 +15,14 @@ import {
 } from "./auth";
 import {
   adminLoginSchema,
+  type ToggleOwnerListingStatusInput,
   type ToggleWaitlistContactedInput,
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
 } from "./schemas";
 import {
   AdminServiceError,
+  setAdminOwnerListingStatus,
   setOwnerWaitlistContacted,
   transitionAdminOrderStatus,
   updateAdminOrderMetadata,
@@ -82,6 +84,9 @@ export async function transitionOrderStatusAction(
   try {
     await assertAdminSession();
     const order = await transitionAdminOrderStatus(input);
+    revalidatePath("/");
+    revalidatePath("/plans");
+    revalidatePath("/account");
     revalidatePath("/admin");
     return { ok: true, order };
   } catch (err) {
@@ -133,6 +138,36 @@ export async function toggleWaitlistContactedAction(
     return {
       ok: false,
       error: "تعذر تحديث حالة التواصل. يرجى المحاولة مجدداً.",
+    };
+  }
+}
+
+export type AdminOwnerListingActionResult =
+  | {
+      ok: true;
+      id: string;
+      status: "active" | "paused" | "full" | "pending_review";
+    }
+  | { ok: false; error: string };
+
+export async function toggleOwnerListingStatusAction(
+  input: ToggleOwnerListingStatusInput
+): Promise<AdminOwnerListingActionResult> {
+  try {
+    await assertAdminSession();
+    const result = await setAdminOwnerListingStatus(input.id, input.status);
+    revalidatePath("/");
+    revalidatePath("/plans");
+    revalidatePath("/admin");
+    return { ok: true, id: result.id, status: result.status };
+  } catch (err) {
+    if (err instanceof AdminAuthError || err instanceof AdminServiceError) {
+      return { ok: false, error: err.message };
+    }
+    console.error("toggleOwnerListingStatusAction failed:", err);
+    return {
+      ok: false,
+      error: "تعذر تحديث حالة العرض. يرجى المحاولة مجدداً.",
     };
   }
 }

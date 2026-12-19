@@ -49,7 +49,7 @@ export function AdminNav({
     },
     {
       id: "waitlist",
-      label: "قائمة المُلاك",
+      label: "عروض المُلاك",
       badge: uncontactedWaitlistCount > 0 ? uncontactedWaitlistCount : undefined,
       icon: <Users className="size-4" aria-hidden="true" />,
     },

@@ -137,25 +137,16 @@ export function TrackingLookupView({
       className="mx-auto flex w-full max-w-[680px] flex-col gap-5"
     >
       {/* Hero Header */}
-      <div className="flex flex-col items-start gap-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-(--mint-border) bg-(--glass-card-bg) px-3.5 py-1.5 text-[0.8125rem] font-semibold text-(--mint-ink) shadow-[var(--glass-card-specular)] backdrop-blur-[18px]">
-          <span
-            aria-hidden="true"
-            className="size-2 shrink-0 rounded-full bg-(--accent-bright) shadow-[0_0_0_3px_var(--mint-soft)]"
-          />
-          <span>متابعة فورية بدون تسجيل حساب</span>
-        </div>
-
+      <div className="flex flex-col items-start gap-1.5">
         <h1
           id="trackHubHeading"
           className="m-0 text-[clamp(1.45rem,3vw,2rem)] leading-[1.22] font-bold tracking-[-0.015em] text-(--ink-primary)"
         >
-          تتبع طلبي واشتراكاتي
+          تتبع طلبي
         </h1>
 
-        <p className="m-0 text-[0.9375rem] text-(--ink-secondary)">
-          أدخل رقم الطلب ورقم الواتساب المستخدم أثناء الشراء لعرض حالة التفعيل
-          وموعد الانتهاء.
+        <p className="m-0 text-sm text-(--ink-secondary)">
+          أدخل رقم الطلب ورقم الواتساب لعرض الحالة.
         </p>
       </div>
 
@@ -323,14 +314,13 @@ export function TrackingLookupView({
         {recentOrders.length === 0 ? (
           <div className="flex flex-col items-start gap-2 rounded-(--qisma-radius-md) border border-dashed border-(--border-subtle) bg-(--surface-subtle) p-4 text-sm text-(--ink-secondary)">
             <p className="m-0 font-medium">
-              لا توجد طلبات محفوظة على هذا المتصفح بعد. عند إتمام أي طلب أو
-              البحث عنه أعلاه سيظهر هنا للوصول السريع بضغطة واحدة.
+              لا توجد طلبات محفوظة على هذا المتصفح بعد.
             </p>
             <Link
-              href="/"
+              href="/plans"
               className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-(--qisma-accent) hover:underline"
             >
-              <span>استكشف الباقات المتاحة</span>
+              <span>تصفح الباقات</span>
               <ArrowLeft className="size-4" aria-hidden="true" />
             </Link>
           </div>

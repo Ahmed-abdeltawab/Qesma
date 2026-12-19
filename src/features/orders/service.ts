@@ -1,6 +1,12 @@
 import "server-only";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { funnelEvents, orderStatusEvents, orders } from "@/db/schema";
+import {
+  funnelEvents,
+  orderStatusEvents,
+  orders,
+  ownerListings,
+} from "@/db/schema";
 import {
   formatEgp,
   generateOrderCode,
@@ -192,12 +198,54 @@ async function executeCreateOrder(
       const orderCode = generateOrderCode();
       try {
         createdOrder = await db.transaction(async (tx) => {
+          let resolvedListingId: string | null = null;
+          if (fields.ownerListingId) {
+            const [reserved] = await tx
+              .update(ownerListings)
+              .set({
+                occupiedSeats: sql`${ownerListings.occupiedSeats} + 1`,
+                status: sql`CASE WHEN ${ownerListings.occupiedSeats} + 1 >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`,
+                updatedAt: sql`now()`,
+              })
+              .where(
+                and(
+                  eq(ownerListings.id, fields.ownerListingId),
+                  eq(ownerListings.planId, plan.id),
+                  eq(ownerListings.status, "active"),
+                  lt(ownerListings.occupiedSeats, ownerListings.totalSeats)
+                )
+              )
+              .returning({
+                id: ownerListings.id,
+                ownerUserId: ownerListings.ownerUserId,
+              });
+
+            if (!reserved) {
+              throw new OrderServiceError(
+                409,
+                "LISTING_FULL_OR_UNAVAILABLE",
+                "عذراً، المقاعد في هذه المجموعة اكتملت للتو. يمكنك اختيار مجموعة أخرى أو مقعد قِسمة الرسمي."
+              );
+            }
+
+            if (userId && reserved.ownerUserId === userId) {
+              throw new OrderServiceError(
+                400,
+                "CANNOT_JOIN_OWN_LISTING",
+                "لا يمكنك الاشتراك في مجموعتك الخاصة."
+              );
+            }
+
+            resolvedListingId = reserved.id;
+          }
+
           const [inserted] = await tx
             .insert(orders)
             .values({
               orderCode,
               trackingToken,
               userId: userId ?? null,
+              ownerListingId: resolvedListingId,
               planId: plan.id,
               planTierId: tier.id,
               renewalOfOrderId: null,
@@ -295,6 +343,7 @@ export async function createOrderFromFormData(
 ): Promise<CreatedOrderDto> {
   const rawSessionId = getFormString(formData, "sessionId").trim();
   const rawExpectedAmount = getFormString(formData, "expectedAmountEgp").trim();
+  const rawOwnerListingId = getFormString(formData, "ownerListingId").trim();
   const rawIdempotencyKey = getFormString(formData, "idempotencyKey").trim();
 
   const parsedFields = createOrderFieldsSchema.safeParse({
@@ -305,6 +354,8 @@ export async function createOrderFromFormData(
     paymentMethod: getFormString(formData, "paymentMethod"),
     expectedAmountEgp:
       rawExpectedAmount.length > 0 ? rawExpectedAmount : undefined,
+    ownerListingId:
+      rawOwnerListingId.length > 0 ? rawOwnerListingId : undefined,
     idempotencyKey:
       rawIdempotencyKey.length >= 8 ? rawIdempotencyKey : undefined,
     sessionId: rawSessionId.length >= 4 ? rawSessionId : undefined,
