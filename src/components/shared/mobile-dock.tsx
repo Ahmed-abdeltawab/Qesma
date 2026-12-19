@@ -59,7 +59,7 @@ export function MobileDock({
           <span>شارك باقتك</span>
         </button>
       ) : (
-        <Link href="/#owner-banner" className={cn(itemBase, inactiveClasses)}>
+        <Link href="/?owner=1" className={cn(itemBase, inactiveClasses)}>
           <Plus className="size-[19px]" aria-hidden="true" />
           <span>شارك باقتك</span>
         </Link>

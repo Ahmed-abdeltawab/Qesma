@@ -1,4 +1,5 @@
 import * as React from "react";
+import { OwnerSheetProvider } from "@/components/shared/owner-sheet-context";
 import { SiteFooter } from "@/components/shared/site-footer";
 import {
   AuthNavFallback,
@@ -12,24 +13,28 @@ import { HowItWorksSection } from "@/features/catalog/components/how-it-works-se
 import { SavingsCalculator } from "@/features/catalog/components/savings-calculator";
 import { TrustStrip } from "@/features/catalog/components/trust-strip";
 import { getCatalogSummary } from "@/features/catalog/queries";
+import { OwnerWaitlistSheet } from "@/features/owner-waitlist/components/owner-waitlist-sheet";
 
 export default async function HomePage() {
   const catalog = await getCatalogSummary();
 
   return (
-    <CatalogShell
-      hero={<CatalogHero />}
-      catalog={<CatalogBrowser catalog={catalog} />}
-      savingsCalculator={<SavingsCalculator plans={catalog.plans} />}
-      howItWorks={<HowItWorksSection />}
-      trustStrip={<TrustStrip />}
-      faq={<FaqSection />}
-      footer={<SiteFooter />}
-      authSlot={
-        <React.Suspense fallback={<AuthNavFallback />}>
-          <AuthNavSlot />
-        </React.Suspense>
-      }
-    />
+    <OwnerSheetProvider>
+      <CatalogShell
+        hero={<CatalogHero />}
+        catalog={<CatalogBrowser catalog={catalog} />}
+        savingsCalculator={<SavingsCalculator plans={catalog.plans} />}
+        howItWorks={<HowItWorksSection />}
+        trustStrip={<TrustStrip />}
+        faq={<FaqSection />}
+        footer={<SiteFooter />}
+        authSlot={
+          <React.Suspense fallback={<AuthNavFallback />}>
+            <AuthNavSlot />
+          </React.Suspense>
+        }
+      />
+      <OwnerWaitlistSheet />
+    </OwnerSheetProvider>
   );
 }
