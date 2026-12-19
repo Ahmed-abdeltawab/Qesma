@@ -3,8 +3,6 @@ import { PLAN_TRACKS, TIER_KEYS } from "@/db/schema";
 
 export const planTrackSchema = z.enum(PLAN_TRACKS);
 
-export const catalogTrackFilterSchema = z.enum(["all", ...PLAN_TRACKS]);
-
 export const tierKeySchema = z.enum(TIER_KEYS);
 
 export const planSlugSchema = z

@@ -5,29 +5,22 @@ import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { TierKey } from "@/db/schema";
 import type { CatalogPlan } from "../types";
 
 interface PlanCardProps {
   plan: CatalogPlan;
-  selectedTierKey: TierKey;
   isFeatured?: boolean;
-  onSelectTier: (slug: string, tierKey: TierKey) => void;
   onOpenDetails: (slug: string) => void;
 }
 
 export function PlanCard({
   plan,
-  selectedTierKey,
   isFeatured = false,
-  onSelectTier,
   onOpenDetails,
 }: PlanCardProps) {
   const activeTier =
-    plan.tiers.find((tier) => tier.tierKey === selectedTierKey) ??
+    plan.tiers.find((tier) => tier.tierKey === plan.defaultTierKey) ??
     plan.tiers[0];
-  const isAi = plan.track === "ai";
-  const hasMultipleTiers = plan.tiers.length > 1;
 
   if (!activeTier) {
     return null;
@@ -43,11 +36,7 @@ export function PlanCard({
     : null;
 
   const topGuarantees = plan.guarantees.slice(0, 2);
-  const badgeLabel = isFeatured
-    ? "الأكثر طلباً"
-    : !isAi
-      ? plan.displayBadge
-      : null;
+  const badgeLabel = isFeatured ? "الأكثر طلباً" : plan.displayBadge;
 
   return (
     <article
@@ -89,34 +78,6 @@ export function PlanCard({
           </span>
         )}
       </div>
-
-      {hasMultipleTiers && (
-        <div
-          role="group"
-          aria-label={`اختر المدة لـ ${plan.name}`}
-          className="grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
-        >
-          {plan.tiers.map((tier) => {
-            const isPressed = tier.tierKey === activeTier.tierKey;
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                aria-pressed={isPressed}
-                onClick={() => onSelectTier(plan.slug, tier.tierKey)}
-                className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-[0.8125rem] transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
-                  isPressed
-                    ? "bg-(--surface-pill-active) font-bold text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                    : "font-medium text-(--ink-muted) hover:text-(--ink-primary)"
-                )}
-              >
-                {tier.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       {/* Price & Savings Hierarchy */}
       <div className="flex flex-col gap-2">

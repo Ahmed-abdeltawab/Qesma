@@ -2,9 +2,7 @@
 
 import { Check, Loader2 } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
-import type { TierKey } from "@/db/schema";
 import { formatEgp } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 import type { CheckoutPlanOption, CheckoutTierOption } from "../types";
 
 interface OrderSummaryCardProps {
@@ -15,7 +13,6 @@ interface OrderSummaryCardProps {
   selectId?: string;
   hideDesktopSubmit?: boolean;
   onPlanChange: (planSlug: string) => void;
-  onTierChange: (tierKey: TierKey) => void;
 }
 
 export function OrderSummaryCard({
@@ -26,10 +23,7 @@ export function OrderSummaryCard({
   selectId = "planSelect",
   hideDesktopSubmit = false,
   onPlanChange,
-  onTierChange,
 }: OrderSummaryCardProps) {
-  const isAi = activePlan.track === "ai";
-  const hasMultipleTiers = activePlan.tiers.length > 1;
   const isMonthlyComparison =
     activeTier.tierKey === "monthly" &&
     activePlan.officialMonthlyPriceEgp !== null &&
@@ -57,14 +51,7 @@ export function OrderSummaryCard({
         </div>
 
         {activePlan.displayBadge && (
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs whitespace-nowrap",
-              isAi
-                ? "border border-(--track-badge-border) bg-(--track-badge-bg) font-semibold text-(--track-badge-ink)"
-                : "border border-(--mint-border) bg-(--mint-soft) font-bold text-(--mint-ink)"
-            )}
-          >
+          <span className="inline-flex shrink-0 items-center rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-1 text-xs font-bold whitespace-nowrap text-(--mint-ink)">
             {activePlan.displayBadge}
           </span>
         )}
@@ -93,40 +80,6 @@ export function OrderSummaryCard({
             ))}
           </select>
         </div>
-
-        {hasMultipleTiers && (
-          <div>
-            <span className="mb-1.5 block text-[0.78rem] font-semibold text-(--ink-muted)">
-              مدة الاشتراك
-            </span>
-            <div
-              role="group"
-              aria-label="تغيير المدة"
-              className="grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
-            >
-              {activePlan.tiers.map((tier) => {
-                const isPressed = tier.tierKey === activeTier.tierKey;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    aria-pressed={isPressed}
-                    disabled={isSubmitting}
-                    onClick={() => onTierChange(tier.tierKey)}
-                    className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-[0.8125rem] transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
-                      isPressed
-                        ? "bg-(--surface-pill-active) font-bold text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                        : "font-medium text-(--ink-muted) hover:text-(--ink-primary)"
-                    )}
-                  >
-                    {tier.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
       <div className="mb-4 flex flex-col gap-2.5 border-y border-(--border-subtle) py-3">

@@ -25,8 +25,8 @@ export function CatalogHero() {
         </h1>
 
         <p className="m-0 max-w-[48ch] text-[clamp(0.975rem,1.45vw,1.1rem)] leading-relaxed font-normal text-(--ink-secondary)">
-          احصل على مقعدك الرسمي في أشهر الباقات العائلية وأدوات الذكاء الاصطناعي
-          بالجنيه المصري، وادفع بسهولة عبر إنستاباي أو فودافون كاش.
+          احصل على مقعدك الرسمي في أشهر الباقات العائلية بتوفير يصل إلى 73% شهرياً،
+          وادفع بسهولة بالجنيه المصري عبر إنستاباي أو فودافون كاش.
         </p>
 
         <div className="mt-1 flex w-full flex-wrap items-center gap-3 sm:w-auto md:justify-center lg:justify-start">

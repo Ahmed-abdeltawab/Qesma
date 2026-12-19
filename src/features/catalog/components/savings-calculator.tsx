@@ -18,7 +18,7 @@ interface EligibleSavingsPlan {
   officialMonthlyEgp: number;
 }
 
-const DEFAULT_CALCULATOR_SLUGS = ["youtube-premium", "claude-team"];
+const DEFAULT_CALCULATOR_SLUGS = ["youtube-premium", "spotify-premium"];
 
 export function SavingsCalculator({ plans }: SavingsCalculatorProps) {
   const eligiblePlans = React.useMemo<EligibleSavingsPlan[]>(() => {

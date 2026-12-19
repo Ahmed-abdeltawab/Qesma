@@ -549,7 +549,7 @@ function AdminOrderSheetContent({
                       dirtyFieldsRef.current.fulfillmentAccount = true;
                       setFulfillmentAccount(e.target.value);
                     }}
-                    placeholder="مثال: Claude-Team-01"
+                    placeholder="مثال: YT-Family-01"
                     className="qisma-input min-h-10 bg-(--surface-pill-active) px-3 text-xs"
                   />
                 </div>

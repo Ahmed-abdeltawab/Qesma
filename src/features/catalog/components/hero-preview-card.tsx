@@ -1,17 +1,8 @@
-"use client";
-
-import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, MailCheck, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, MailCheck, ShieldCheck } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
-import { cn } from "@/lib/utils";
-
-type PreviewMode = "family" | "ai";
 
 export function HeroPreviewCard() {
-  const [mode, setMode] = React.useState<PreviewMode>("family");
-  const isFamily = mode === "family";
-
   return (
     <div className="relative w-full min-w-0">
       {/* Subtle stacked translucent glass back-plate for tactile 3D glass depth */}
@@ -37,61 +28,26 @@ export function HeroPreviewCard() {
           </span>
         </div>
 
-        {/* Track preview switcher */}
-        <div
-          role="group"
-          aria-label="تبديل معاينة الباقات"
-          className="grid grid-cols-2 gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
-        >
-          <button
-            type="button"
-            aria-pressed={isFamily}
-            onClick={() => setMode("family")}
-            className={cn(
-              "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
-              isFamily
-                ? "bg-(--surface-pill-active) font-bold text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                : "text-(--ink-muted) hover:text-(--ink-primary)"
-            )}
-          >
-            باقة عائلية (توفير)
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={!isFamily}
-            onClick={() => setMode("ai")}
-            className={cn(
-              "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-semibold transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
-              !isFamily
-                ? "bg-(--surface-pill-active) font-bold text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                : "text-(--ink-muted) hover:text-(--ink-primary)"
-            )}
-          >
-            ذكاء اصطناعي (بالجنيه)
-          </button>
-        </div>
-
         {/* Active sample plan surface */}
         <div className="qisma-glass-recessed flex flex-col gap-3.5 rounded-(--qisma-radius-md) p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <ServiceIcon iconKey={isFamily ? "youtube" : "claude"} />
+              <ServiceIcon iconKey="youtube" />
               <div className="min-w-0">
                 <p
                   dir="ltr"
                   className="m-0 truncate text-right font-[family-name:var(--font-num)] text-[1.02rem] font-bold text-(--ink-primary) [unicode-bidi:isolate]"
                 >
-                  {isFamily ? "YouTube Premium" : "Claude Team"}
+                  YouTube Premium
                 </p>
                 <p className="mt-0.5 mb-0 text-xs font-medium text-(--ink-muted)">
-                  {isFamily ? "مقعد عائلي خاص" : "مقعد Workspace رسمي"}
+                  مقعد عائلي خاص
                 </p>
               </div>
             </div>
 
             <span className="inline-flex shrink-0 items-center rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-1 text-[0.72rem] font-bold text-(--mint-ink)">
-              {isFamily ? "وفّر 115 ج.م (64%)" : "بدون فيزا دولية"}
+              وفّر 115 ج.م (64%)
             </span>
           </div>
 
@@ -101,49 +57,34 @@ export function HeroPreviewCard() {
                 dir="ltr"
                 className="font-[family-name:var(--font-num)] text-[2rem] leading-none font-bold text-(--ink-primary) tabular-nums [unicode-bidi:isolate]"
               >
-                {isFamily ? "65" : "450"}
+                65
               </span>
               <span className="text-sm font-semibold text-(--ink-secondary)">
                 ج.م
               </span>
-              <span className="text-xs text-(--ink-muted)">
-                {isFamily ? "/ شهر" : "/ إيجار 7 أيام"}
-              </span>
+              <span className="text-xs text-(--ink-muted)">/ شهر</span>
             </div>
 
-            {isFamily ? (
-              <span className="text-xs font-medium text-(--ink-muted)">
-                بدلاً من{" "}
-                <span className="font-[family-name:var(--font-num)] line-through tabular-nums">
-                  180 ج.م
-                </span>
+            <span className="text-xs font-medium text-(--ink-muted)">
+              بدلاً من{" "}
+              <span className="font-[family-name:var(--font-num)] line-through tabular-nums">
+                180 ج.م
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--qisma-accent)">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>3 أيام · أسبوع · شهري</span>
-              </span>
-            )}
+            </span>
           </div>
 
-          {/* Visual split / flexibility indicator bar */}
+          {/* Visual split indicator bar */}
           <div className="flex flex-col gap-1.5">
             <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
               <div
                 className="h-full rounded-full bg-(--accent-bright) transition-[width] duration-300 ease-(--ease-out)"
-                style={{ width: isFamily ? "36%" : "68%" }}
+                style={{ width: "36%" }}
               />
             </div>
             <div className="flex items-center justify-between text-[0.72rem] font-medium text-(--ink-muted)">
-              <span>
-                {isFamily ? "تدفع 36% فقط من السعر" : "مرونة إيجار بدون التزام شهري"}
-              </span>
+              <span>تدفع 36% فقط من السعر</span>
               <Link
-                href={
-                  isFamily
-                    ? "/checkout?plan=youtube-premium&tier=monthly"
-                    : "/checkout?plan=claude-team&tier=7d"
-                }
+                href="/checkout?plan=youtube-premium&tier=monthly"
                 className="inline-flex items-center gap-1 font-bold text-(--qisma-accent) hover:underline"
               >
                 <span>اطلب الآن</span>

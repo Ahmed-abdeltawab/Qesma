@@ -1,7 +1,5 @@
 import type { PlanTrack, TierKey } from "@/db/schema";
 
-export type CatalogTrackFilter = "all" | PlanTrack;
-
 export interface CatalogTier {
   id: string;
   tierKey: TierKey;
@@ -33,7 +31,6 @@ export interface CatalogPlan {
 export interface CatalogCounts {
   all: number;
   family: number;
-  ai: number;
 }
 
 export interface CatalogSavingsRange {
