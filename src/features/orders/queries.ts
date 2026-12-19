@@ -115,9 +115,7 @@ export async function getCheckoutPlans(): Promise<CheckoutPlanOption[]> {
     );
 
     const displayBadge =
-      row.track === "family" && savingsPercent !== null
-        ? `وفّر ${savingsPercent}%`
-        : row.badgeText;
+      savingsPercent !== null ? `وفّر ${savingsPercent}%` : row.badgeText;
 
     checkoutPlans.push({
       id: row.id,

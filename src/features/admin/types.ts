@@ -13,8 +13,6 @@ export type AdminOrderStatusFilter =
   | "in_progress"
   | "expiring_soon";
 
-export type AdminTrackFilter = "all" | PlanTrack;
-
 export interface AdminOrderListItem {
   id: string;
   orderCode: string;
@@ -93,11 +91,12 @@ export interface AdminMvpMetrics {
   confirmedRevenueEgp: number;
   confirmedMarginEgp: number;
   hasCostData: boolean;
-  trackBreakdown: {
-    family: { count: number; revenueEgp: number };
-    aiMonthly: { count: number; revenueEgp: number };
-    aiShortTerm: { count: number; revenueEgp: number };
-  };
+  planBreakdown: Array<{
+    planSlug: string;
+    planName: string;
+    count: number;
+    revenueEgp: number;
+  }>;
   renewals: {
     renewalOrdersCount: number;
     renewedCustomersCount: number;

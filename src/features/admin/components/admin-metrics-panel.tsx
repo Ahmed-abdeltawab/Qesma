@@ -9,39 +9,10 @@ interface AdminMetricsPanelProps {
 }
 
 export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
-  const trackTotal = Math.max(
+  const planTotal = Math.max(
     1,
-    metrics.trackBreakdown.family.count +
-      metrics.trackBreakdown.aiMonthly.count +
-      metrics.trackBreakdown.aiShortTerm.count
+    metrics.planBreakdown.reduce((sum, item) => sum + item.count, 0)
   );
-
-  const tracks = [
-    {
-      label: "الباقات العائلية",
-      count: metrics.trackBreakdown.family.count,
-      revenueEgp: metrics.trackBreakdown.family.revenueEgp,
-      percent: Math.round(
-        (metrics.trackBreakdown.family.count / trackTotal) * 100
-      ),
-    },
-    {
-      label: "الذكاء الاصطناعي — شهري",
-      count: metrics.trackBreakdown.aiMonthly.count,
-      revenueEgp: metrics.trackBreakdown.aiMonthly.revenueEgp,
-      percent: Math.round(
-        (metrics.trackBreakdown.aiMonthly.count / trackTotal) * 100
-      ),
-    },
-    {
-      label: "الإيجار المؤقت للـ AI (3 / 7 أيام)",
-      count: metrics.trackBreakdown.aiShortTerm.count,
-      revenueEgp: metrics.trackBreakdown.aiShortTerm.revenueEgp,
-      percent: Math.round(
-        (metrics.trackBreakdown.aiShortTerm.count / trackTotal) * 100
-      ),
-    },
-  ];
 
   const funnelSteps = [
     { label: "مشاهدة الباقة", value: metrics.funnel.planViewed },
@@ -106,15 +77,15 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         </p>
       </div>
 
-      {/* 2. Track Distribution */}
+      {/* 2. Plan Distribution */}
       <div className="qisma-glass-card flex flex-col gap-4 rounded-(--qisma-radius-lg) p-5">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="m-0 text-base font-bold text-(--ink-primary)">
-              2. توزيع الطلب بين المسارات
+              2. توزيع الطلب بين الباقات
             </h2>
             <p className="m-0 mt-0.5 text-xs text-(--ink-muted)">
-              مقارنة المسار العائلي والـ AI الشهري والإيجار المؤقت
+              توزيع الطلبات المؤكدة والإيرادات حسب الباقة العائلية
             </p>
           </div>
           <span className="inline-flex size-10 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary)">
@@ -123,29 +94,41 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         </div>
 
         <div className="flex flex-col gap-3">
-          {tracks.map((track) => (
-            <div key={track.label} className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-(--ink-primary)">
-                  {track.label}
-                </span>
-                <span
-                  dir="ltr"
-                  className="font-[family-name:var(--font-num)] font-bold text-(--ink-secondary) tabular-nums [unicode-bidi:isolate]"
-                >
-                  {track.count} طلب · {formatEgp(track.revenueEgp)} ج.م
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
+          {metrics.planBreakdown.length === 0 ? (
+            <p className="m-0 text-xs text-(--ink-muted)">
+              لا توجد طلبات مؤكدة بعد.
+            </p>
+          ) : (
+            metrics.planBreakdown.map((item) => {
+              const percent = Math.round((item.count / planTotal) * 100);
+              return (
                 <div
-                  className="h-full rounded-full bg-(--qisma-accent) transition-[width] duration-300 ease-(--ease-out)"
-                  style={{
-                    width: `${metrics.paidOrdersCount === 0 ? 0 : Math.max(track.count > 0 ? 6 : 0, track.percent)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
+                  key={item.planSlug || item.planName}
+                  className="flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-(--ink-primary)">
+                      {item.planName}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="font-[family-name:var(--font-num)] font-bold text-(--ink-secondary) tabular-nums [unicode-bidi:isolate]"
+                    >
+                      {item.count} طلب · {formatEgp(item.revenueEgp)} ج.م
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
+                    <div
+                      className="h-full rounded-full bg-(--qisma-accent) transition-[width] duration-300 ease-(--ease-out)"
+                      style={{
+                        width: `${metrics.paidOrdersCount === 0 ? 0 : Math.max(item.count > 0 ? 6 : 0, percent)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 

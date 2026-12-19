@@ -341,15 +341,6 @@ export function CheckoutExperience({
     notifyIfPriceChangedWithReceipt(nextTier.priceEgp);
   };
 
-  const handleTierChange = (nextTierKey: TierKey) => {
-    const nextTier = activePlan.tiers.find((t) => t.tierKey === nextTierKey);
-    setTierKey(nextTierKey);
-    syncUrlParams(activePlan.slug, nextTierKey);
-    if (nextTier) {
-      notifyIfPriceChangedWithReceipt(nextTier.priceEgp);
-    }
-  };
-
   const handleEmailChange = (value: string) => {
     setEmail(value);
     if (fieldErrors.customerEmail) {
@@ -548,7 +539,7 @@ export function CheckoutExperience({
     receiptFile &&
     receiptAttachedPrice !== null &&
     receiptAttachedPrice !== activeTier.priceEgp
-      ? `تنبيه: تم تغيير الباقة أو المدة وأصبح المبلغ المطلوب ${formatEgp(activeTier.priceEgp)} ج.م بدلاً من ${formatEgp(receiptAttachedPrice)} ج.م. تأكد أن الإيصال المرفق يطابق المبلغ الجديد.`
+      ? `تنبيه: تم تغيير الباقة وأصبح المبلغ المطلوب ${formatEgp(activeTier.priceEgp)} ج.م بدلاً من ${formatEgp(receiptAttachedPrice)} ج.م. تأكد أن الإيصال المرفق يطابق المبلغ الجديد.`
       : undefined;
 
   const showUnavailableNotice =
@@ -725,7 +716,6 @@ export function CheckoutExperience({
                   selectId="mobilePlanSelect"
                   hideDesktopSubmit={true}
                   onPlanChange={handlePlanChange}
-                  onTierChange={handleTierChange}
                 />
               </div>
             )}
@@ -796,7 +786,6 @@ export function CheckoutExperience({
               isSubmitting={isBusy}
               selectId="planSelect"
               onPlanChange={handlePlanChange}
-              onTierChange={handleTierChange}
             />
           </aside>
         </form>

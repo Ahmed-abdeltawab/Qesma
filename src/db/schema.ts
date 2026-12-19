@@ -14,10 +14,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const PLAN_TRACKS = ["family", "ai"] as const;
+export const PLAN_TRACKS = ["family"] as const;
 export type PlanTrack = (typeof PLAN_TRACKS)[number];
 
-export const TIER_KEYS = ["3d", "7d", "monthly"] as const;
+export const TIER_KEYS = ["monthly"] as const;
 export type TierKey = (typeof TIER_KEYS)[number];
 
 export const PAYMENT_METHODS = ["instapay", "vodafone_cash"] as const;
@@ -69,7 +69,7 @@ export const plans = pgTable(
   },
   (t) => [
     index("plans_track_active_sort_idx").on(t.track, t.isActive, t.sortOrder),
-    check("plans_track_check", sql`${t.track} IN ('family', 'ai')`),
+    check("plans_track_check", sql`${t.track} IN ('family')`),
     check(
       "plans_official_price_positive_check",
       sql`${t.officialMonthlyPriceEgp} IS NULL OR ${t.officialMonthlyPriceEgp} > 0`
@@ -105,7 +105,7 @@ export const planTiers = pgTable(
       .where(sql`${t.isDefault} = true`),
     check(
       "plan_tiers_tier_key_check",
-      sql`${t.tierKey} IN ('3d', '7d', 'monthly')`
+      sql`${t.tierKey} IN ('monthly')`
     ),
     check("plan_tiers_duration_positive_check", sql`${t.durationDays} > 0`),
     check("plan_tiers_price_positive_check", sql`${t.priceEgp} > 0`),
@@ -298,7 +298,7 @@ export const funnelEvents = pgTable(
     ),
     check(
       "funnel_events_tier_key_check",
-      sql`${t.tierKey} IS NULL OR ${t.tierKey} IN ('3d', '7d', 'monthly')`
+      sql`${t.tierKey} IS NULL OR ${t.tierKey} IN ('monthly')`
     ),
   ]
 ).enableRLS();

@@ -65,9 +65,7 @@ function mapPlanRowToCatalogPlan(row: RawPlanRow): CatalogPlan | null {
   );
 
   const displayBadge =
-    row.track === "family" && savingsPercent !== null
-      ? `وفّر ${savingsPercent}%`
-      : row.badgeText;
+    savingsPercent !== null ? `وفّر ${savingsPercent}%` : row.badgeText;
 
   return {
     id: row.id,
@@ -145,7 +143,6 @@ export async function getCatalogSummary(): Promise<CatalogSummary> {
   const allPlans = await getCatalogPlans();
 
   let familyCount = 0;
-  let aiCount = 0;
   const familySavings: number[] = [];
 
   for (const plan of allPlans) {
@@ -154,8 +151,6 @@ export async function getCatalogSummary(): Promise<CatalogSummary> {
       if (plan.savingsPercent !== null) {
         familySavings.push(plan.savingsPercent);
       }
-    } else if (plan.track === "ai") {
-      aiCount += 1;
     }
   }
 
@@ -172,7 +167,6 @@ export async function getCatalogSummary(): Promise<CatalogSummary> {
     counts: {
       all: allPlans.length,
       family: familyCount,
-      ai: aiCount,
     },
     familySavingsRange,
   };

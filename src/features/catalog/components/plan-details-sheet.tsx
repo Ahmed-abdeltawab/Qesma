@@ -5,29 +5,19 @@ import { ArrowLeft, Check } from "lucide-react";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
-import type { TierKey } from "@/db/schema";
 import type { CatalogPlan } from "../types";
 
 interface PlanDetailsSheetProps {
   plan: CatalogPlan | null;
-  selectedTierKey: TierKey | null;
-  onSelectTier: (slug: string, tierKey: TierKey) => void;
   onClose: () => void;
 }
 
-export function PlanDetailsSheet({
-  plan,
-  selectedTierKey,
-  onSelectTier,
-  onClose,
-}: PlanDetailsSheetProps) {
+export function PlanDetailsSheet({ plan, onClose }: PlanDetailsSheetProps) {
   const activeTier = plan
-    ? (plan.tiers.find((tier) => tier.tierKey === selectedTierKey) ??
+    ? (plan.tiers.find((tier) => tier.tierKey === plan.defaultTierKey) ??
       plan.tiers[0])
     : null;
 
-  const hasMultipleTiers = Boolean(plan && plan.tiers.length > 1);
   const subtitleWithBadge = plan
     ? plan.displayBadge
       ? `${plan.subtitle} · ${plan.displayBadge}`
@@ -78,34 +68,6 @@ export function PlanDetailsSheet({
     >
       {plan && activeTier && (
         <div>
-          {hasMultipleTiers && (
-            <div
-              role="group"
-              aria-label="اختر المدة"
-              className="mt-3 grid grid-flow-col auto-cols-fr gap-1 rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1"
-            >
-              {plan.tiers.map((tier) => {
-                const isPressed = tier.tierKey === activeTier.tierKey;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    aria-pressed={isPressed}
-                    onClick={() => onSelectTier(plan.slug, tier.tierKey)}
-                    className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-[0.8125rem] transition-[background-color,color,box-shadow] duration-180 ease-(--ease-out)",
-                      isPressed
-                        ? "bg-(--surface-pill-active) font-bold text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                        : "font-medium text-(--ink-muted) hover:text-(--ink-primary)"
-                    )}
-                  >
-                    {tier.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           {plan.guarantees.length > 0 && (
             <ul className="my-4 flex list-none flex-col gap-2.5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) px-4 py-3.5">
               {plan.guarantees.map((item) => (

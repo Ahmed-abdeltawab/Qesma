@@ -84,11 +84,10 @@ export function computeAdminMetrics(
   const activeCustomers = new Set<string>();
   const renewedCustomers = new Set<string>();
 
-  const trackBreakdown = {
-    family: { count: 0, revenueEgp: 0 },
-    aiMonthly: { count: 0, revenueEgp: 0 },
-    aiShortTerm: { count: 0, revenueEgp: 0 },
-  };
+  const planMap = new Map<
+    string,
+    { planSlug: string; planName: string; count: number; revenueEgp: number }
+  >();
 
   for (const item of orders) {
     if (item.status === "active") {
@@ -113,15 +112,18 @@ export function computeAdminMetrics(
         confirmedMarginEgp += item.amountEgp - item.unitCostEgp;
       }
 
-      if (item.planTrack === "family") {
-        trackBreakdown.family.count += 1;
-        trackBreakdown.family.revenueEgp += item.amountEgp;
-      } else if (item.tierKey === "monthly") {
-        trackBreakdown.aiMonthly.count += 1;
-        trackBreakdown.aiMonthly.revenueEgp += item.amountEgp;
+      const planKey = item.planSlug || item.planName;
+      const existingPlan = planMap.get(planKey);
+      if (existingPlan) {
+        existingPlan.count += 1;
+        existingPlan.revenueEgp += item.amountEgp;
       } else {
-        trackBreakdown.aiShortTerm.count += 1;
-        trackBreakdown.aiShortTerm.revenueEgp += item.amountEgp;
+        planMap.set(planKey, {
+          planSlug: item.planSlug,
+          planName: item.planName,
+          count: 1,
+          revenueEgp: item.amountEgp,
+        });
       }
     }
   }
@@ -140,13 +142,17 @@ export function computeAdminMetrics(
       ? Math.round((renewedCustomersCount / totalActiveCustomersCount) * 100)
       : 0;
 
+  const planBreakdown = Array.from(planMap.values()).sort(
+    (a, b) => b.count - a.count || b.revenueEgp - a.revenueEgp
+  );
+
   return {
     paidOrdersCount,
     costedOrdersCount,
     confirmedRevenueEgp,
     confirmedMarginEgp,
     hasCostData: costedOrdersCount > 0,
-    trackBreakdown,
+    planBreakdown,
     renewals: {
       renewalOrdersCount,
       renewedCustomersCount,

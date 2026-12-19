@@ -3,9 +3,9 @@ import { CreditCard, MailCheck, MousePointerClick } from "lucide-react";
 const HOW_IT_WORKS_STEPS = [
   {
     num: "01",
-    title: "اختر الباقة والمدة",
+    title: "اختر باقتك العائلية",
     description:
-      "تصفّح الباقات العائلية بتوفير يصل إلى 73%، أو اختر إيجار أدوات الذكاء الاصطناعي لـ 3 أيام أو أسبوع أو شهر كامل.",
+      "تصفّح أشهر الباقات العائلية بتوفير يصل إلى 73% شهرياً، واختر الباقة المناسبة لك.",
     Icon: MousePointerClick,
   },
   {
@@ -42,7 +42,7 @@ export function HowItWorksSection() {
           كيف تشترك في 3 خطوات بسيطة؟
         </h2>
         <p className="m-0 text-sm text-(--ink-muted)">
-          تجربة سريعة بدون تسجيل معقد أو حاجة لبطاقة دولية.
+          تجربة سريعة بدون تسجيل معقد وبخصوصية كاملة على حسابك الشخصي.
         </p>
       </div>
 

@@ -23,7 +23,7 @@ export function CatalogSkeleton() {
       </div>
 
       <div className="mb-6 flex items-center justify-between">
-        <Skeleton className="h-12 w-72 rounded-full" />
+        <Skeleton className="h-8 w-52 rounded-lg" />
         <Skeleton className="hidden h-9 w-64 rounded-full md:block" />
       </div>
 

@@ -1,24 +1,13 @@
 "use client";
 
 import * as React from "react";
-import {
-  Copy,
-  Inbox,
-  MessageCircle,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Copy, Inbox, MessageCircle, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type {
-  AdminOrderListItem,
-  AdminOrderStatusFilter,
-  AdminTrackFilter,
-} from "../types";
+import type { AdminOrderListItem, AdminOrderStatusFilter } from "../types";
 import {
   type OrderWhatsAppTemplateKind,
   buildOrderWhatsAppUrl,
@@ -47,15 +36,6 @@ const STATUS_FILTER_PILLS: {
   { id: "expiring_soon", label: "قرب الانتهاء" },
   { id: "rejected", label: "مرفوض" },
   { id: "cancelled", label: "ملغي" },
-];
-
-const TRACK_FILTER_PILLS: {
-  id: AdminTrackFilter;
-  label: string;
-}[] = [
-  { id: "all", label: "كل المسارات" },
-  { id: "family", label: "عائلي" },
-  { id: "ai", label: "ذكاء اصطناعي" },
 ];
 
 function formatRelativeOrDate(isoString: string, referenceNowMs: number): string {
@@ -96,7 +76,6 @@ export function AdminOrdersPanel({
   onStatusFilterChange,
   onSelectOrder,
 }: AdminOrdersPanelProps) {
-  const [trackFilter, setTrackFilter] = React.useState<AdminTrackFilter>("all");
   const [searchQuery, setSearchQuery] = React.useState("");
 
   const referenceNowMs = React.useMemo(() => {
@@ -121,10 +100,6 @@ export function AdminOrdersPanel({
         return false;
       }
 
-      if (trackFilter !== "all" && order.planTrack !== trackFilter) {
-        return false;
-      }
-
       if (!q) return true;
 
       return (
@@ -136,7 +111,7 @@ export function AdminOrdersPanel({
         (order.fulfillmentAccountLabel?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [orders, statusFilter, trackFilter, searchQuery]);
+  }, [orders, statusFilter, searchQuery]);
 
   const handleCopyEmail = async (
     event: React.MouseEvent,
@@ -188,29 +163,6 @@ export function AdminOrdersPanel({
               </button>
             )}
           </div>
-
-          <div className="flex items-center gap-1 self-start rounded-full border border-(--border-subtle) bg-(--surface-rail) p-1 md:self-auto">
-            <SlidersHorizontal
-              className="ms-2 size-3.5 text-(--ink-muted)"
-              aria-hidden="true"
-            />
-            {TRACK_FILTER_PILLS.map((pill) => (
-              <button
-                key={pill.id}
-                type="button"
-                aria-pressed={trackFilter === pill.id}
-                onClick={() => setTrackFilter(pill.id)}
-                className={cn(
-                  "min-h-9 cursor-pointer rounded-full px-3 text-xs font-semibold transition-colors",
-                  trackFilter === pill.id
-                    ? "bg-(--surface-pill-active) text-(--ink-primary) shadow-[0_1px_4px_rgba(7,38,34,0.1)]"
-                    : "text-(--ink-muted) hover:text-(--ink-primary)"
-                )}
-              >
-                {pill.label}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -259,7 +211,7 @@ export function AdminOrdersPanel({
                 <thead>
                   <tr className="border-b border-(--border-subtle) bg-(--surface-rail) text-xs font-semibold text-(--ink-muted)">
                     <th className="px-4 py-3.5 text-start">الطلب</th>
-                    <th className="px-4 py-3.5 text-start">الباقة والمدة</th>
+                    <th className="px-4 py-3.5 text-start">الباقة</th>
                     <th className="px-4 py-3.5 text-start">العميل</th>
                     <th className="px-4 py-3.5 text-start">الدفع</th>
                     <th className="px-4 py-3.5 text-start">الحالة</th>
