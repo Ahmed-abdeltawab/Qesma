@@ -7,26 +7,37 @@ import { getAccountDashboardData } from "@/features/auth/queries";
 import AccountLoading from "./loading";
 
 export const metadata: Metadata = {
-  title: "حسابي واشتراكاتي",
+  title: "حسابي",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-async function AccountLoader() {
+interface AccountPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+async function AccountLoader({ searchParams }: AccountPageProps) {
   await connection();
-  const data = await getAccountDashboardData();
+  const [resolvedParams, data] = await Promise.all([
+    searchParams,
+    getAccountDashboardData(),
+  ]);
   if (!data) {
     redirect("/login?next=%2Faccount");
   }
-  return <AccountDashboard data={data} />;
+  const tabParam =
+    typeof resolvedParams.tab === "string" ? resolvedParams.tab : undefined;
+  const initialTab = tabParam === "owner" ? "owner" : "subscriber";
+
+  return <AccountDashboard data={data} initialTab={initialTab} />;
 }
 
-export default function AccountPage() {
+export default function AccountPage({ searchParams }: AccountPageProps) {
   return (
     <React.Suspense fallback={<AccountLoading />}>
-      <AccountLoader />
+      <AccountLoader searchParams={searchParams} />
     </React.Suspense>
   );
 }

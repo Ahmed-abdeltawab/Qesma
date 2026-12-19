@@ -17,6 +17,22 @@ import {
 export const PLAN_TRACKS = ["family"] as const;
 export type PlanTrack = (typeof PLAN_TRACKS)[number];
 
+export const PLAN_CATEGORIES = [
+  "streaming",
+  "music",
+  "cloud",
+  "productivity",
+] as const;
+export type PlanCategory = (typeof PLAN_CATEGORIES)[number];
+
+export const OWNER_LISTING_STATUSES = [
+  "active",
+  "paused",
+  "full",
+  "pending_review",
+] as const;
+export type OwnerListingStatus = (typeof OWNER_LISTING_STATUSES)[number];
+
 export const TIER_KEYS = ["monthly"] as const;
 export type TierKey = (typeof TIER_KEYS)[number];
 
@@ -38,6 +54,7 @@ export const FUNNEL_EVENT_TYPES = [
   "checkout_started",
   "receipt_uploaded",
   "owner_waitlist_submitted",
+  "owner_listing_created",
   "whatsapp_clicked",
   "tracking_viewed",
 ] as const;
@@ -49,6 +66,13 @@ export const plans = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     slug: text("slug").notNull().unique(),
     track: text("track", { enum: PLAN_TRACKS }).notNull(),
+    category: text("category", { enum: PLAN_CATEGORIES })
+      .notNull()
+      .default("streaming"),
+    maxShareableSeats: integer("max_shareable_seats").notNull().default(5),
+    ownerPayoutPerSeatEgp: integer("owner_payout_per_seat_egp")
+      .notNull()
+      .default(40),
     name: text("name").notNull(),
     subtitle: text("subtitle").notNull(),
     badgeText: text("badge_text"),
@@ -69,7 +93,24 @@ export const plans = pgTable(
   },
   (t) => [
     index("plans_track_active_sort_idx").on(t.track, t.isActive, t.sortOrder),
+    index("plans_category_active_sort_idx").on(
+      t.category,
+      t.isActive,
+      t.sortOrder
+    ),
     check("plans_track_check", sql`${t.track} IN ('family')`),
+    check(
+      "plans_category_check",
+      sql`${t.category} IN ('streaming', 'music', 'cloud', 'productivity')`
+    ),
+    check(
+      "plans_max_seats_range_check",
+      sql`${t.maxShareableSeats} BETWEEN 1 AND 10`
+    ),
+    check(
+      "plans_owner_payout_positive_check",
+      sql`${t.ownerPayoutPerSeatEgp} > 0`
+    ),
     check(
       "plans_official_price_positive_check",
       sql`${t.officialMonthlyPriceEgp} IS NULL OR ${t.officialMonthlyPriceEgp} > 0`
@@ -133,6 +174,59 @@ export const userProfiles = pgTable(
   (t) => [index("user_profiles_email_idx").on(t.email)]
 ).enableRLS();
 
+export const ownerListings = pgTable(
+  "owner_listings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ownerUserId: uuid("owner_user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plans.id, { onDelete: "restrict" }),
+    ownerDisplayName: text("owner_display_name").notNull(),
+    totalSeats: integer("total_seats").notNull(),
+    occupiedSeats: integer("occupied_seats").notNull().default(0),
+    payoutMethod: text("payout_method", { enum: PAYMENT_METHODS }).notNull(),
+    payoutAccount: text("payout_account").notNull(),
+    whatsappE164: text("whatsapp_e164").notNull(),
+    notes: text("notes"),
+    status: text("status", { enum: OWNER_LISTING_STATUSES })
+      .notNull()
+      .default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("owner_listings_plan_status_idx").on(
+      t.planId,
+      t.status,
+      t.createdAt
+    ),
+    index("owner_listings_owner_user_idx").on(t.ownerUserId, t.createdAt),
+    check(
+      "owner_listings_total_seats_check",
+      sql`${t.totalSeats} BETWEEN 1 AND 10`
+    ),
+    check(
+      "owner_listings_occupied_seats_check",
+      sql`${t.occupiedSeats} >= 0 AND ${t.occupiedSeats} <= ${t.totalSeats}`
+    ),
+    check(
+      "owner_listings_payout_method_check",
+      sql`${t.payoutMethod} IN ('instapay', 'vodafone_cash')`
+    ),
+    check(
+      "owner_listings_status_check",
+      sql`${t.status} IN ('active', 'paused', 'full', 'pending_review')`
+    ),
+  ]
+).enableRLS();
+
 export const orders = pgTable(
   "orders",
   {
@@ -140,6 +234,7 @@ export const orders = pgTable(
     orderCode: text("order_code").notNull().unique(),
     trackingToken: text("tracking_token").notNull().unique(),
     userId: uuid("user_id"),
+    ownerListingId: uuid("owner_listing_id"),
     planId: uuid("plan_id").notNull(),
     planTierId: uuid("plan_tier_id").notNull(),
     renewalOfOrderId: uuid("renewal_of_order_id"),
@@ -186,9 +281,15 @@ export const orders = pgTable(
       foreignColumns: [userProfiles.id],
       name: "orders_user_id_fk",
     }).onDelete("set null"),
+    foreignKey({
+      columns: [t.ownerListingId],
+      foreignColumns: [ownerListings.id],
+      name: "orders_owner_listing_fk",
+    }).onDelete("set null"),
     index("orders_status_created_idx").on(t.status, t.createdAt),
     index("orders_customer_whatsapp_idx").on(t.customerWhatsappE164),
     index("orders_user_id_idx").on(t.userId),
+    index("orders_owner_listing_idx").on(t.ownerListingId),
     index("orders_plan_id_idx").on(t.planId),
     index("orders_plan_tier_plan_idx").on(t.planTierId, t.planId),
     index("orders_renewal_of_order_idx").on(t.renewalOfOrderId),
@@ -294,7 +395,7 @@ export const funnelEvents = pgTable(
     index("funnel_events_order_id_idx").on(t.orderId),
     check(
       "funnel_events_type_check",
-      sql`${t.eventType} IN ('plan_viewed', 'checkout_started', 'receipt_uploaded', 'owner_waitlist_submitted', 'whatsapp_clicked', 'tracking_viewed')`
+      sql`${t.eventType} IN ('plan_viewed', 'checkout_started', 'receipt_uploaded', 'owner_waitlist_submitted', 'owner_listing_created', 'whatsapp_clicked', 'tracking_viewed')`
     ),
     check(
       "funnel_events_tier_key_check",
@@ -306,6 +407,7 @@ export const funnelEvents = pgTable(
 export const plansRelations = relations(plans, ({ many }) => ({
   tiers: many(planTiers),
   orders: many(orders),
+  ownerListings: many(ownerListings),
 }));
 
 export const planTiersRelations = relations(planTiers, ({ one, many }) => ({
@@ -318,12 +420,32 @@ export const planTiersRelations = relations(planTiers, ({ one, many }) => ({
 
 export const userProfilesRelations = relations(userProfiles, ({ many }) => ({
   orders: many(orders),
+  ownerListings: many(ownerListings),
 }));
+
+export const ownerListingsRelations = relations(
+  ownerListings,
+  ({ one, many }) => ({
+    owner: one(userProfiles, {
+      fields: [ownerListings.ownerUserId],
+      references: [userProfiles.id],
+    }),
+    plan: one(plans, {
+      fields: [ownerListings.planId],
+      references: [plans.id],
+    }),
+    orders: many(orders),
+  })
+);
 
 export const ordersRelations = relations(orders, ({ one, many }) => ({
   user: one(userProfiles, {
     fields: [orders.userId],
     references: [userProfiles.id],
+  }),
+  ownerListing: one(ownerListings, {
+    fields: [orders.ownerListingId],
+    references: [ownerListings.id],
   }),
   plan: one(plans, {
     fields: [orders.planId],
@@ -370,6 +492,9 @@ export type NewPlanTierRecord = typeof planTiers.$inferInsert;
 
 export type UserProfileRecord = typeof userProfiles.$inferSelect;
 export type NewUserProfileRecord = typeof userProfiles.$inferInsert;
+
+export type OwnerListingRecord = typeof ownerListings.$inferSelect;
+export type NewOwnerListingRecord = typeof ownerListings.$inferInsert;
 
 export type OrderRecord = typeof orders.$inferSelect;
 export type NewOrderRecord = typeof orders.$inferInsert;

@@ -1,4 +1,4 @@
-import type { PlanTrack, TierKey } from "@/db/schema";
+import type { PlanCategory, PlanTrack, TierKey } from "@/db/schema";
 
 export interface CatalogTier {
   id: string;
@@ -15,6 +15,9 @@ export interface CatalogPlan {
   id: string;
   slug: string;
   track: PlanTrack;
+  category: PlanCategory;
+  maxShareableSeats: number;
+  ownerPayoutPerSeatEgp: number;
   name: string;
   subtitle: string;
   badgeText: string | null;
@@ -26,11 +29,14 @@ export interface CatalogPlan {
   sortOrder: number;
   defaultTierKey: TierKey;
   tiers: CatalogTier[];
+  activeGroupsCount?: number;
+  openSeatsCount?: number;
 }
 
 export interface CatalogCounts {
   all: number;
   family: number;
+  byCategory: Record<PlanCategory, number>;
 }
 
 export interface CatalogSavingsRange {

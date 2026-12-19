@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@/db/schema";
+import type { MyOwnerListing } from "@/features/owner-listings/types";
 
 export interface AuthUser {
   id: string;
@@ -44,4 +45,5 @@ export interface AccountOrderItem {
 export interface AccountDashboardData {
   user: AuthUser;
   orders: AccountOrderItem[];
+  ownerListings: MyOwnerListing[];
 }

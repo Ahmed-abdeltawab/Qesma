@@ -22,12 +22,19 @@ function isNoIndexSubscriberPath(pathname: string): boolean {
     AUTH_GUEST_ONLY_PATHS.has(pathname) ||
     pathname === "/reset-password" ||
     pathname === "/account" ||
-    pathname.startsWith("/account/")
+    pathname.startsWith("/account/") ||
+    pathname === "/share" ||
+    pathname.startsWith("/share/")
   );
 }
 
 function isProtectedAccountPath(pathname: string): boolean {
-  return pathname === "/account" || pathname.startsWith("/account/");
+  return (
+    pathname === "/account" ||
+    pathname.startsWith("/account/") ||
+    pathname === "/share" ||
+    pathname.startsWith("/share/")
+  );
 }
 
 function getSafeRedirectBase(requestUrl: string): string {
@@ -60,6 +67,10 @@ export const config = {
     "/admin/:path*",
     "/api/admin/:path*",
     "/",
+    "/plans",
+    "/plans/:path*",
+    "/share",
+    "/share/:path*",
     "/checkout",
     "/account/:path*",
     "/login",

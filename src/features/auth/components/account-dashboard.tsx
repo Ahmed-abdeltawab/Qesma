@@ -1,19 +1,30 @@
+"use client";
+
+import * as React from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
+  ExternalLink,
   LogOut,
   Mail,
+  Minus,
   PackageOpen,
-  Phone,
-  ShieldCheck,
-  UserCheck,
+  Pause,
+  Play,
+  Plus,
+  Users,
 } from "lucide-react";
-import { BrandLogo } from "@/components/shared/brand-logo";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-import type { OrderStatus } from "@/db/schema";
+import { toast } from "sonner";
+import { FloatingNav } from "@/components/shared/floating-nav";
+import { MobileDock } from "@/components/shared/mobile-dock";
+import { ServiceIcon } from "@/components/shared/service-icon";
+import type { OrderStatus, OwnerListingStatus } from "@/db/schema";
+import { updateOwnerListingAction } from "@/features/owner-listings/actions";
+import type { MyOwnerListing } from "@/features/owner-listings/types";
 import { formatEgp } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { logoutAction } from "../actions";
 import type { AccountDashboardData } from "../types";
 
@@ -38,8 +49,7 @@ const ORDER_STATUS_DISPLAY: Record<
   },
   active: {
     label: "نشط",
-    badgeClass:
-      "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)",
+    badgeClass: "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)",
   },
   rejected: {
     label: "مرفوض",
@@ -50,6 +60,31 @@ const ORDER_STATUS_DISPLAY: Record<
     label: "ملغي",
     badgeClass:
       "border-(--border-subtle) bg-(--surface-subtle) text-(--ink-muted)",
+  },
+};
+
+const LISTING_STATUS_DISPLAY: Record<
+  OwnerListingStatus,
+  { label: string; badgeClass: string }
+> = {
+  active: {
+    label: "نشط",
+    badgeClass: "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)",
+  },
+  paused: {
+    label: "متوقف مؤقتاً",
+    badgeClass:
+      "border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink)",
+  },
+  full: {
+    label: "مكتمل المقاعد",
+    badgeClass:
+      "border-(--status-info-border) bg-(--status-info-bg) text-(--status-info-ink)",
+  },
+  pending_review: {
+    label: "قيد المراجعة",
+    badgeClass:
+      "border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink)",
   },
 };
 
@@ -67,243 +102,486 @@ function formatArabicDate(iso: string): string {
 
 interface AccountDashboardProps {
   data: AccountDashboardData;
+  initialTab?: "subscriber" | "owner";
 }
 
-export function AccountDashboard({ data }: AccountDashboardProps) {
+export function AccountDashboard({
+  data,
+  initialTab = "subscriber",
+}: AccountDashboardProps) {
   const { user, orders } = data;
+  const [activeTab, setActiveTab] = React.useState<"subscriber" | "owner">(
+    initialTab
+  );
+  const [listings, setListings] = React.useState<MyOwnerListing[]>(
+    data.ownerListings
+  );
+  const [prevInitialTab, setPrevInitialTab] = React.useState(initialTab);
+  const [prevOwnerListings, setPrevOwnerListings] = React.useState(
+    data.ownerListings
+  );
+  const [busyListingId, setBusyListingId] = React.useState<string | null>(null);
+
+  if (prevInitialTab !== initialTab) {
+    setPrevInitialTab(initialTab);
+    setActiveTab(initialTab);
+  }
+
+  if (prevOwnerListings !== data.ownerListings) {
+    setPrevOwnerListings(data.ownerListings);
+    setListings(data.ownerListings);
+  }
+
   const activeOrdersCount = orders.filter((o) => o.status === "active").length;
+  const activeEarningsEgp = listings
+    .filter((l) => l.status !== "paused")
+    .reduce(
+      (sum, l) => sum + l.totalSeats * l.ownerPayoutPerSeatEgp,
+      0
+    );
+
+  const handleUpdateListing = async (
+    listingId: string,
+    payload: { totalSeats?: number; status?: "active" | "paused" }
+  ) => {
+    setBusyListingId(listingId);
+    try {
+      const result = await updateOwnerListingAction({
+        listingId,
+        ...payload,
+      });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setListings((prev) =>
+        prev.map((item) => (item.id === listingId ? result.listing : item))
+      );
+      toast.success("تم تحديث العرض بنجاح");
+    } catch {
+      toast.error("تعذر التحديث حالياً.");
+    } finally {
+      setBusyListingId(null);
+    }
+  };
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="pointer-events-none sticky top-0 z-30 px-3 pt-3 md:px-6 md:pt-4">
-        <header className="qisma-glass-nav pointer-events-auto mx-auto flex min-h-[60px] max-w-[1120px] items-center justify-between gap-2 rounded-[22px] px-3 py-1.5 md:min-h-16 md:rounded-full md:ps-3.5 md:pe-2.5">
-          <Link
-            href="/"
-            aria-label="قِسمة — الصفحة الرئيسية"
-            className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1"
-          >
-            <BrandLogo size="md" />
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-primary) transition-colors hover:border-(--border-strong) md:text-sm"
+      <FloatingNav
+        activeRoute="account"
+        authSlot={
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:bg-(--danger-bg) hover:text-(--danger-ink)"
             >
-              <span>تصفح الباقات</span>
-            </Link>
-
-            <ThemeToggle />
-
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:bg-(--danger-bg) hover:text-(--danger-ink) md:text-sm"
-              >
-                <LogOut className="size-3.5" aria-hidden="true" />
-                <span>خروج</span>
-              </button>
-            </form>
-          </div>
-        </header>
-      </div>
+              <LogOut className="size-3.5" aria-hidden="true" />
+              <span>خروج</span>
+            </button>
+          </form>
+        }
+      />
 
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-6 px-4 pt-6 pb-16 md:px-6 md:pt-8"
+        className="mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-5 px-4 pt-5 pb-28 md:px-6 md:pt-7 md:pb-16"
       >
+        {/* Compact Account Header */}
         <section
           aria-labelledby="account-profile-heading"
-          className="qisma-glass-featured rounded-(--qisma-radius-lg) p-5 md:p-7"
+          className="qisma-glass-featured flex flex-col gap-4 rounded-(--qisma-radius-lg) p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
         >
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <div className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)">
-                <UserCheck className="size-6" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-(--qisma-accent)">
-                    <ShieldCheck className="size-3.5" aria-hidden="true" />
-                    <span>حساب المشترك</span>
-                  </span>
-                  {user.emailConfirmed && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-0.5 text-[0.7rem] font-semibold text-(--mint-ink)">
-                      <CheckCircle2 className="size-3" aria-hidden="true" />
-                      <span>بريد موثق</span>
-                    </span>
-                  )}
-                </div>
-
-                <h1
-                  id="account-profile-heading"
-                  className="mt-1 mb-1 text-xl font-bold text-(--ink-primary)"
-                >
-                  أهلاً، {user.fullName}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-(--ink-secondary)">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Mail className="size-3.5 text-(--ink-muted)" aria-hidden="true" />
-                    <span dir="ltr" className="font-[family-name:var(--font-num)]">
-                      {user.email}
-                    </span>
-                  </span>
-
-                  {user.whatsappE164 && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Phone
-                        className="size-3.5 text-(--ink-muted)"
-                        aria-hidden="true"
-                      />
-                      <span dir="ltr" className="font-[family-name:var(--font-num)]">
-                        {user.whatsappE164}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1
+                id="account-profile-heading"
+                className="m-0 text-xl font-bold text-(--ink-primary)"
+              >
+                أهلاً، {user.fullName}
+              </h1>
+              {user.emailConfirmed && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-(--mint-border) bg-(--mint-soft) px-2 py-0.5 text-[0.7rem] font-semibold text-(--mint-ink)">
+                  <CheckCircle2 className="size-3" aria-hidden="true" />
+                  <span>موثق</span>
+                </span>
+              )}
             </div>
+            <p className="mt-1 mb-0 inline-flex items-center gap-1.5 text-xs font-medium text-(--ink-muted)">
+              <Mail className="size-3.5" aria-hidden="true" />
+              <span dir="ltr" className="font-[family-name:var(--font-num)]">
+                {user.email}
+              </span>
+            </p>
+          </div>
 
-            {/* Compact 2-Metric Mini Summary */}
-            <div className="grid grid-cols-2 gap-2.5 sm:shrink-0">
-              <div className="qisma-glass-recessed flex flex-col gap-0.5 rounded-(--qisma-radius-sm) px-4 py-2.5 text-center">
-                <span
-                  dir="ltr"
-                  className="font-[family-name:var(--font-num)] text-xl font-bold text-(--ink-primary) tabular-nums"
-                >
-                  {orders.length}
-                </span>
-                <span className="text-[0.72rem] font-medium text-(--ink-muted)">
-                  إجمالي الطلبات
-                </span>
-              </div>
-
-              <div className="qisma-glass-recessed flex flex-col gap-0.5 rounded-(--qisma-radius-sm) px-4 py-2.5 text-center">
-                <span
-                  dir="ltr"
-                  className="font-[family-name:var(--font-num)] text-xl font-bold text-(--qisma-accent) tabular-nums"
-                >
-                  {activeOrdersCount}
-                </span>
-                <span className="text-[0.72rem] font-medium text-(--ink-muted)">
-                  اشتراكات نشطة
-                </span>
-              </div>
+          <div className="grid grid-cols-3 gap-2 sm:shrink-0">
+            <div className="qisma-glass-recessed rounded-(--qisma-radius-sm) px-3 py-2 text-center">
+              <span className="block font-[family-name:var(--font-num)] text-lg font-bold text-(--ink-primary) tabular-nums">
+                {activeOrdersCount}
+              </span>
+              <span className="text-[0.68rem] font-medium text-(--ink-muted)">
+                نشط
+              </span>
+            </div>
+            <div className="qisma-glass-recessed rounded-(--qisma-radius-sm) px-3 py-2 text-center">
+              <span className="block font-[family-name:var(--font-num)] text-lg font-bold text-(--ink-primary) tabular-nums">
+                {listings.length}
+              </span>
+              <span className="text-[0.68rem] font-medium text-(--ink-muted)">
+                باقاتي
+              </span>
+            </div>
+            <div className="qisma-glass-recessed rounded-(--qisma-radius-sm) px-3 py-2 text-center">
+              <span className="block font-[family-name:var(--font-num)] text-lg font-bold text-(--qisma-accent) tabular-nums">
+                {formatEgp(activeEarningsEgp)}
+              </span>
+              <span className="text-[0.68rem] font-medium text-(--ink-muted)">
+                ج.م/شهر
+              </span>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="account-orders-heading" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2
-                id="account-orders-heading"
-                className="m-0 text-lg font-bold text-(--ink-primary)"
-              >
+        {/* Dual-Path Tabs */}
+        <div
+          role="tablist"
+          aria-label="أقسام الحساب"
+          className="qisma-glass-card grid grid-cols-2 gap-1.5 rounded-full p-1.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "subscriber"}
+            onClick={() => setActiveTab("subscriber")}
+            className={cn(
+              "min-h-11 cursor-pointer rounded-full text-sm font-bold transition-colors",
+              activeTab === "subscriber"
+                ? "bg-(--cta-bg) text-(--cta-ink)"
+                : "text-(--ink-muted) hover:text-(--ink-primary)"
+            )}
+          >
+            اشتراكاتي ({orders.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "owner"}
+            onClick={() => setActiveTab("owner")}
+            className={cn(
+              "min-h-11 cursor-pointer rounded-full text-sm font-bold transition-colors",
+              activeTab === "owner"
+                ? "bg-(--cta-bg) text-(--cta-ink)"
+                : "text-(--ink-muted) hover:text-(--ink-primary)"
+            )}
+          >
+            باقاتي كمُالك ({listings.length})
+          </button>
+        </div>
+
+        {/* Subscriber Tab */}
+        {activeTab === "subscriber" && (
+          <section aria-label="اشتراكاتي" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="m-0 text-base font-bold text-(--ink-primary)">
                 طلباتي واشتراكاتي
               </h2>
-              <p className="mt-0.5 mb-0 text-xs text-(--ink-muted)">
-                تظهر هنا الطلبات المسجلة بحسابك أو المرتبطة ببريدك الإلكتروني الموثق.
-              </p>
-            </div>
-            <Link
-              href="/#catalog"
-              className="qisma-btn-primary min-h-11 px-4 text-xs font-bold no-underline"
-            >
-              <span>اشتراك جديد</span>
-            </Link>
-          </div>
-
-          {orders.length === 0 ? (
-            <div className="qisma-glass-card flex flex-col items-center gap-3 rounded-(--qisma-radius-lg) p-8 text-center">
-              <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-muted)">
-                <PackageOpen className="size-6" aria-hidden="true" />
-              </span>
-              <h3 className="m-0 text-base font-bold text-(--ink-primary)">
-                لا توجد طلبات مسجلة حتى الآن
-              </h3>
-              <p className="m-0 max-w-[380px] text-sm text-(--ink-muted)">
-                اختر الباقة المناسبة لك وادفع بسهولة عبر إنستاباي أو فودافون كاش
-                بدون مشاركة كلمة مرور.
-              </p>
               <Link
-                href="/#catalog"
-                className="qisma-btn-primary mt-1 min-h-11 px-6 text-sm font-bold no-underline"
+                href="/plans"
+                className="qisma-btn-primary min-h-10 px-4 text-xs font-bold no-underline"
               >
-                <span>تصفح الباقات</span>
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <Plus className="size-3.5" aria-hidden="true" />
+                <span>اشتراك جديد</span>
               </Link>
             </div>
-          ) : (
-            <div className="grid gap-3">
-              {orders.map((order) => {
-                const statusInfo = ORDER_STATUS_DISPLAY[order.status];
-                return (
-                  <article
-                    key={order.id}
-                    className="qisma-glass-card qisma-glass-card-hover flex flex-col gap-3 rounded-(--qisma-radius-md) p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
-                  >
-                    <div className="flex flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
+
+            {orders.length === 0 ? (
+              <div className="qisma-glass-card flex flex-col items-center gap-3 rounded-(--qisma-radius-lg) p-8 text-center">
+                <PackageOpen
+                  className="size-8 text-(--ink-muted)"
+                  aria-hidden="true"
+                />
+                <p className="m-0 text-sm font-bold text-(--ink-primary)">
+                  لا توجد اشتراكات حتى الآن
+                </p>
+                <Link
+                  href="/plans"
+                  className="qisma-btn-primary min-h-11 px-6 text-sm font-bold no-underline"
+                >
+                  <span>تصفح الباقات</span>
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            ) : (
+              <div className="grid gap-3">
+                {orders.map((order) => {
+                  const statusInfo = ORDER_STATUS_DISPLAY[order.status];
+                  return (
+                    <article
+                      key={order.id}
+                      className="qisma-glass-card qisma-glass-card-hover flex flex-col gap-3 rounded-(--qisma-radius-md) p-4 sm:flex-row sm:items-center sm:justify-between md:p-5"
+                    >
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            dir="ltr"
+                            className="rounded-md border border-(--border-subtle) bg-(--surface-subtle) px-2 py-0.5 font-[family-name:var(--font-num)] text-xs font-bold text-(--ink-primary)"
+                          >
+                            {order.orderCode}
+                          </span>
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                              statusInfo.badgeClass
+                            )}
+                          >
+                            {statusInfo.label}
+                          </span>
+                        </div>
+
+                        <h3 className="m-0 text-base font-bold text-(--ink-primary)">
+                          {order.planNameSnapshot}
+                        </h3>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--ink-muted)">
+                          <span>{formatArabicDate(order.createdAt)}</span>
+                          {order.expiresAt && (
+                            <span className="inline-flex items-center gap-1 text-(--mint-ink)">
+                              <CalendarClock className="size-3.5" aria-hidden="true" />
+                              <span>ينتهي {formatArabicDate(order.expiresAt)}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                         <span
                           dir="ltr"
-                          className="rounded-md border border-(--border-subtle) bg-(--surface-subtle) px-2 py-0.5 font-[family-name:var(--font-num)] text-xs font-bold text-(--ink-primary)"
+                          className="font-[family-name:var(--font-num)] text-lg font-bold text-(--ink-primary) tabular-nums"
                         >
-                          {order.orderCode}
+                          {formatEgp(order.amountEgp)} ج.م
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusInfo.badgeClass}`}
+
+                        <Link
+                          href={`/track/${encodeURIComponent(order.trackingToken)}`}
+                          className="qisma-btn-ghost min-h-9 px-3.5 text-xs font-bold no-underline"
                         >
-                          <span
-                            aria-hidden="true"
-                            className="size-1.5 rounded-full bg-current"
-                          />
-                          <span>{statusInfo.label}</span>
-                        </span>
+                          <span>تتبع</span>
+                          <ArrowLeft className="size-3.5" aria-hidden="true" />
+                        </Link>
                       </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
-                      <h3 className="m-0 text-base font-bold text-(--ink-primary)">
-                        {order.planNameSnapshot}
-                        <span className="ms-2 text-xs font-medium text-(--ink-muted)">
-                          ({order.tierLabelSnapshot})
-                        </span>
-                      </h3>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--ink-muted)">
-                        <span>تاريخ الطلب: {formatArabicDate(order.createdAt)}</span>
-                        {order.expiresAt && (
-                          <span className="inline-flex items-center gap-1 text-(--mint-ink)">
-                            <CalendarClock
-                              className="size-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              ينتهي في: {formatArabicDate(order.expiresAt)}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
-                      <div
-                        dir="ltr"
-                        className="font-[family-name:var(--font-num)] text-lg font-bold text-(--ink-primary) tabular-nums"
-                      >
-                        {formatEgp(order.amountEgp)}{" "}
-                        <span className="text-xs font-semibold text-(--ink-muted)">
-                          ج.م
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+        {/* Owner Tab */}
+        {activeTab === "owner" && (
+          <section aria-label="باقاتي كمُالك" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="m-0 text-base font-bold text-(--ink-primary)">
+                المجموعات التي أشاركها
+              </h2>
+              <Link
+                href="/share"
+                className="qisma-btn-primary min-h-10 px-4 text-xs font-bold no-underline"
+              >
+                <Plus className="size-3.5" aria-hidden="true" />
+                <span>شارك باقة</span>
+              </Link>
             </div>
-          )}
-        </section>
+
+            {listings.length === 0 ? (
+              <div className="qisma-glass-card flex flex-col items-center gap-3 rounded-(--qisma-radius-lg) p-8 text-center">
+                <Users className="size-8 text-(--ink-muted)" aria-hidden="true" />
+                <p className="m-0 text-sm font-bold text-(--ink-primary)">
+                  لم تشارك أي باقة بعد
+                </p>
+                <Link
+                  href="/share"
+                  className="qisma-btn-primary min-h-11 px-6 text-sm font-bold no-underline"
+                >
+                  <span>شارك باقتك واكسب</span>
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            ) : (
+              <div className="grid gap-3">
+                {listings.map((listing) => {
+                  const statusMeta = LISTING_STATUS_DISPLAY[listing.status];
+                  const isBusy = busyListingId === listing.id;
+                  const canDecrease =
+                    listing.totalSeats > Math.max(1, listing.occupiedSeats);
+                  const canIncrease =
+                    listing.totalSeats < listing.maxShareableSeats;
+                  const occupancyPercent = Math.round(
+                    (listing.occupiedSeats / Math.max(1, listing.totalSeats)) *
+                      100
+                  );
+
+                  return (
+                    <article
+                      key={listing.id}
+                      className="qisma-glass-card flex flex-col gap-4 rounded-(--qisma-radius-md) p-4 md:p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <ServiceIcon iconKey={listing.planIconKey} />
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3
+                                dir="ltr"
+                                className="m-0 text-right font-[family-name:var(--font-num)] text-base font-bold text-(--ink-primary) [unicode-bidi:isolate]"
+                              >
+                                {listing.planName}
+                              </h3>
+                              <span
+                                className={cn(
+                                  "rounded-full border px-2.5 py-0.5 text-[0.7rem] font-bold",
+                                  statusMeta.badgeClass
+                                )}
+                              >
+                                {statusMeta.label}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 mb-0 text-xs text-(--ink-muted)">
+                              {listing.payoutMethod === "instapay"
+                                ? "InstaPay"
+                                : "فودافون كاش"}
+                              : <span dir="ltr">{listing.payoutAccount}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-end">
+                          <span
+                            dir="ltr"
+                            className="font-[family-name:var(--font-num)] text-lg font-bold text-(--qisma-accent) tabular-nums"
+                          >
+                            {formatEgp(
+                              listing.totalSeats * listing.ownerPayoutPerSeatEgp
+                            )}{" "}
+                            ج.م
+                          </span>
+                          <span className="block text-[0.7rem] text-(--ink-muted)">
+                            شهرياً متوقع
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Seat Occupancy Bar */}
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <span className="text-(--ink-secondary)">
+                            المقاعد المشغولة: {listing.occupiedSeats} /{" "}
+                            {listing.totalSeats}
+                          </span>
+                          <span className="text-(--mint-ink)">
+                            متاح {listing.availableSeats}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
+                          <div
+                            className="h-full rounded-full bg-(--qisma-accent) transition-all duration-300"
+                            style={{ width: `${occupancyPercent}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Quick Controls */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--border-subtle) pt-3">
+                        <div className="flex items-center gap-1.5">
+                          <span className="me-1 text-xs font-medium text-(--ink-muted)">
+                            المقاعد:
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isBusy || !canDecrease}
+                            aria-label="تقليل عدد المقاعد"
+                            onClick={() =>
+                              void handleUpdateListing(listing.id, {
+                                totalSeats: listing.totalSeats - 1,
+                              })
+                            }
+                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Minus className="size-3.5" />
+                          </button>
+                          <span className="min-w-6 text-center font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) tabular-nums">
+                            {listing.totalSeats}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isBusy || !canIncrease}
+                            aria-label="زيادة عدد المقاعد"
+                            onClick={() =>
+                              void handleUpdateListing(listing.id, {
+                                totalSeats: listing.totalSeats + 1,
+                              })
+                            }
+                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Plus className="size-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={
+                              isBusy || listing.status === "pending_review"
+                            }
+                            title={
+                              listing.status === "pending_review"
+                                ? "العرض قيد المراجعة"
+                                : undefined
+                            }
+                            onClick={() =>
+                              void handleUpdateListing(listing.id, {
+                                status:
+                                  listing.status === "paused"
+                                    ? "active"
+                                    : "paused",
+                              })
+                            }
+                            className="qisma-btn-ghost min-h-9 px-3 text-xs font-bold disabled:opacity-50"
+                          >
+                            {listing.status === "paused" ? (
+                              <>
+                                <Play className="size-3.5" />
+                                <span>تفعيل</span>
+                              </>
+                            ) : listing.status === "pending_review" ? (
+                              <span>قيد المراجعة</span>
+                            ) : (
+                              <>
+                                <Pause className="size-3.5" />
+                                <span>إيقاف مؤقت</span>
+                              </>
+                            )}
+                          </button>
+
+                          <Link
+                            href={`/plans/${encodeURIComponent(listing.planSlug)}`}
+                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-xs font-bold text-(--ink-secondary) no-underline hover:text-(--qisma-accent)"
+                          >
+                            <ExternalLink className="size-3.5" aria-hidden="true" />
+                            <span>عرض</span>
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </main>
+
+      <MobileDock activeRoute="account" />
     </div>
   );
 }

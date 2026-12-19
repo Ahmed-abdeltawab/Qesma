@@ -2,7 +2,13 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db";
-import { planTiers, plans, type PlanTrack, type TierKey } from "@/db/schema";
+import {
+  planTiers,
+  plans,
+  type PlanCategory,
+  type PlanTrack,
+  type TierKey,
+} from "@/db/schema";
 import { computeSavingsPercent } from "@/lib/formatters";
 import { planSlugSchema, tierKeySchema } from "./schemas";
 import type {
@@ -29,6 +35,9 @@ interface RawPlanRow {
   id: string;
   slug: string;
   track: PlanTrack;
+  category: PlanCategory;
+  maxShareableSeats: number;
+  ownerPayoutPerSeatEgp: number;
   name: string;
   subtitle: string;
   badgeText: string | null;
@@ -71,6 +80,9 @@ function mapPlanRowToCatalogPlan(row: RawPlanRow): CatalogPlan | null {
     id: row.id,
     slug: row.slug,
     track: row.track,
+    category: row.category,
+    maxShareableSeats: row.maxShareableSeats,
+    ownerPayoutPerSeatEgp: row.ownerPayoutPerSeatEgp,
     name: row.name,
     subtitle: row.subtitle,
     badgeText: row.badgeText,
@@ -89,6 +101,9 @@ const PLAN_PUBLIC_COLUMNS = {
   id: true,
   slug: true,
   track: true,
+  category: true,
+  maxShareableSeats: true,
+  ownerPayoutPerSeatEgp: true,
   name: true,
   subtitle: true,
   badgeText: true,
@@ -144,10 +159,17 @@ export async function getCatalogSummary(): Promise<CatalogSummary> {
 
   let familyCount = 0;
   const familySavings: number[] = [];
+  const byCategory: Record<PlanCategory, number> = {
+    streaming: 0,
+    music: 0,
+    cloud: 0,
+    productivity: 0,
+  };
 
   for (const plan of allPlans) {
     if (plan.track === "family") {
       familyCount += 1;
+      byCategory[plan.category] = (byCategory[plan.category] ?? 0) + 1;
       if (plan.savingsPercent !== null) {
         familySavings.push(plan.savingsPercent);
       }
@@ -167,6 +189,7 @@ export async function getCatalogSummary(): Promise<CatalogSummary> {
     counts: {
       all: allPlans.length,
       family: familyCount,
+      byCategory,
     },
     familySavingsRange,
   };

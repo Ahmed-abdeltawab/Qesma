@@ -1,7 +1,9 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { SiteFooter } from "@/components/shared/site-footer";
+import { getAuthUser } from "@/features/auth/session";
 import { CheckoutExperience } from "@/features/orders/components/checkout-experience";
 import { CheckoutNav } from "@/features/orders/components/checkout-nav";
 import { CheckoutSkeleton } from "@/features/orders/components/checkout-skeleton";
@@ -9,11 +11,12 @@ import {
   getCheckoutPlans,
   getPublicPaymentConfig,
 } from "@/features/orders/queries";
+import { getActiveOwnerListingForCheckout } from "@/features/owner-listings/queries";
 
 export const metadata: Metadata = {
   title: "إتمام الاشتراك والدفع المحلي",
   description:
-    "أكمل اشتراكك في 3 خطوات بسيطة عبر إنستاباي أو فودافون كاش واستلم دعوتك الرسمية على إيميلك الشخصي بدون كلمة مرور.",
+    "أكمل اشتراكك عبر إنستاباي أو فودافون كاش واستلم دعوتك الرسمية على إيميلك الشخصي بدون كلمة مرور.",
 };
 
 interface CheckoutPageProps {
@@ -28,14 +31,21 @@ function getSingleParam(
   return undefined;
 }
 
+function toLocalPhone(e164: string | null): string {
+  if (!e164) return "";
+  return e164.startsWith("+20") ? `0${e164.slice(3)}` : e164;
+}
+
 async function CheckoutLoader({
   searchParams,
 }: {
   searchParams: CheckoutPageProps["searchParams"];
 }) {
-  const [resolvedParams, plans] = await Promise.all([
+  await connection();
+  const [resolvedParams, plans, authUser] = await Promise.all([
     searchParams,
     getCheckoutPlans(),
+    getAuthUser().catch(() => null),
   ]);
   const paymentConfig = getPublicPaymentConfig();
 
@@ -45,11 +55,7 @@ async function CheckoutLoader({
         <h1 className="m-0 text-xl font-bold text-(--ink-primary)">
           لا توجد باقات متاحة حالياً
         </h1>
-        <p className="m-0 text-sm text-(--ink-secondary)">
-          نعمل على تحديث الباقات المتوفرة. يمكنك العودة للصفحة الرئيسية والمحاولة
-          لاحقاً.
-        </p>
-        <Link href="/" className="qisma-btn-primary px-6">
+        <Link href="/plans" className="qisma-btn-primary px-6 no-underline">
           <span>العودة للباقات</span>
         </Link>
       </div>
@@ -58,6 +64,7 @@ async function CheckoutLoader({
 
   const requestedSlug = getSingleParam(resolvedParams.plan)?.trim();
   const requestedTier = getSingleParam(resolvedParams.tier)?.trim();
+  const requestedListingId = getSingleParam(resolvedParams.listing)?.trim();
 
   const matchedPlan = requestedSlug
     ? plans.find((plan) => plan.slug === requestedSlug)
@@ -75,11 +82,28 @@ async function CheckoutLoader({
     ) ??
     initialPlan.tiers[0];
 
+  const resolvedListing = requestedListingId
+    ? await getActiveOwnerListingForCheckout(
+        requestedListingId,
+        initialPlan.id
+      ).catch(() => null)
+    : null;
+
   return (
     <CheckoutExperience
       plans={plans}
       initialPlanSlug={initialPlan.slug}
       initialTierKey={initialTier.tierKey}
+      initialEmail={authUser?.email ?? ""}
+      initialPhone={toLocalPhone(authUser?.whatsappE164 ?? null)}
+      selectedListing={
+        resolvedListing
+          ? {
+              id: resolvedListing.id,
+              ownerFirstName: resolvedListing.ownerFirstName,
+            }
+          : null
+      }
       requestedPlanUnavailable={requestedPlanUnavailable}
       paymentConfig={paymentConfig}
     />

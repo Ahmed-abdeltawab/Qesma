@@ -1,16 +1,19 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   type OrderStatus,
+  type OwnerListingStatus,
   orderStatusEvents,
   orders,
+  ownerListings,
   ownerWaitlist,
 } from "@/db/schema";
 import { getAdminOrderDetail } from "./queries";
 import {
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
+  toggleOwnerListingStatusSchema,
   toggleWaitlistContactedSchema,
   transitionOrderStatusSchema,
   updateOrderMetadataSchema,
@@ -137,6 +140,45 @@ export async function transitionAdminOrderStatus(
       );
     }
 
+    // Release or re-reserve seat on linked owner listing when order crosses held/unheld boundary
+    const wasSeatHeld =
+      current.status !== "rejected" && current.status !== "cancelled";
+    const willHoldSeat =
+      input.toStatus !== "rejected" && input.toStatus !== "cancelled";
+    if (current.ownerListingId && wasSeatHeld && !willHoldSeat) {
+      await tx
+        .update(ownerListings)
+        .set({
+          occupiedSeats: sql`GREATEST(${ownerListings.occupiedSeats} - 1, 0)`,
+          status: sql<OwnerListingStatus>`CASE WHEN ${ownerListings.status} = 'full' AND GREATEST(${ownerListings.occupiedSeats} - 1, 0) < ${ownerListings.totalSeats} THEN 'active' ELSE ${ownerListings.status} END`,
+          updatedAt: sql`now()`,
+        })
+        .where(eq(ownerListings.id, current.ownerListingId));
+    } else if (current.ownerListingId && !wasSeatHeld && willHoldSeat) {
+      const [reacquired] = await tx
+        .update(ownerListings)
+        .set({
+          occupiedSeats: sql`${ownerListings.occupiedSeats} + 1`,
+          status: sql<OwnerListingStatus>`CASE WHEN ${ownerListings.status} = 'active' AND ${ownerListings.occupiedSeats} + 1 >= ${ownerListings.totalSeats} THEN 'full' ELSE ${ownerListings.status} END`,
+          updatedAt: sql`now()`,
+        })
+        .where(
+          and(
+            eq(ownerListings.id, current.ownerListingId),
+            lt(ownerListings.occupiedSeats, ownerListings.totalSeats)
+          )
+        )
+        .returning({ id: ownerListings.id });
+
+      if (!reacquired) {
+        throw new AdminServiceError(
+          409,
+          "LISTING_FULL_OR_UNAVAILABLE",
+          "لا يمكن إعادة فتح الطلب لأن مقاعد مجموعة المالك اكتملت بالفعل أو لم تعد متاحة."
+        );
+      }
+    }
+
     const eventNote =
       input.eventNote ||
       (input.toStatus === "rejected" && input.rejectionReason
@@ -244,4 +286,32 @@ export async function setOwnerWaitlistContacted(
     id: row.id,
     contactedAt: row.contactedAt ? row.contactedAt.toISOString() : null,
   };
+}
+
+export async function setAdminOwnerListingStatus(
+  id: string,
+  status: "active" | "paused"
+): Promise<{ id: string; status: "active" | "paused" | "full" | "pending_review" }> {
+  const parsed = toggleOwnerListingStatusSchema.safeParse({ id, status });
+  if (!parsed.success) {
+    throw new AdminServiceError(400, "VALIDATION_ERROR", "معرّف العرض غير صالح.");
+  }
+
+  const db = getDb();
+  const nextStatusExpr =
+    parsed.data.status === "paused"
+      ? sql<OwnerListingStatus>`'paused'`
+      : sql<OwnerListingStatus>`CASE WHEN ${ownerListings.occupiedSeats} >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`;
+
+  const [updated] = await db
+    .update(ownerListings)
+    .set({ status: nextStatusExpr, updatedAt: sql`now()` })
+    .where(eq(ownerListings.id, parsed.data.id))
+    .returning({ id: ownerListings.id, status: ownerListings.status });
+
+  if (!updated) {
+    throw new AdminServiceError(404, "LISTING_NOT_FOUND", "العرض غير موجود.");
+  }
+
+  return updated;
 }

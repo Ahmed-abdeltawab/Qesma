@@ -1,16 +1,27 @@
 "use client";
 
 import * as React from "react";
-import { Check, MessageCircle, Users } from "lucide-react";
+import { Check, MessageCircle, Pause, Play, Users } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { toggleWaitlistContactedAction } from "../actions";
-import type { AdminWaitlistItem } from "../types";
-import { buildWaitlistWhatsAppUrl } from "../whatsapp-templates";
+import {
+  toggleOwnerListingStatusAction,
+  toggleWaitlistContactedAction,
+} from "../actions";
+import type { AdminOwnerListingItem, AdminWaitlistItem } from "../types";
+import {
+  buildOwnerListingWhatsAppUrl,
+  buildWaitlistWhatsAppUrl,
+} from "../whatsapp-templates";
 
 interface AdminWaitlistPanelProps {
+  ownerListings: AdminOwnerListingItem[];
   items: AdminWaitlistItem[];
   onUpdated: (id: string, contactedAt: string | null) => void;
+  onListingStatusUpdated: (
+    id: string,
+    status: AdminOwnerListingItem["status"]
+  ) => void;
 }
 
 function formatDateArabic(iso: string): string {
@@ -31,10 +42,35 @@ function formatArabicSeats(count: number): string {
 }
 
 export function AdminWaitlistPanel({
+  ownerListings,
   items,
   onUpdated,
+  onListingStatusUpdated,
 }: AdminWaitlistPanelProps) {
   const [busyId, setBusyId] = React.useState<string | null>(null);
+
+  const handleToggleListingStatus = async (listing: AdminOwnerListingItem) => {
+    setBusyId(listing.id);
+    try {
+      const shouldActivate =
+        listing.status === "paused" || listing.status === "pending_review";
+      const nextStatus = shouldActivate ? "active" : "paused";
+      const result = await toggleOwnerListingStatusAction({
+        id: listing.id,
+        status: nextStatus,
+      });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      onListingStatusUpdated(result.id, result.status);
+      toast.success(
+        nextStatus === "active" ? "تم تفعيل العرض" : "تم إيقاف العرض مؤقتاً"
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleToggleContacted = async (item: AdminWaitlistItem) => {
     setBusyId(item.id);
@@ -61,18 +97,18 @@ export function AdminWaitlistPanel({
     }
   };
 
-  if (items.length === 0) {
+  if (ownerListings.length === 0 && items.length === 0) {
     return (
-      <section aria-label="قائمة انتظار الملاك">
+      <section aria-label="عروض الملاك">
         <div className="qisma-glass-card flex flex-col items-center gap-2 rounded-(--qisma-radius-lg) px-6 py-12 text-center">
           <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-muted)">
             <Users className="size-6" aria-hidden="true" />
           </span>
           <h2 className="m-0 text-base font-bold text-(--ink-primary)">
-            لا توجد تسجيلات في قائمة المُلاك بعد
+            لا توجد عروض مُلاك بعد
           </h2>
           <p className="m-0 text-sm text-(--ink-muted)">
-            ستظهر هنا بيانات أصحاب الباقات المسجلين عبر نموذج «شارك باقتك واكسب».
+            ستظهر هنا الباقات المنشورة عبر صفحة «شارك باقتك».
           </p>
         </div>
       </section>
@@ -80,10 +116,109 @@ export function AdminWaitlistPanel({
   }
 
   return (
-    <section
-      aria-label="قائمة انتظار الملاك"
-      className="flex flex-col gap-3"
-    >
+    <section aria-label="عروض وقائمة انتظار الملاك" className="flex flex-col gap-5">
+      {ownerListings.length > 0 && (
+        <div className="flex flex-col gap-2.5">
+          <h2 className="m-0 text-sm font-bold text-(--ink-primary)">
+            عروض المُلاك النشطة ({ownerListings.length})
+          </h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {ownerListings.map((listing) => {
+              const isPaused = listing.status === "paused";
+              const isPendingReview = listing.status === "pending_review";
+              const canActivate = isPaused || isPendingReview;
+              const isBusy = busyId === listing.id;
+              return (
+                <article
+                  key={listing.id}
+                  className="qisma-glass-card flex flex-col gap-3 rounded-(--qisma-radius-md) p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="m-0 text-sm font-bold text-(--ink-primary)">
+                        {listing.ownerDisplayName} ·{" "}
+                        <span
+                          dir="ltr"
+                          className="font-[family-name:var(--font-num)]"
+                        >
+                          {listing.planName}
+                        </span>
+                      </h3>
+                      <p className="m-0 mt-0.5 text-xs text-(--ink-muted)">
+                        {listing.occupiedSeats} / {listing.totalSeats} مقاعد ·{" "}
+                        {listing.payoutMethod === "instapay"
+                          ? "InstaPay"
+                          : "فودافون كاش"}
+                        : <span dir="ltr">{listing.payoutAccount}</span>
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full border px-2.5 py-0.5 text-[0.7rem] font-bold",
+                        isPaused || isPendingReview
+                          ? "border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink)"
+                          : listing.status === "full"
+                            ? "border-(--status-info-border) bg-(--status-info-bg) text-(--status-info-ink)"
+                            : "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                      )}
+                    >
+                      {isPaused
+                        ? "متوقف"
+                        : isPendingReview
+                          ? "قيد المراجعة"
+                          : listing.status === "full"
+                            ? "مكتمل"
+                            : "نشط"}
+                    </span>
+                  </div>
+
+                  {listing.notes && (
+                    <p className="m-0 text-xs text-(--ink-secondary)">
+                      {listing.notes}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2 border-t border-(--border-subtle) pt-2.5">
+                    <a
+                      href={buildOwnerListingWhatsAppUrl(listing)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 text-xs font-bold text-(--mint-ink) no-underline"
+                    >
+                      <MessageCircle className="size-3.5" aria-hidden="true" />
+                      <span>واتساب</span>
+                    </a>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handleToggleListingStatus(listing)}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary) disabled:opacity-50"
+                    >
+                      {canActivate ? (
+                        <>
+                          <Play className="size-3.5" />
+                          <span>تفعيل</span>
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="size-3.5" />
+                          <span>إيقاف</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h2 className="m-0 text-sm font-bold text-(--ink-muted)">
+            تسجيلات قائمة الانتظار السابقة ({items.length})
+          </h2>
       <div className="qisma-glass-card hidden overflow-hidden rounded-(--qisma-radius-lg) md:block">
         <table className="w-full border-collapse text-start text-sm">
           <thead>
@@ -243,6 +378,8 @@ export function AdminWaitlistPanel({
           );
         })}
       </div>
+        </div>
+      )}
     </section>
   );
 }
