@@ -16,14 +16,12 @@ import {
 import {
   adminLoginSchema,
   type ToggleOwnerListingStatusInput,
-  type ToggleWaitlistContactedInput,
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
 } from "./schemas";
 import {
   AdminServiceError,
   setAdminOwnerListingStatus,
-  setOwnerWaitlistContacted,
   transitionAdminOrderStatus,
   updateAdminOrderMetadata,
 } from "./service";
@@ -114,30 +112,6 @@ export async function updateOrderMetadataAction(
     return {
       ok: false,
       error: "تعذر حفظ بيانات التشغيل. يرجى المحاولة مجدداً.",
-    };
-  }
-}
-
-export type AdminWaitlistActionResult =
-  | { ok: true; id: string; contactedAt: string | null }
-  | { ok: false; error: string };
-
-export async function toggleWaitlistContactedAction(
-  input: ToggleWaitlistContactedInput
-): Promise<AdminWaitlistActionResult> {
-  try {
-    await assertAdminSession();
-    const result = await setOwnerWaitlistContacted(input.id, input.contacted);
-    revalidatePath("/admin");
-    return { ok: true, id: result.id, contactedAt: result.contactedAt };
-  } catch (err) {
-    if (err instanceof AdminAuthError || err instanceof AdminServiceError) {
-      return { ok: false, error: err.message };
-    }
-    console.error("toggleWaitlistContactedAction failed:", err);
-    return {
-      ok: false,
-      error: "تعذر تحديث حالة التواصل. يرجى المحاولة مجدداً.",
     };
   }
 }

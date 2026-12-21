@@ -137,10 +137,10 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="m-0 text-base font-bold text-(--ink-primary)">
-              3. التجديد وجاهزية المُلاك
+              3. التجديد والاحتفاظ
             </h2>
             <p className="m-0 mt-0.5 text-xs text-(--ink-muted)">
-              معدل التجديد وطلبات مشاركة الباقات
+              معدل تجديد المشتركين شهرياً
             </p>
           </div>
           <span className="inline-flex size-10 items-center justify-center rounded-2xl border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary)">
@@ -148,37 +148,21 @@ export function AdminMetricsPanel({ metrics }: AdminMetricsPanelProps) {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
-            <span className="text-xs text-(--ink-muted)">نسبة التجديد</span>
-            <p
-              dir="ltr"
-              className="m-0 mt-1 font-[family-name:var(--font-num)] text-2xl font-bold text-(--ink-primary) tabular-nums"
-            >
-              {metrics.renewals.renewalRatePercent}%
-            </p>
-            <span className="text-[0.72rem] text-(--ink-muted)">
-              {metrics.renewals.renewedCustomersCount} من أصل{" "}
-              {metrics.renewals.totalActiveCustomersCount} عميل
-              {metrics.renewals.renewalOrdersCount > 0
-                ? ` · ${metrics.renewals.renewalOrdersCount} طلب تجديد`
-                : ""}
-            </span>
-          </div>
-
-          <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
-            <span className="text-xs text-(--ink-muted)">قائمة المُلاك</span>
-            <p
-              dir="ltr"
-              className="m-0 mt-1 font-[family-name:var(--font-num)] text-2xl font-bold text-(--ink-primary) tabular-nums"
-            >
-              {metrics.waitlist.totalLeads}
-            </p>
-            <span className="text-[0.72rem] text-(--ink-muted)">
-              {metrics.waitlist.totalAvailableSeats} مقعد ·{" "}
-              {metrics.waitlist.uncontactedLeads} بانتظار التواصل
-            </span>
-          </div>
+        <div className="qisma-glass-recessed rounded-(--qisma-radius-md) p-3.5">
+          <span className="text-xs text-(--ink-muted)">نسبة التجديد</span>
+          <p
+            dir="ltr"
+            className="m-0 mt-1 font-[family-name:var(--font-num)] text-2xl font-bold text-(--ink-primary) tabular-nums"
+          >
+            {metrics.renewals.renewalRatePercent}%
+          </p>
+          <span className="text-[0.72rem] text-(--ink-muted)">
+            {metrics.renewals.renewedCustomersCount} من أصل{" "}
+            {metrics.renewals.totalActiveCustomersCount} عميل
+            {metrics.renewals.renewalOrdersCount > 0
+              ? ` · ${metrics.renewals.renewalOrdersCount} طلب تجديد`
+              : ""}
+          </span>
         </div>
       </div>
 

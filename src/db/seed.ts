@@ -75,60 +75,6 @@ const SEED_PLANS: SeedPlan[] = [
     sortOrder: 1,
     tiers: monthlyTier(65),
   },
-  {
-    slug: "shahid-vip",
-    track: "family",
-    category: "streaming",
-    maxShareableSeats: 3,
-    ownerPayoutPerSeatEgp: 60,
-    name: "Shahid VIP",
-    subtitle: "ملف مشاهدة مستقل",
-    badgeText: null,
-    iconKey: "shahid",
-    officialMonthlyPriceEgp: 200,
-    guarantees: [
-      "مشاهدة عالية الدقة بدون إعلانات",
-      "تفعيل سريع ودعم عبر واتساب",
-    ],
-    sortOrder: 2,
-    tiers: monthlyTier(75),
-  },
-  {
-    slug: "netflix",
-    track: "family",
-    category: "streaming",
-    maxShareableSeats: 3,
-    ownerPayoutPerSeatEgp: 90,
-    name: "Netflix Premium",
-    subtitle: "ملف خاص بجودة 4K",
-    badgeText: null,
-    iconKey: "netflix",
-    officialMonthlyPriceEgp: 340,
-    guarantees: [
-      "ملف مشاهدة خاص بك برمز PIN",
-      "دفع محلي شهري بدون بطاقة دولية",
-    ],
-    sortOrder: 3,
-    tiers: monthlyTier(110),
-  },
-  {
-    slug: "disney-plus",
-    track: "family",
-    category: "streaming",
-    maxShareableSeats: 3,
-    ownerPayoutPerSeatEgp: 48,
-    name: "Disney+",
-    subtitle: "ملف مستقل بدقة 4K",
-    badgeText: null,
-    iconKey: "disney",
-    officialMonthlyPriceEgp: 190,
-    guarantees: [
-      "ملف شخصي منفصل عن باقي المشتركين",
-      "دفع شهري مرن بالجنيه المصري",
-    ],
-    sortOrder: 4,
-    tiers: monthlyTier(60),
-  },
 
   // Music — موسيقى
   {
@@ -146,7 +92,7 @@ const SEED_PLANS: SeedPlan[] = [
       "دعوة رسمية لحسابك الشخصي",
       "قوائمك الموسيقية منفصلة تماماً",
     ],
-    sortOrder: 5,
+    sortOrder: 2,
     tiers: monthlyTier(55),
   },
   {
@@ -164,7 +110,7 @@ const SEED_PLANS: SeedPlan[] = [
       "انضمام عبر حساب Apple الشخصي",
       "خصوصية كاملة بدون كلمة مرور",
     ],
-    sortOrder: 6,
+    sortOrder: 3,
     tiers: monthlyTier(50),
   },
   {
@@ -182,7 +128,7 @@ const SEED_PLANS: SeedPlan[] = [
       "حساب ومكتبة أغاني منفصلة تماماً",
       "تفعيل سريع بدعوة عائلية رسمية",
     ],
-    sortOrder: 7,
+    sortOrder: 4,
     tiers: monthlyTier(45),
   },
 
@@ -202,7 +148,7 @@ const SEED_PLANS: SeedPlan[] = [
       "ملفاتك وصورك معزولة بخصوصية كاملة",
       "دعوة Google Family الرسمية",
     ],
-    sortOrder: 8,
+    sortOrder: 5,
     tiers: monthlyTier(95),
   },
   {
@@ -220,7 +166,7 @@ const SEED_PLANS: SeedPlan[] = [
       "بياناتك وصورك خاصة بحسابك فقط",
       "دعوة رسمية عبر Apple Family",
     ],
-    sortOrder: 9,
+    sortOrder: 6,
     tiers: monthlyTier(100),
   },
 
@@ -240,7 +186,7 @@ const SEED_PLANS: SeedPlan[] = [
       "دعوة رسمية على إيميلك الشخصي",
       "1TB مساحة خاصة منفصلة تماماً",
     ],
-    sortOrder: 10,
+    sortOrder: 7,
     tiers: monthlyTier(85),
   },
   {
@@ -258,7 +204,7 @@ const SEED_PLANS: SeedPlan[] = [
       "4 خدمات Apple في باقة واحدة",
       "انضمام رسمي بحسابك الشخصي",
     ],
-    sortOrder: 11,
+    sortOrder: 8,
     tiers: monthlyTier(130),
   },
   {
@@ -276,7 +222,7 @@ const SEED_PLANS: SeedPlan[] = [
       "تقدّمك ونقاطك على حسابك الشخصي",
       "قلوب غير محدودة بدون إعلانات",
     ],
-    sortOrder: 12,
+    sortOrder: 9,
     tiers: monthlyTier(55),
   },
 ];

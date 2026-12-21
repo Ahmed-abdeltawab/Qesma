@@ -1,23 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Copy, Inbox, MessageCircle, Search, X } from "lucide-react";
+import { Copy, Inbox, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { AdminOrderListItem, AdminOrderStatusFilter } from "../types";
-import {
-  type OrderWhatsAppTemplateKind,
-  buildOrderWhatsAppUrl,
-} from "../whatsapp-templates";
 import { AdminStatusBadge } from "./admin-status-badge";
 
 interface AdminOrdersPanelProps {
   orders: AdminOrderListItem[];
   fetchedAt: string;
-  siteUrl: string;
   statusFilter: AdminOrderStatusFilter;
   onStatusFilterChange: (filter: AdminOrderStatusFilter) => void;
   onSelectOrder: (orderId: string) => void;
@@ -55,23 +50,9 @@ function formatRelativeOrDate(isoString: string, referenceNowMs: number): string
   }).format(date);
 }
 
-function resolveQuickWhatsAppKind(
-  order: AdminOrderListItem
-): OrderWhatsAppTemplateKind {
-  if (order.status === "invite_sent") return "invite_sent";
-  if (order.status === "active") {
-    return order.isExpiringSoon || order.isExpired
-      ? "renewal_reminder"
-      : "active";
-  }
-  if (order.status === "rejected") return "rejected";
-  return "general";
-}
-
 export function AdminOrdersPanel({
   orders,
   fetchedAt,
-  siteUrl,
   statusFilter,
   onStatusFilterChange,
   onSelectOrder,
@@ -220,12 +201,6 @@ export function AdminOrdersPanel({
                 </thead>
                 <tbody className="divide-y divide-(--border-subtle)">
                   {filteredOrders.map((order) => {
-                    const waUrl = buildOrderWhatsAppUrl(
-                      resolveQuickWhatsAppKind(order),
-                      order,
-                      siteUrl
-                    );
-
                     return (
                       <tr
                         key={order.id}
@@ -341,16 +316,6 @@ export function AdminOrdersPanel({
                             className="inline-flex items-center gap-1.5"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <a
-                              href={waUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="مراسلة العميل عبر واتساب"
-                              aria-label={`واتساب ${order.orderCode}`}
-                              className="inline-flex size-9 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) text-(--mint-ink) transition-colors hover:border-(--qisma-accent)"
-                            >
-                              <MessageCircle className="size-4" aria-hidden="true" />
-                            </a>
                             <button
                               type="button"
                               onClick={() => onSelectOrder(order.id)}
@@ -371,12 +336,6 @@ export function AdminOrdersPanel({
           {/* Mobile Cards */}
           <div className="flex flex-col gap-3 md:hidden">
             {filteredOrders.map((order) => {
-              const waUrl = buildOrderWhatsAppUrl(
-                resolveQuickWhatsAppKind(order),
-                order,
-                siteUrl
-              );
-
               return (
                 <div
                   key={order.id}
@@ -457,16 +416,6 @@ export function AdminOrdersPanel({
                     >
                       عرض الإيصال والتنفيذ
                     </button>
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="مراسلة العميل عبر واتساب"
-                      aria-label={`واتساب ${order.orderCode}`}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
-                    >
-                      <MessageCircle className="size-4" aria-hidden="true" />
-                    </a>
                     <button
                       type="button"
                       onClick={(e) => handleCopyEmail(e, order.customerEmail)}

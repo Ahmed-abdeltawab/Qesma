@@ -6,7 +6,7 @@ import type {
   TierKey,
 } from "@/db/schema";
 
-export type AdminTab = "orders" | "waitlist" | "metrics";
+export type AdminTab = "orders" | "listings" | "metrics";
 
 export type AdminOrderStatusFilter =
   | "all"
@@ -93,16 +93,6 @@ export interface AdminOwnerListingItem {
   createdAt: string;
 }
 
-export interface AdminWaitlistItem {
-  id: string;
-  serviceName: string;
-  availableSeats: number;
-  whatsappE164: string;
-  notes: string | null;
-  contactedAt: string | null;
-  createdAt: string;
-}
-
 export interface AdminMvpMetrics {
   paidOrdersCount: number;
   costedOrdersCount: number;
@@ -126,14 +116,8 @@ export interface AdminMvpMetrics {
     checkoutStarted: number;
     receiptUploaded: number;
     activeOrders: number;
-    ownerWaitlistSubmitted: number;
     whatsappClicked: number;
     trackingViewed: number;
-  };
-  waitlist: {
-    totalLeads: number;
-    uncontactedLeads: number;
-    totalAvailableSeats: number;
   };
 }
 
@@ -141,7 +125,6 @@ export interface AdminDashboardPayload {
   orders: AdminOrderListItem[];
   kpi: AdminOrdersKpi;
   ownerListings: AdminOwnerListingItem[];
-  waitlist: AdminWaitlistItem[];
   metrics: AdminMvpMetrics;
   siteUrl: string;
   fetchedAt: string;

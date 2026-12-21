@@ -7,14 +7,12 @@ import {
   orderStatusEvents,
   orders,
   ownerListings,
-  ownerWaitlist,
 } from "@/db/schema";
 import { getAdminOrderDetail } from "./queries";
 import {
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
   toggleOwnerListingStatusSchema,
-  toggleWaitlistContactedSchema,
   transitionOrderStatusSchema,
   updateOrderMetadataSchema,
 } from "./schemas";
@@ -250,42 +248,6 @@ export async function updateAdminOrderMetadata(
     throw new AdminServiceError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
   }
   return detail;
-}
-
-export async function setOwnerWaitlistContacted(
-  id: string,
-  contacted: boolean
-): Promise<{ id: string; contactedAt: string | null }> {
-  const parsed = toggleWaitlistContactedSchema.safeParse({ id, contacted });
-  if (!parsed.success) {
-    throw new AdminServiceError(400, "VALIDATION_ERROR", "معرّف السجل غير صالح.");
-  }
-
-  const db = getDb();
-  const nextContactedAt = parsed.data.contacted ? new Date() : null;
-
-  const updated = await db
-    .update(ownerWaitlist)
-    .set({ contactedAt: nextContactedAt })
-    .where(eq(ownerWaitlist.id, parsed.data.id))
-    .returning({
-      id: ownerWaitlist.id,
-      contactedAt: ownerWaitlist.contactedAt,
-    });
-
-  const row = updated[0];
-  if (!row) {
-    throw new AdminServiceError(
-      404,
-      "WAITLIST_NOT_FOUND",
-      "السجل المطلوب غير موجود."
-    );
-  }
-
-  return {
-    id: row.id,
-    contactedAt: row.contactedAt ? row.contactedAt.toISOString() : null,
-  };
 }
 
 export async function setAdminOwnerListingStatus(

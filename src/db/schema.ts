@@ -53,7 +53,6 @@ export const FUNNEL_EVENT_TYPES = [
   "plan_viewed",
   "checkout_started",
   "receipt_uploaded",
-  "owner_waitlist_submitted",
   "owner_listing_created",
   "whatsapp_clicked",
   "tracking_viewed",
@@ -351,28 +350,6 @@ export const orderStatusEvents = pgTable(
   ]
 ).enableRLS();
 
-export const ownerWaitlist = pgTable(
-  "owner_waitlist",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    serviceName: text("service_name").notNull(),
-    availableSeats: integer("available_seats").notNull(),
-    whatsappE164: text("whatsapp_e164").notNull(),
-    notes: text("notes"),
-    contactedAt: timestamp("contacted_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (t) => [
-    index("owner_waitlist_created_idx").on(t.createdAt),
-    check(
-      "owner_waitlist_seats_range_check",
-      sql`${t.availableSeats} BETWEEN 1 AND 5`
-    ),
-  ]
-).enableRLS();
-
 export const funnelEvents = pgTable(
   "funnel_events",
   {
@@ -395,7 +372,7 @@ export const funnelEvents = pgTable(
     index("funnel_events_order_id_idx").on(t.orderId),
     check(
       "funnel_events_type_check",
-      sql`${t.eventType} IN ('plan_viewed', 'checkout_started', 'receipt_uploaded', 'owner_waitlist_submitted', 'owner_listing_created', 'whatsapp_clicked', 'tracking_viewed')`
+      sql`${t.eventType} IN ('plan_viewed', 'checkout_started', 'receipt_uploaded', 'owner_listing_created', 'whatsapp_clicked', 'tracking_viewed')`
     ),
     check(
       "funnel_events_tier_key_check",
@@ -501,9 +478,6 @@ export type NewOrderRecord = typeof orders.$inferInsert;
 
 export type OrderStatusEventRecord = typeof orderStatusEvents.$inferSelect;
 export type NewOrderStatusEventRecord = typeof orderStatusEvents.$inferInsert;
-
-export type OwnerWaitlistRecord = typeof ownerWaitlist.$inferSelect;
-export type NewOwnerWaitlistRecord = typeof ownerWaitlist.$inferInsert;
 
 export type FunnelEventRecord = typeof funnelEvents.$inferSelect;
 export type NewFunnelEventRecord = typeof funnelEvents.$inferInsert;

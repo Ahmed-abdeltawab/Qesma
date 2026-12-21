@@ -3,7 +3,6 @@ import type {
   AdminMvpMetrics,
   AdminOrderListItem,
   AdminOrdersKpi,
-  AdminWaitlistItem,
 } from "./types";
 
 const CONFIRMED_STATUSES = new Set<OrderStatus>([
@@ -68,10 +67,9 @@ export function computeAdminKpi(orders: AdminOrderListItem[]): AdminOrdersKpi {
   };
 }
 
-/** Computes the 4 MVP validation metrics from orders, waitlist leads, and funnel counts. */
+/** Computes MVP validation metrics from orders and funnel counts. */
 export function computeAdminMetrics(
   orders: AdminOrderListItem[],
-  waitlist: AdminWaitlistItem[],
   funnelEvents: Omit<AdminMvpMetrics["funnel"], "activeOrders">
 ): AdminMvpMetrics {
   let paidOrdersCount = 0;
@@ -128,13 +126,6 @@ export function computeAdminMetrics(
     }
   }
 
-  let uncontactedLeads = 0;
-  let totalAvailableSeats = 0;
-  for (const lead of waitlist) {
-    if (!lead.contactedAt) uncontactedLeads += 1;
-    totalAvailableSeats += lead.availableSeats;
-  }
-
   const totalActiveCustomersCount = activeCustomers.size;
   const renewedCustomersCount = renewedCustomers.size;
   const renewalRatePercent =
@@ -164,14 +155,8 @@ export function computeAdminMetrics(
       checkoutStarted: funnelEvents.checkoutStarted,
       receiptUploaded: funnelEvents.receiptUploaded,
       activeOrders: activeOrdersTotal,
-      ownerWaitlistSubmitted: funnelEvents.ownerWaitlistSubmitted,
       whatsappClicked: funnelEvents.whatsappClicked,
       trackingViewed: funnelEvents.trackingViewed,
-    },
-    waitlist: {
-      totalLeads: waitlist.length,
-      uncontactedLeads,
-      totalAvailableSeats,
     },
   };
 }

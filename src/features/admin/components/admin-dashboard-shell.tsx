@@ -12,17 +12,17 @@ import type {
   AdminTab,
 } from "../types";
 import { AdminKpiStrip } from "./admin-kpi-strip";
+import { AdminListingsPanel } from "./admin-listings-panel";
 import { AdminMetricsPanel } from "./admin-metrics-panel";
 import { AdminNav } from "./admin-nav";
 import { AdminOrderSheet } from "./admin-order-sheet";
 import { AdminOrdersPanel } from "./admin-orders-panel";
-import { AdminWaitlistPanel } from "./admin-waitlist-panel";
 
 interface AdminDashboardShellProps {
   initialData: AdminDashboardPayload;
 }
 
-const VALID_TABS: AdminTab[] = ["orders", "waitlist", "metrics"];
+const VALID_TABS: AdminTab[] = ["orders", "listings", "metrics"];
 const VALID_STATUS_FILTERS: AdminOrderStatusFilter[] = [
   "all",
   "pending_review",
@@ -110,9 +110,6 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
   const [orderOverrides, setOrderOverrides] = React.useState<
     Record<string, { fetchedAt: string; item: AdminOrderListItem }>
   >({});
-  const [waitlistOverrides, setWaitlistOverrides] = React.useState<
-    Record<string, { fetchedAt: string; contactedAt: string | null }>
-  >({});
   const [listingStatusOverrides, setListingStatusOverrides] = React.useState<
     Record<string, { fetchedAt: string; status: AdminOwnerListingItem["status"] }>
   >({});
@@ -137,17 +134,6 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
           : item;
       }),
     [initialData.orders, initialData.fetchedAt, orderOverrides]
-  );
-
-  const waitlist = React.useMemo(
-    () =>
-      initialData.waitlist.map((item) => {
-        const override = waitlistOverrides[item.id];
-        return override && override.fetchedAt === initialData.fetchedAt
-          ? { ...item, contactedAt: override.contactedAt }
-          : item;
-      }),
-    [initialData.waitlist, initialData.fetchedAt, waitlistOverrides]
   );
 
   const queryKey = React.useSyncExternalStore(
@@ -223,16 +209,6 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
     });
   };
 
-  const handleWaitlistUpdated = (id: string, contactedAt: string | null) => {
-    setWaitlistOverrides((prev) => ({
-      ...prev,
-      [id]: { fetchedAt: initialData.fetchedAt, contactedAt },
-    }));
-    startTransition(() => {
-      router.refresh();
-    });
-  };
-
   const handleListingStatusUpdated = (
     id: string,
     status: AdminOwnerListingItem["status"]
@@ -248,13 +224,14 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
 
   const kpi = React.useMemo(() => computeAdminKpi(orders), [orders]);
   const metrics = React.useMemo(
-    () => computeAdminMetrics(orders, waitlist, initialData.metrics.funnel),
-    [orders, waitlist, initialData.metrics.funnel]
+    () => computeAdminMetrics(orders, initialData.metrics.funnel),
+    [orders, initialData.metrics.funnel]
   );
 
   const pendingCount = kpi.pendingReviewCount;
-
-  const uncontactedWaitlistCount = metrics.waitlist.uncontactedLeads;
+  const pendingListingsCount = ownerListings.filter(
+    (l) => l.status === "pending_review"
+  ).length;
 
   return (
     <>
@@ -262,7 +239,7 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         pendingCount={pendingCount}
-        uncontactedWaitlistCount={uncontactedWaitlistCount}
+        pendingListingsCount={pendingListingsCount}
         isRefreshing={isPendingRefresh}
         onRefresh={handleRefresh}
       />
@@ -276,14 +253,14 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
             <h1 className="m-0 text-xl font-bold text-(--ink-primary) md:text-2xl">
               {activeTab === "orders"
                 ? "إدارة الطلبات"
-                : activeTab === "waitlist"
+                : activeTab === "listings"
                   ? "عروض المُلاك"
                   : "ملخص مؤشرات الـ MVP"}
             </h1>
             <p className="m-0 mt-1 text-sm text-(--ink-muted)">
               {activeTab === "orders"
                 ? "راجع إيصالات التحويل، أرسل الدعوات، وتابع الاشتراكات النشطة."
-                : activeTab === "waitlist"
+                : activeTab === "listings"
                   ? "تابع عروض الباقات العائلية المنشورة من المُلاك وحالة المقاعد."
                   : "متابعة حية لأداء الباقات، التجديد، ومسار التحويل."}
             </p>
@@ -300,7 +277,6 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
             <AdminOrdersPanel
               orders={orders}
               fetchedAt={initialData.fetchedAt}
-              siteUrl={initialData.siteUrl}
               statusFilter={statusFilter}
               onStatusFilterChange={handleStatusFilterChange}
               onSelectOrder={(orderId) => setSelectedOrderId(orderId)}
@@ -308,11 +284,9 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
           </>
         )}
 
-        {activeTab === "waitlist" && (
-          <AdminWaitlistPanel
+        {activeTab === "listings" && (
+          <AdminListingsPanel
             ownerListings={ownerListings}
-            items={waitlist}
-            onUpdated={handleWaitlistUpdated}
             onListingStatusUpdated={handleListingStatusUpdated}
           />
         )}

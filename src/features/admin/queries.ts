@@ -8,7 +8,6 @@ import {
   orderStatusEvents,
   orders,
   ownerListings,
-  ownerWaitlist,
   plans,
 } from "@/db/schema";
 import { getSiteUrl } from "@/lib/env";
@@ -22,7 +21,6 @@ import type {
   AdminOrderDetail,
   AdminOrderListItem,
   AdminOwnerListingItem,
-  AdminWaitlistItem,
 } from "./types";
 
 const EXPIRING_SOON_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -66,7 +64,7 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
   const db = getDb();
   const now = new Date();
 
-  const [orderRows, ownerListingRows, waitlistRows, funnelCounts] =
+  const [orderRows, ownerListingRows, funnelCounts] =
     await Promise.all([
       db.query.orders.findMany({
         orderBy: [desc(orders.createdAt)],
@@ -105,9 +103,6 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
         .innerJoin(plans, eq(ownerListings.planId, plans.id))
         .orderBy(desc(ownerListings.createdAt))
         .catch(() => []),
-      db.query.ownerWaitlist.findMany({
-        orderBy: [desc(ownerWaitlist.createdAt)],
-      }),
       db
         .select({
           eventType: funnelEvents.eventType,
@@ -179,26 +174,15 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
     })
   );
 
-  const mappedWaitlist: AdminWaitlistItem[] = waitlistRows.map((row) => ({
-    id: row.id,
-    serviceName: row.serviceName,
-    availableSeats: row.availableSeats,
-    whatsappE164: row.whatsappE164,
-    notes: row.notes,
-    contactedAt: toIso(row.contactedAt),
-    createdAt: row.createdAt.toISOString(),
-  }));
-
   const funnelMap = new Map<FunnelEventType, number>();
   for (const row of funnelCounts) {
     funnelMap.set(row.eventType, Number(row.count) || 0);
   }
 
-  const metrics = computeAdminMetrics(mappedOrders, mappedWaitlist, {
+  const metrics = computeAdminMetrics(mappedOrders, {
     planViewed: funnelMap.get("plan_viewed") ?? 0,
     checkoutStarted: funnelMap.get("checkout_started") ?? 0,
     receiptUploaded: funnelMap.get("receipt_uploaded") ?? 0,
-    ownerWaitlistSubmitted: funnelMap.get("owner_waitlist_submitted") ?? 0,
     whatsappClicked: funnelMap.get("whatsapp_clicked") ?? 0,
     trackingViewed: funnelMap.get("tracking_viewed") ?? 0,
   });
@@ -207,7 +191,6 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
     orders: mappedOrders,
     kpi,
     ownerListings: mappedOwnerListings,
-    waitlist: mappedWaitlist,
     metrics,
     siteUrl: getSiteUrl(),
     fetchedAt: now.toISOString(),

@@ -9,9 +9,7 @@ interface ServiceIconProps {
 
 export function ServiceIcon({ iconKey, className }: ServiceIconProps) {
   const uid = React.useId().replace(/:/g, "");
-  const shahidGradId = `shahidGrad-${uid}`;
   const appleMusicGradId = `appleMusicGrad-${uid}`;
-  const disneyGradId = `disneyGrad-${uid}`;
   const anghamiGradId = `anghamiGrad-${uid}`;
   const icloudGradId = `icloudGrad-${uid}`;
 
@@ -72,91 +70,6 @@ export function ServiceIcon({ iconKey, className }: ServiceIconProps) {
           <path
             d="M7.2 7.55a2.1 2.1 0 0 1 2.97.27l1.33 1.6v3.78l-4.03-2.69a2.1 2.1 0 0 1-.27-2.96Z"
             fill="#FBBC05"
-          />
-        </svg>
-      );
-      break;
-
-    case "shahid":
-      glyph = (
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient
-              id={shahidGradId}
-              x1="2"
-              y1="20"
-              x2="22"
-              y2="4"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#00D492" />
-              <stop offset="55%" stopColor="#00B5D8" />
-              <stop offset="100%" stopColor="#0088FF" />
-            </linearGradient>
-          </defs>
-          <rect
-            x="2.5"
-            y="2.5"
-            width="19"
-            height="19"
-            rx="5.5"
-            fill={`url(#${shahidGradId})`}
-          />
-          <path
-            d="M9.6 8.3c0-.72.78-1.16 1.4-.79l6.3 3.7a.91.91 0 0 1 0 1.58l-6.3 3.7a.91.91 0 0 1-1.4-.79V8.3Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-      );
-      break;
-
-    case "netflix":
-      glyph = (
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#141414" />
-          <path d="M7.5 5.5h2.6v13H7.5z" fill="#B20710" />
-          <path d="M13.9 5.5h2.6v13h-2.6z" fill="#B20710" />
-          <path d="M7.5 5.5h2.8l6.2 13h-2.8z" fill="#E50914" />
-        </svg>
-      );
-      break;
-
-    case "disney":
-      glyph = (
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient
-              id={disneyGradId}
-              x1="2"
-              y1="22"
-              x2="22"
-              y2="2"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#0C1C5C" />
-              <stop offset="100%" stopColor="#1B5EA8" />
-            </linearGradient>
-          </defs>
-          <rect
-            x="2.5"
-            y="2.5"
-            width="19"
-            height="19"
-            rx="5.5"
-            fill={`url(#${disneyGradId})`}
-          />
-          <path
-            d="M6.2 12.2c2.2-3.4 7.7-4.7 11.4-2.1"
-            fill="none"
-            stroke="#59C3FF"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-          />
-          <path
-            d="M12.2 10.6v6.2M9.2 13.7h6"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-            strokeLinecap="round"
           />
         </svg>
       );

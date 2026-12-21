@@ -43,6 +43,13 @@
       "when": 1797697666183,
       "tag": "0005_purple_devos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797838466198,
+      "tag": "0006_previous_the_liberteens",
+      "breakpoints": true
     }
   ]
 }

@@ -9,7 +9,6 @@ import {
   Copy,
   Expand,
   ExternalLink,
-  MessageCircle,
   RefreshCw,
   Save,
   X,
@@ -32,10 +31,6 @@ import {
   computeDefaultExpiresAt,
 } from "../status-transitions";
 import type { AdminOrderDetail, AdminOrderListItem } from "../types";
-import {
-  type OrderWhatsAppTemplateKind,
-  buildOrderWhatsAppUrl,
-} from "../whatsapp-templates";
 import { AdminStatusBadge } from "./admin-status-badge";
 
 interface AdminOrderSheetProps {
@@ -295,41 +290,6 @@ function AdminOrderSheetContent({
 
   const isTerminalClosed =
     activeOrder.status === "rejected" || activeOrder.status === "cancelled";
-
-  const whatsappTemplates: {
-    kind: OrderWhatsAppTemplateKind;
-    label: string;
-    show: boolean;
-  }[] = [
-    {
-      kind: "invite_sent",
-      label: "إشعار إرسال الدعوة",
-      show:
-        activeOrder.status === "payment_verified" ||
-        activeOrder.status === "invite_sent" ||
-        activeOrder.status === "pending_review",
-    },
-    {
-      kind: "active",
-      label: "تأكيد التفعيل",
-      show: activeOrder.status === "active",
-    },
-    {
-      kind: "renewal_reminder",
-      label: "تذكير بالتجديد",
-      show: activeOrder.status === "active",
-    },
-    {
-      kind: "rejected",
-      label: "توضيح سبب الرفض",
-      show: activeOrder.status === "rejected",
-    },
-    {
-      kind: "general",
-      label: "رسالة سريعة",
-      show: true,
-    },
-  ];
 
   return (
     <>
@@ -709,33 +669,6 @@ function AdminOrderSheetContent({
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* WhatsApp Templates */}
-            <div className="flex flex-col gap-2.5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-4">
-              <span className="text-xs font-bold text-(--ink-primary)">
-                إشعار سريع عبر واتساب (wa.me)
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {whatsappTemplates
-                  .filter((tpl) => tpl.show)
-                  .map((tpl) => (
-                    <a
-                      key={tpl.kind}
-                      href={buildOrderWhatsAppUrl(
-                        tpl.kind,
-                        activeOrder,
-                        siteUrl
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3.5 text-xs font-bold text-(--mint-ink) transition-colors hover:border-(--qisma-accent)"
-                    >
-                      <MessageCircle className="size-3.5" aria-hidden="true" />
-                      <span>{tpl.label}</span>
-                    </a>
-                  ))}
-              </div>
             </div>
 
             {/* Status Audit Timeline */}

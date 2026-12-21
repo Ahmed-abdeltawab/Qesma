@@ -13,7 +13,7 @@ interface AdminNavProps {
   activeTab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   pendingCount: number;
-  uncontactedWaitlistCount: number;
+  pendingListingsCount: number;
   isRefreshing: boolean;
   onRefresh: () => void;
 }
@@ -22,7 +22,7 @@ export function AdminNav({
   activeTab,
   onTabChange,
   pendingCount,
-  uncontactedWaitlistCount,
+  pendingListingsCount,
   isRefreshing,
   onRefresh,
 }: AdminNavProps) {
@@ -48,9 +48,9 @@ export function AdminNav({
       icon: <ClipboardList className="size-4" aria-hidden="true" />,
     },
     {
-      id: "waitlist",
+      id: "listings",
       label: "عروض المُلاك",
-      badge: uncontactedWaitlistCount > 0 ? uncontactedWaitlistCount : undefined,
+      badge: pendingListingsCount > 0 ? pendingListingsCount : undefined,
       icon: <Users className="size-4" aria-hidden="true" />,
     },
     {

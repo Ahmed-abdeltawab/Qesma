@@ -77,11 +77,6 @@ export const updateOrderMetadataSchema = z.object({
   expiresAt: optionalIsoDateString,
 });
 
-export const toggleWaitlistContactedSchema = z.object({
-  id: z.string().uuid("معرّف السجل غير صالح."),
-  contacted: z.boolean(),
-});
-
 export const toggleOwnerListingStatusSchema = z.object({
   id: z.string().uuid("معرّف العرض غير صالح."),
   status: z.enum(["active", "paused"]),
@@ -92,9 +87,6 @@ export type TransitionOrderStatusInput = z.input<
 >;
 export type UpdateOrderMetadataInput = z.input<
   typeof updateOrderMetadataSchema
->;
-export type ToggleWaitlistContactedInput = z.input<
-  typeof toggleWaitlistContactedSchema
 >;
 export type ToggleOwnerListingStatusInput = z.input<
   typeof toggleOwnerListingStatusSchema

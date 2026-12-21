@@ -10,8 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Scope & MVP Boundaries
 
-- **Authoritative MVP Spec:** Follow `qisma-mvp.md` for all MVP deliverables and priorities.
-- **No Deferred V2 Features:** Do **not** build features explicitly deferred to V2 in `qisma-mvp.md` (P2P owner flow, escrow wallet/payouts, Smart KYC, automated 24-hour disputes, Paymob/Fawry integrations, WhatsApp Business API / automated OTP, or encrypted password vaults).
+- **Authoritative MVP Spec:** Follow `docs/mvp-21-12-2026.md` for all MVP deliverables and priorities (P2P Escrow, Invite-Based Family Plans only, Google OAuth, 30-day Escrow with dual Auto-Cancel/Auto-Confirm timers, manual KYC on first withdrawal, manual InstaPay/e-wallet receipt verification).
+- **Operational Timer Rules (Auto-Cancel + Auto-Confirm):**
+  - `PAID_WAITING_INVITE`: 24-hour Owner SLA; auto-cancels and refunds subscriber if owner does not send invite.
+  - `INVITE_SENT`: 48-hour confirmation window; auto-confirms to `ACTIVE` and starts the 30-day Escrow timer if subscriber neither confirms nor disputes.
+  - `ACTIVE`: 30 days; releases funds from `PENDING` to `AVAILABLE` in owner's wallet.
+  - `DISPUTED`: freezes Escrow timer pending owner response (24h) and admin resolution.
+- **Auth Rule:** Google OAuth only. Keep account email separate from invite email (pre-filled with Google email in checkout, editable for `@icloud.com` / `@outlook.com`).
+- **No Deferred V2 Features:** Do **not** build features explicitly deferred to V2 in `docs/mvp-21-12-2026.md` (password-based plans like Netflix/Shahid, encrypted password vaults, temporary AI rentals, WhatsApp Business API / automated OTP, automated payouts, crowdfunding, or auto-replacement).
 
 ## Git Workflow, Branching & PR Rules
 
@@ -39,8 +45,8 @@ src/
 │   ├── catalog/             # Subscription catalog & pricing display
 │   ├── orders/              # Checkout flow, manual payment details, receipt upload
 │   ├── tracking/            # Order tracking & subscriber subscriptions view
-│   ├── admin/               # Admin Concierge dashboard & order status management
-│   ├── owner-waitlist/      # Owner supply smoke-test waitlist ("شارك باقتك واكسب")
+│   ├── admin/               # Admin dashboard (orders, owner listings review, disputes, KYC & withdrawals)
+│   ├── owner-listings/      # Owner family plan listings ("شارك باقتك واكسب")
 │   └── analytics/           # Basic funnel event tracking
 ├── components/
 │   ├── ui/                  # shadcn/ui primitives

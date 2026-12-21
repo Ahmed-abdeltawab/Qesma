@@ -101,7 +101,7 @@ export function MarketplaceHome({ catalog }: MarketplaceHomeProps) {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن YouTube, Spotify, Netflix..."
+              placeholder="ابحث عن YouTube, Spotify, Microsoft 365..."
               aria-label="ابحث عن باقة عائلية"
               className="qisma-input min-h-11 w-full rounded-full ps-10 pe-4 text-sm"
             />
