@@ -50,6 +50,13 @@
       "when": 1797838466198,
       "tag": "0006_previous_the_liberteens",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797839252118,
+      "tag": "0007_famous_kat_farrell",
+      "breakpoints": true
     }
   ]
 }

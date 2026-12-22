@@ -1,0 +1,1 @@
+ALTER TABLE "orders" ALTER COLUMN "customer_whatsapp_e164" DROP NOT NULL;

@@ -107,8 +107,8 @@ export function OrderConfirmationView({
             </h1>
 
             <p className="m-0 max-w-[46ch] text-[0.9375rem] text-(--ink-secondary)">
-              فريق قِسمة بيراجع التحويل دلوقتي، وهيبعتلك الدعوة الرسمية على
-              إيميلك وتأكيد على الواتساب فور التفعيل.
+              فريق قِسمة بيراجع التحويل دلوقتي، وهيوصلك إشعار على بريدك الإلكتروني
+              فور تأكيد الدفع وإرسال الدعوة الرسمية.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -232,15 +232,17 @@ export function OrderConfirmationView({
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <span className="text-(--ink-muted)">رقم الواتساب</span>
-              <span
-                dir="ltr"
-                className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) [unicode-bidi:isolate]"
-              >
-                {order.customerWhatsappE164}
-              </span>
-            </div>
+            {order.customerWhatsappE164 && (
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-(--ink-muted)">رقم الواتساب</span>
+                <span
+                  dir="ltr"
+                  className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) [unicode-bidi:isolate]"
+                >
+                  {order.customerWhatsappE164}
+                </span>
+              </div>
+            )}
 
             <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) pt-2 text-sm">
               <span className="text-(--ink-muted)">رابط التتبع الفريد</span>

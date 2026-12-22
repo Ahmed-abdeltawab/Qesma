@@ -11,16 +11,13 @@ import {
 
 const NO_INDEX_HEADER = "noindex, nofollow";
 
-const AUTH_GUEST_ONLY_PATHS = new Set([
-  "/login",
-  "/register",
-  "/forgot-password",
-]);
+const AUTH_GUEST_ONLY_PATHS = new Set(["/login"]);
 
 function isNoIndexSubscriberPath(pathname: string): boolean {
   return (
     AUTH_GUEST_ONLY_PATHS.has(pathname) ||
-    pathname === "/reset-password" ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/") ||
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     pathname === "/share" ||
@@ -30,6 +27,8 @@ function isNoIndexSubscriberPath(pathname: string): boolean {
 
 function isProtectedAccountPath(pathname: string): boolean {
   return (
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/") ||
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     pathname === "/share" ||
@@ -56,9 +55,10 @@ function hasPreservedCallbackError(request: NextRequest): boolean {
   const errorParam = request.nextUrl.searchParams.get("error");
   if (!errorParam) return false;
   return (
-    (request.nextUrl.pathname === "/login" && errorParam === "invalid_link") ||
-    (request.nextUrl.pathname === "/forgot-password" &&
-      errorParam === "recovery_expired")
+    request.nextUrl.pathname === "/login" &&
+    (errorParam === "invalid_link" ||
+      errorParam === "oauth_failed" ||
+      errorParam === "oauth_cancelled")
   );
 }
 
@@ -72,11 +72,9 @@ export const config = {
     "/share",
     "/share/:path*",
     "/checkout",
+    "/checkout/:path*",
     "/account/:path*",
     "/login",
-    "/register",
-    "/forgot-password",
-    "/reset-password",
   ],
 };
 
@@ -161,14 +159,6 @@ export async function proxy(request: NextRequest) {
       return response;
     }
 
-    if (pathname === "/reset-password") {
-      const response = NextResponse.redirect(
-        new URL("/forgot-password?error=recovery_required", redirectBase)
-      );
-      response.headers.set("X-Robots-Tag", NO_INDEX_HEADER);
-      return response;
-    }
-
     const response = NextResponse.next();
     if (shouldSetNoIndex) {
       response.headers.set("X-Robots-Tag", NO_INDEX_HEADER);
@@ -232,12 +222,6 @@ export async function proxy(request: NextRequest) {
       );
       return redirectWithCookies(
         new URL(`/login?next=${encodeURIComponent(safeNext)}`, redirectBase)
-      );
-    }
-
-    if (pathname === "/reset-password") {
-      return redirectWithCookies(
-        new URL("/forgot-password?error=recovery_required", redirectBase)
       );
     }
   } else if (

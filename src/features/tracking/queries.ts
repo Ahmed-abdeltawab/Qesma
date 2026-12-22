@@ -155,7 +155,9 @@ export async function getTrackedOrderByToken(
   return {
     ...summary,
     paymentMethod: row.paymentMethod,
-    maskedPhone: maskPhone(row.customerWhatsappE164),
+    maskedPhone: row.customerWhatsappE164
+      ? maskPhone(row.customerWhatsappE164)
+      : null,
     rejectionReason: row.status === "rejected" ? row.rejectionReason : null,
     verifiedAt: row.verifiedAt ? row.verifiedAt.toISOString() : null,
     inviteSentAt: row.inviteSentAt ? row.inviteSentAt.toISOString() : null,

@@ -11,23 +11,6 @@ export interface AuthUser {
 
 export interface AuthActionState {
   error: string | null;
-  fieldErrors?: Record<string, string>;
-}
-
-export interface RegisterActionState extends AuthActionState {
-  requiresEmailVerification?: boolean;
-  submittedEmail?: string;
-}
-
-export interface ForgotPasswordActionState extends AuthActionState {
-  submitted?: boolean;
-  submittedEmail?: string;
-  submittedAt?: number;
-}
-
-export interface ResendVerificationState {
-  ok: boolean;
-  message: string | null;
 }
 
 export interface AccountOrderItem {

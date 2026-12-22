@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import { recordCheckoutStartedAction } from "../actions";
 import {
   validateCustomerEmailClient,
-  validateCustomerPhoneClient,
   validateReceiptFileClient,
 } from "../schemas";
 import type {
@@ -33,8 +32,8 @@ interface CheckoutExperienceProps {
   plans: CheckoutPlanOption[];
   initialPlanSlug: string;
   initialTierKey: TierKey;
+  accountEmail: string;
   initialEmail?: string;
-  initialPhone?: string;
   selectedListing?: {
     id: string;
     ownerFirstName: string;
@@ -156,8 +155,8 @@ export function CheckoutExperience({
   plans,
   initialPlanSlug,
   initialTierKey,
+  accountEmail,
   initialEmail = "",
-  initialPhone = "",
   selectedListing = null,
   requestedPlanUnavailable = false,
   paymentConfig,
@@ -181,7 +180,6 @@ export function CheckoutExperience({
   );
 
   const [email, setEmail] = React.useState(initialEmail);
-  const [phone, setPhone] = React.useState(initialPhone);
   const [fieldErrors, setFieldErrors] = React.useState<OrderFieldErrors>({});
 
   const [receiptFile, setReceiptFile] = React.useState<File | null>(null);
@@ -196,7 +194,6 @@ export function CheckoutExperience({
   const [isRedirecting, setIsRedirecting] = React.useState(false);
 
   const emailInputRef = React.useRef<HTMLInputElement | null>(null);
-  const phoneInputRef = React.useRef<HTMLInputElement | null>(null);
   const step3CardRef = React.useRef<HTMLElement | null>(null);
   const dropzoneRef = React.useRef<HTMLDivElement | null>(null);
   const previewUrlRef = React.useRef<string | null>(null);
@@ -231,17 +228,12 @@ export function CheckoutExperience({
   const isBusy = isSubmitting || isRedirecting;
 
   const isStep1Complete = React.useMemo(
-    () =>
-      email.trim().length > 0 &&
-      phone.trim().length > 0 &&
-      !validateCustomerEmailClient(email) &&
-      !validateCustomerPhoneClient(phone),
-    [email, phone]
+    () => email.trim().length > 0 && !validateCustomerEmailClient(email),
+    [email]
   );
   const isStep3Complete = Boolean(receiptFile && receiptPreviewUrl);
   const hasUnsavedChanges =
-    (email.trim().length > 0 ||
-      phone.trim().length > 0 ||
+    (email.trim().toLowerCase() !== accountEmail.trim().toLowerCase() ||
       receiptFile !== null) &&
     !activeSubmittedOrder &&
     !isBusy;
@@ -304,7 +296,7 @@ export function CheckoutExperience({
 
   React.useEffect(() => {
     idempotencyKeyRef.current = generateClientUuid();
-  }, [planSlug, tierKey, email, phone, paymentMethod, receiptFile, activeListingId]);
+  }, [planSlug, tierKey, email, paymentMethod, receiptFile, activeListingId]);
 
   React.useEffect(() => {
     const sessionId = getOrCreateSessionId();
@@ -386,14 +378,6 @@ export function CheckoutExperience({
     }
   };
 
-  const handlePhoneChange = (value: string) => {
-    setPhone(value);
-    if (fieldErrors.customerPhone) {
-      const nextErr = validateCustomerPhoneClient(value);
-      setFieldErrors((prev) => ({ ...prev, customerPhone: nextErr }));
-    }
-  };
-
   const handleSelectReceipt = (file: File | null) => {
     if (!file) return;
     const validationErr = validateReceiptFileClient(file);
@@ -446,14 +430,6 @@ export function CheckoutExperience({
       });
       return;
     }
-    if (errors.customerPhone && phoneInputRef.current) {
-      phoneInputRef.current.focus();
-      phoneInputRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-      return;
-    }
     if (errors.receipt) {
       const receiptTarget = dropzoneRef.current ?? step3CardRef.current;
       if (receiptTarget) {
@@ -470,13 +446,11 @@ export function CheckoutExperience({
     if (submittingRef.current || isRedirecting) return;
 
     const emailErr = validateCustomerEmailClient(email);
-    const phoneErr = validateCustomerPhoneClient(phone);
     const receiptErr = validateReceiptFileClient(receiptFile) ?? undefined;
 
-    if (emailErr || phoneErr || receiptErr || !receiptFile) {
+    if (emailErr || receiptErr || !receiptFile) {
       const nextErrors: OrderFieldErrors = {
         customerEmail: emailErr,
-        customerPhone: phoneErr,
         receipt: receiptErr,
       };
       setFieldErrors(nextErrors);
@@ -497,7 +471,6 @@ export function CheckoutExperience({
       formData.set("planSlug", activePlan.slug);
       formData.set("tierKey", activeTier.tierKey);
       formData.set("customerEmail", email.trim());
-      formData.set("customerPhone", phone.trim());
       formData.set("paymentMethod", paymentMethod);
       formData.set("expectedAmountEgp", String(activeTier.priceEgp));
       if (activeListing?.id) {
@@ -520,6 +493,18 @@ export function CheckoutExperience({
 
       if (!response.ok || !payload || !("order" in payload) || !payload.order) {
         const errPayload = payload as CreateOrderErrorResponse | null;
+        if (response.status === 401) {
+          const qs = new URLSearchParams({
+            plan: activePlan.slug,
+            tier: activeTier.tierKey,
+          });
+          if (activeListing?.id) {
+            qs.set("listing", activeListing.id);
+          }
+          toast.error("انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول بحساب Google.");
+          router.push(`/login?next=${encodeURIComponent(`/checkout?${qs.toString()}`)}`);
+          return;
+        }
         if (response.status === 409) {
           if (errPayload?.code === "LISTING_FULL_OR_UNAVAILABLE") {
             setActiveListing(null);
@@ -785,26 +770,17 @@ export function CheckoutExperience({
         >
           <div className="flex flex-col gap-4 lg:gap-5">
             <CheckoutStepDetails
+              accountEmail={accountEmail}
               email={email}
-              phone={phone}
               emailError={fieldErrors.customerEmail}
-              phoneError={fieldErrors.customerPhone}
               isCompleted={isStep1Complete}
               disabled={isBusy}
               emailInputRef={emailInputRef}
-              phoneInputRef={phoneInputRef}
               onEmailChange={handleEmailChange}
-              onPhoneChange={handlePhoneChange}
               onEmailBlur={() =>
                 setFieldErrors((prev) => ({
                   ...prev,
                   customerEmail: validateCustomerEmailClient(email),
-                }))
-              }
-              onPhoneBlur={() =>
-                setFieldErrors((prev) => ({
-                  ...prev,
-                  customerPhone: validateCustomerPhoneClient(phone),
                 }))
               }
             />

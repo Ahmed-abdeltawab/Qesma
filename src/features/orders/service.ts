@@ -119,9 +119,9 @@ function isUniqueOrderCodeViolation(err: unknown): boolean {
 
 async function executeCreateOrder(
   fields: CreateOrderFieldsInput,
-  normalizedPhone: string,
+  normalizedPhone: string | null,
   receiptEntry: File,
-  userId?: string | null
+  userId: string
 ): Promise<CreatedOrderDto> {
   let preparedReceipt;
   try {
@@ -189,7 +189,7 @@ async function executeCreateOrder(
           amountEgp: number;
           paymentMethod: CreatedOrderDto["paymentMethod"];
           customerEmail: string;
-          customerWhatsappE164: string;
+          customerWhatsappE164: string | null;
           createdAt: Date;
         }
       | undefined;
@@ -244,7 +244,7 @@ async function executeCreateOrder(
             .values({
               orderCode,
               trackingToken,
-              userId: userId ?? null,
+              userId,
               ownerListingId: resolvedListingId,
               planId: plan.id,
               planTierId: tier.id,
@@ -334,23 +334,24 @@ async function executeCreateOrder(
 }
 
 export interface CreateOrderOptions {
-  userId?: string | null;
+  userId: string;
 }
 
 export async function createOrderFromFormData(
   formData: FormData,
-  options?: CreateOrderOptions
+  options: CreateOrderOptions
 ): Promise<CreatedOrderDto> {
   const rawSessionId = getFormString(formData, "sessionId").trim();
   const rawExpectedAmount = getFormString(formData, "expectedAmountEgp").trim();
   const rawOwnerListingId = getFormString(formData, "ownerListingId").trim();
   const rawIdempotencyKey = getFormString(formData, "idempotencyKey").trim();
+  const rawCustomerPhone = getFormString(formData, "customerPhone").trim();
 
   const parsedFields = createOrderFieldsSchema.safeParse({
     planSlug: getFormString(formData, "planSlug"),
     tierKey: getFormString(formData, "tierKey"),
     customerEmail: getFormString(formData, "customerEmail"),
-    customerPhone: getFormString(formData, "customerPhone"),
+    customerPhone: rawCustomerPhone.length > 0 ? rawCustomerPhone : undefined,
     paymentMethod: getFormString(formData, "paymentMethod"),
     expectedAmountEgp:
       rawExpectedAmount.length > 0 ? rawExpectedAmount : undefined,
@@ -386,17 +387,20 @@ export async function createOrderFromFormData(
     );
   }
 
-  const normalizedPhone = normalizeEgyptPhone(parsedFields.data.customerPhone);
-  if (!normalizedPhone) {
-    throw new OrderServiceError(
-      400,
-      "VALIDATION_ERROR",
-      "يرجى إدخال رقم واتساب مصري صحيح.",
-      {
-        customerPhone:
-          "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).",
-      }
-    );
+  let normalizedPhone: string | null = null;
+  if (parsedFields.data.customerPhone) {
+    normalizedPhone = normalizeEgyptPhone(parsedFields.data.customerPhone);
+    if (!normalizedPhone) {
+      throw new OrderServiceError(
+        400,
+        "VALIDATION_ERROR",
+        "يرجى إدخال رقم واتساب مصري صحيح.",
+        {
+          customerPhone:
+            "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).",
+        }
+      );
+    }
   }
 
   const receiptEntry = formData.get("receipt");
@@ -410,7 +414,7 @@ export async function createOrderFromFormData(
   }
 
   const idempotencyKey = parsedFields.data.idempotencyKey;
-  const userId = options?.userId ?? null;
+  const userId = options.userId;
   if (!idempotencyKey) {
     return executeCreateOrder(
       parsedFields.data,

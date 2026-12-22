@@ -243,7 +243,7 @@ export const orders = pgTable(
     amountEgp: integer("amount_egp").notNull(),
     unitCostEgpSnapshot: integer("unit_cost_egp_snapshot"),
     customerEmail: text("customer_email").notNull(),
-    customerWhatsappE164: text("customer_whatsapp_e164").notNull(),
+    customerWhatsappE164: text("customer_whatsapp_e164"),
     paymentMethod: text("payment_method", { enum: PAYMENT_METHODS }).notNull(),
     receiptStoragePath: text("receipt_storage_path").notNull(),
     status: text("status", { enum: ORDER_STATUSES })

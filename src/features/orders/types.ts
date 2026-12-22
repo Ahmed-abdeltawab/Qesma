@@ -51,7 +51,7 @@ export interface CreatedOrderDto {
   amountEgp: number;
   paymentMethod: PaymentMethod;
   customerEmail: string;
-  customerWhatsappE164: string;
+  customerWhatsappE164: string | null;
   createdAt: string;
 }
 

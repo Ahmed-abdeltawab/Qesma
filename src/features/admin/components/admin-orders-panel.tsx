@@ -86,7 +86,7 @@ export function AdminOrdersPanel({
       return (
         order.orderCode.toLowerCase().includes(q) ||
         order.customerEmail.toLowerCase().includes(q) ||
-        order.customerWhatsappE164.toLowerCase().includes(q) ||
+        (order.customerWhatsappE164?.toLowerCase().includes(q) ?? false) ||
         order.planName.toLowerCase().includes(q) ||
         order.tierLabel.toLowerCase().includes(q) ||
         (order.fulfillmentAccountLabel?.toLowerCase().includes(q) ?? false)
@@ -278,12 +278,14 @@ export function AdminOrdersPanel({
                                 <Copy className="size-3.5" aria-hidden="true" />
                               </button>
                             </div>
-                            <span
-                              dir="ltr"
-                              className="w-fit font-[family-name:var(--font-num)] text-xs text-(--ink-muted) [unicode-bidi:isolate]"
-                            >
-                              {order.customerWhatsappE164}
-                            </span>
+                            {order.customerWhatsappE164 && (
+                              <span
+                                dir="ltr"
+                                className="w-fit font-[family-name:var(--font-num)] text-xs text-(--ink-muted) [unicode-bidi:isolate]"
+                              >
+                                {order.customerWhatsappE164}
+                              </span>
+                            )}
                           </div>
                         </td>
 

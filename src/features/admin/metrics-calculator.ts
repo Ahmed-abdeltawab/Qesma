@@ -90,7 +90,9 @@ export function computeAdminMetrics(
   for (const item of orders) {
     if (item.status === "active") {
       activeOrdersTotal += 1;
-      const customerKey = item.customerWhatsappE164.trim().toLowerCase();
+      const customerKey = (item.customerEmail || item.customerWhatsappE164 || "")
+        .trim()
+        .toLowerCase();
       if (customerKey) {
         activeCustomers.add(customerKey);
         if (item.renewalOfOrderId) {

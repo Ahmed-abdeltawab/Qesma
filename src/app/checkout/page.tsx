@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SiteFooter } from "@/components/shared/site-footer";
-import { getAuthUser } from "@/features/auth/session";
+import { requireAuthUser } from "@/features/auth/session";
 import { CheckoutExperience } from "@/features/orders/components/checkout-experience";
 import { CheckoutNav } from "@/features/orders/components/checkout-nav";
 import { CheckoutSkeleton } from "@/features/orders/components/checkout-skeleton";
@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   title: "إتمام الاشتراك والدفع المحلي",
   description:
     "أكمل اشتراكك عبر إنستاباي أو فودافون كاش واستلم دعوتك الرسمية على إيميلك الشخصي بدون كلمة مرور.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 interface CheckoutPageProps {
@@ -31,9 +35,18 @@ function getSingleParam(
   return undefined;
 }
 
-function toLocalPhone(e164: string | null): string {
-  if (!e164) return "";
-  return e164.startsWith("+20") ? `0${e164.slice(3)}` : e164;
+function buildCheckoutNextPath(
+  params: Record<string, string | string[] | undefined>
+): string {
+  const qs = new URLSearchParams();
+  for (const key of ["plan", "tier", "listing"] as const) {
+    const val = getSingleParam(params[key])?.trim();
+    if (val) {
+      qs.set(key, val);
+    }
+  }
+  const queryString = qs.toString();
+  return queryString ? `/checkout?${queryString}` : "/checkout";
 }
 
 async function CheckoutLoader({
@@ -42,10 +55,12 @@ async function CheckoutLoader({
   searchParams: CheckoutPageProps["searchParams"];
 }) {
   await connection();
-  const [resolvedParams, plans, authUser] = await Promise.all([
-    searchParams,
+  const resolvedParams = await searchParams;
+  const currentPath = buildCheckoutNextPath(resolvedParams);
+
+  const [authUser, plans] = await Promise.all([
+    requireAuthUser(currentPath),
     getCheckoutPlans(),
-    getAuthUser().catch(() => null),
   ]);
   const paymentConfig = getPublicPaymentConfig();
 
@@ -94,8 +109,8 @@ async function CheckoutLoader({
       plans={plans}
       initialPlanSlug={initialPlan.slug}
       initialTierKey={initialTier.tierKey}
-      initialEmail={authUser?.email ?? ""}
-      initialPhone={toLocalPhone(authUser?.whatsappE164 ?? null)}
+      accountEmail={authUser.email}
+      initialEmail={authUser.email}
       selectedListing={
         resolvedListing
           ? {

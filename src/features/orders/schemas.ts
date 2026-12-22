@@ -32,9 +32,8 @@ export const customerEmailSchema = z
 export const customerPhoneSchema = z
   .string()
   .trim()
-  .min(1, "يرجى إدخال رقم الواتساب المصري للتواصل وتأكيد التفعيل.")
   .max(32, "رقم الواتساب غير صالح.")
-  .refine((val) => normalizeEgyptPhone(val) !== null, {
+  .refine((val) => val === "" || normalizeEgyptPhone(val) !== null, {
     error:
       "أدخل رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015 (أو +20).",
   });
@@ -48,7 +47,7 @@ export const createOrderFieldsSchema = z.object({
     .regex(/^[a-z0-9-]+$/, "الباقة المختارة غير صالحة."),
   tierKey: z.enum(TIER_KEYS, { error: "المدة المختارة غير صالحة." }),
   customerEmail: customerEmailSchema,
-  customerPhone: customerPhoneSchema,
+  customerPhone: customerPhoneSchema.optional(),
   paymentMethod: z.enum(PAYMENT_METHODS, {
     error: "يرجى اختيار وسيلة دفع صالحة.",
   }),

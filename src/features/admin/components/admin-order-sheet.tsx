@@ -426,21 +426,26 @@ function AdminOrderSheetContent({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-(--ink-muted)">الواتساب</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCopy(activeOrder.customerWhatsappE164, "رقم الواتساب")
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-1 font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) hover:border-(--border-strong)"
-                >
-                  <span dir="ltr" className="[unicode-bidi:isolate]">
-                    {activeOrder.customerWhatsappE164}
-                  </span>
-                  <Copy className="size-3 shrink-0" aria-hidden="true" />
-                </button>
-              </div>
+              {activeOrder.customerWhatsappE164 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-(--ink-muted)">الواتساب</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        activeOrder.customerWhatsappE164!,
+                        "رقم الواتساب"
+                      )
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-1 font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) hover:border-(--border-strong)"
+                  >
+                    <span dir="ltr" className="[unicode-bidi:isolate]">
+                      {activeOrder.customerWhatsappE164}
+                    </span>
+                    <Copy className="size-3 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-(--ink-muted)">رابط التتبع</span>

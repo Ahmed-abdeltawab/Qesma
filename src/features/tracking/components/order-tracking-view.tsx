@@ -442,15 +442,17 @@ export function OrderTrackingView({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-(--ink-muted)">رقم الواتساب</span>
-            <span
-              dir="ltr"
-              className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) [unicode-bidi:isolate]"
-            >
-              {order.maskedPhone}
-            </span>
-          </div>
+          {order.maskedPhone && (
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-(--ink-muted)">رقم الواتساب</span>
+              <span
+                dir="ltr"
+                className="font-[family-name:var(--font-num)] font-semibold text-(--ink-primary) [unicode-bidi:isolate]"
+              >
+                {order.maskedPhone}
+              </span>
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-(--ink-muted)">تاريخ الطلب</span>

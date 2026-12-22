@@ -28,7 +28,7 @@ function isUniqueEmailViolation(err: unknown): boolean {
 }
 
 function deriveFallbackName(user: User, normalizedEmail: string): string {
-  const rawName = user.user_metadata?.full_name;
+  const rawName = user.user_metadata?.full_name ?? user.user_metadata?.name;
   if (typeof rawName === "string" && rawName.trim().length >= 2) {
     return rawName.trim().slice(0, 80);
   }
@@ -235,26 +235,20 @@ export async function assertAuthUser(): Promise<AuthUser> {
 }
 
 /**
- * Resolves the authenticated subscriber's `user_profiles.id` if a valid session
- * exists and ensures the profile row exists so `orders.user_id` FK cannot fail.
- * Fails open to `null` so frictionless guest checkout is never blocked.
+ * Resolves the authenticated subscriber's `user_profiles.id` and ensures the
+ * profile row exists so `orders.user_id` FK cannot fail. Throws `UserAuthError`
+ * if the caller is not signed in.
  */
-export async function resolveAuthenticatedOrderUserId(): Promise<
-  string | null
-> {
-  try {
-    const user = await getVerifiedSupabaseUser();
-    if (!user) {
-      return null;
-    }
-
-    const profile = await ensureUserProfile(user);
-    return profile?.id ?? null;
-  } catch (err) {
-    console.error(
-      "resolveAuthenticatedOrderUserId failed (continuing as guest):",
-      err
-    );
-    return null;
+export async function requireAuthenticatedOrderUserId(): Promise<string> {
+  const user = await getVerifiedSupabaseUser();
+  if (!user) {
+    throw new UserAuthError();
   }
+
+  const profile = await ensureUserProfile(user);
+  if (!profile) {
+    throw new UserAuthError();
+  }
+
+  return profile.id;
 }

@@ -36,7 +36,7 @@ export interface TrackedOrderSummaryDto {
 
 export interface TrackedOrderDetailDto extends TrackedOrderSummaryDto {
   paymentMethod: PaymentMethod;
-  maskedPhone: string;
+  maskedPhone: string | null;
   rejectionReason: string | null;
   verifiedAt: string | null;
   inviteSentAt: string | null;

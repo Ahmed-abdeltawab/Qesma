@@ -32,7 +32,7 @@ export interface AdminOrderListItem {
   unitCostEgp: number | null;
   paymentMethod: PaymentMethod;
   customerEmail: string;
-  customerWhatsappE164: string;
+  customerWhatsappE164: string | null;
   fulfillmentAccountLabel: string | null;
   adminNote: string | null;
   rejectionReason: string | null;

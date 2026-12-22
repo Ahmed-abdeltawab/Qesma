@@ -4,25 +4,25 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AuthCardSkeleton } from "@/features/auth/components/auth-page-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { DEFAULT_AUTH_REDIRECT, sanitizeAuthNextPath } from "@/features/auth/redirect";
+import {
+  DEFAULT_AUTH_REDIRECT,
+  sanitizeAuthNextPath,
+} from "@/features/auth/redirect";
 import { getAuthUser } from "@/features/auth/session";
 
 export const metadata: Metadata = {
-  title: "تسجيل الدخول",
+  title: "تسجيل الدخول بحساب Google",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-const STATUS_MESSAGES: Record<string, string> = {
-  password_reset:
-    "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
-  email_verified:
-    "تم تأكيد بريدك الإلكتروني بنجاح. يمكنك تسجيل الدخول الآن.",
-};
-
 const ERROR_MESSAGES: Record<string, string> = {
+  oauth_cancelled:
+    "تم إلغاء تسجيل الدخول بحساب Google. يمكنك المحاولة مرة أخرى في أي وقت.",
+  oauth_failed:
+    "تعذر إتمام تسجيل الدخول بحساب Google. يرجى المحاولة مرة أخرى.",
   invalid_link:
     "الرابط غير صالح أو انتهت صلاحيته. يرجى المحاولة مرة أخرى.",
 };
@@ -55,20 +55,17 @@ async function LoginGate({
     DEFAULT_AUTH_REDIRECT
   );
 
-  const statusKey = getSingleParam(resolvedParams.status);
   const errorKey = getSingleParam(resolvedParams.error);
-  const resolvedErrorMessage = errorKey ? ERROR_MESSAGES[errorKey] ?? null : null;
+  const resolvedErrorMessage = errorKey
+    ? (ERROR_MESSAGES[errorKey] ?? null)
+    : null;
 
-  if (user && errorKey !== "invalid_link") {
+  if (user && !errorKey) {
     redirect(safeNext);
   }
 
   return (
-    <LoginForm
-      nextPath={safeNext}
-      statusMessage={statusKey ? STATUS_MESSAGES[statusKey] ?? null : null}
-      errorMessage={resolvedErrorMessage}
-    />
+    <LoginForm nextPath={safeNext} errorMessage={resolvedErrorMessage} />
   );
 }
 
