@@ -198,46 +198,43 @@ async function executeCreateOrder(
       const orderCode = generateOrderCode();
       try {
         createdOrder = await db.transaction(async (tx) => {
-          let resolvedListingId: string | null = null;
-          if (fields.ownerListingId) {
-            const [reserved] = await tx
-              .update(ownerListings)
-              .set({
-                occupiedSeats: sql`${ownerListings.occupiedSeats} + 1`,
-                status: sql`CASE WHEN ${ownerListings.occupiedSeats} + 1 >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`,
-                updatedAt: sql`now()`,
-              })
-              .where(
-                and(
-                  eq(ownerListings.id, fields.ownerListingId),
-                  eq(ownerListings.planId, plan.id),
-                  eq(ownerListings.status, "active"),
-                  lt(ownerListings.occupiedSeats, ownerListings.totalSeats)
-                )
+          const [reserved] = await tx
+            .update(ownerListings)
+            .set({
+              occupiedSeats: sql`${ownerListings.occupiedSeats} + 1`,
+              status: sql`CASE WHEN ${ownerListings.occupiedSeats} + 1 >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`,
+              updatedAt: sql`now()`,
+            })
+            .where(
+              and(
+                eq(ownerListings.id, fields.ownerListingId),
+                eq(ownerListings.planId, plan.id),
+                eq(ownerListings.status, "active"),
+                lt(ownerListings.occupiedSeats, ownerListings.totalSeats)
               )
-              .returning({
-                id: ownerListings.id,
-                ownerUserId: ownerListings.ownerUserId,
-              });
+            )
+            .returning({
+              id: ownerListings.id,
+              ownerUserId: ownerListings.ownerUserId,
+            });
 
-            if (!reserved) {
-              throw new OrderServiceError(
-                409,
-                "LISTING_FULL_OR_UNAVAILABLE",
-                "عذراً، المقاعد في هذه المجموعة اكتملت للتو. يمكنك اختيار مجموعة أخرى أو مقعد قِسمة الرسمي."
-              );
-            }
-
-            if (userId && reserved.ownerUserId === userId) {
-              throw new OrderServiceError(
-                400,
-                "CANNOT_JOIN_OWN_LISTING",
-                "لا يمكنك الاشتراك في مجموعتك الخاصة."
-              );
-            }
-
-            resolvedListingId = reserved.id;
+          if (!reserved) {
+            throw new OrderServiceError(
+              409,
+              "LISTING_FULL_OR_UNAVAILABLE",
+              "عذراً، المقاعد في هذه المجموعة اكتملت للتو أو لم تعد متاحة. يرجى اختيار مجموعة أخرى."
+            );
           }
+
+          if (reserved.ownerUserId === userId) {
+            throw new OrderServiceError(
+              400,
+              "SELF_BOOKING_NOT_ALLOWED",
+              "لا يمكنك حجز مقعد في مجموعتك الخاصة."
+            );
+          }
+
+          const resolvedListingId = reserved.id;
 
           const [inserted] = await tx
             .insert(orders)
@@ -355,8 +352,7 @@ export async function createOrderFromFormData(
     paymentMethod: getFormString(formData, "paymentMethod"),
     expectedAmountEgp:
       rawExpectedAmount.length > 0 ? rawExpectedAmount : undefined,
-    ownerListingId:
-      rawOwnerListingId.length > 0 ? rawOwnerListingId : undefined,
+    ownerListingId: rawOwnerListingId,
     idempotencyKey:
       rawIdempotencyKey.length >= 8 ? rawIdempotencyKey : undefined,
     sessionId: rawSessionId.length >= 4 ? rawSessionId : undefined,

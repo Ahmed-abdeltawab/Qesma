@@ -7,13 +7,17 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Clock,
   Loader2,
   Search,
+  ShieldCheck,
+  Upload,
   Users,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
-import type { PaymentMethod, PlanCategory } from "@/db/schema";
+import type { PlanCategory } from "@/db/schema";
 import type { AuthUser } from "@/features/auth/types";
 import {
   PLAN_CATEGORY_LIST,
@@ -22,19 +26,25 @@ import {
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
 import type { CatalogPlan } from "@/features/catalog/types";
 import { formatEgp } from "@/lib/formatters";
+import { formatFileSize } from "@/lib/image-file-validation";
 import { cn } from "@/lib/utils";
-import { createOwnerListingAction } from "../actions";
 import {
   LISTING_NOTES_MAX_LENGTH,
   validateListingWhatsappClient,
-  validatePayoutAccountClient,
+  validateOwnerProofFileClient,
 } from "../schemas";
-import type { MyOwnerListing, OwnerListingFieldErrors } from "../types";
+import type {
+  CreateOwnerListingResult,
+  ExistingOwnerPlanSummary,
+  MyOwnerListing,
+  OwnerListingFieldErrors,
+} from "../types";
 
 interface SharePlanWizardProps {
   user: AuthUser;
   plans: CatalogPlan[];
   initialPlanSlug?: string;
+  existingByPlanSlug?: Record<string, ExistingOwnerPlanSummary>;
 }
 
 type WizardStep = 1 | 2 | 3;
@@ -51,16 +61,23 @@ export function SharePlanWizard({
   user,
   plans,
   initialPlanSlug,
+  existingByPlanSlug = {},
 }: SharePlanWizardProps) {
   const matchedInitialPlan = initialPlanSlug
     ? plans.find((p) => p.slug === initialPlanSlug)
     : undefined;
+  const initialPlanIsBlocked = Boolean(
+    matchedInitialPlan && existingByPlanSlug[matchedInitialPlan.slug]
+  );
 
   const [step, setStep] = React.useState<WizardStep>(
-    matchedInitialPlan ? 2 : 1
+    matchedInitialPlan && !initialPlanIsBlocked ? 2 : 1
   );
   const [selectedSlug, setSelectedSlug] = React.useState<string | null>(
-    matchedInitialPlan?.slug ?? null
+    matchedInitialPlan && !initialPlanIsBlocked ? matchedInitialPlan.slug : null
+  );
+  const [blockedPlanSlug, setBlockedPlanSlug] = React.useState<string | null>(
+    matchedInitialPlan && initialPlanIsBlocked ? matchedInitialPlan.slug : null
   );
   const [categoryFilter, setCategoryFilter] = React.useState<
     PlanCategory | "all"
@@ -72,25 +89,48 @@ export function SharePlanWizard({
       ? Math.min(2, matchedInitialPlan.maxShareableSeats)
       : 2
   );
-  const [payoutMethod, setPayoutMethod] =
-    React.useState<PaymentMethod>("instapay");
-  const [payoutAccount, setPayoutAccount] = React.useState("");
   const [whatsapp, setWhatsapp] = React.useState(() =>
     localPhoneFromE164(user.whatsappE164)
   );
   const [notes, setNotes] = React.useState("");
 
+  const [proofFile, setProofFile] = React.useState<File | null>(null);
+  const [proofPreviewUrl, setProofPreviewUrl] = React.useState<string | null>(
+    null
+  );
+  const [isDragOver, setIsDragOver] = React.useState(false);
+  const proofInputRef = React.useRef<HTMLInputElement | null>(null);
+
   const [fieldErrors, setFieldErrors] =
     React.useState<OwnerListingFieldErrors>({});
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [serverErrorCode, setServerErrorCode] = React.useState<string | null>(
+    null
+  );
   const [isPending, setIsPending] = React.useState(false);
   const [createdListing, setCreatedListing] =
     React.useState<MyOwnerListing | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (proofPreviewUrl) {
+        URL.revokeObjectURL(proofPreviewUrl);
+      }
+    };
+  }, [proofPreviewUrl]);
 
   const selectedPlan = React.useMemo(
     () => plans.find((p) => p.slug === selectedSlug) ?? null,
     [plans, selectedSlug]
   );
+
+  const blockedPlan = React.useMemo(
+    () => (blockedPlanSlug ? plans.find((p) => p.slug === blockedPlanSlug) ?? null : null),
+    [plans, blockedPlanSlug]
+  );
+  const blockedExisting = blockedPlan
+    ? existingByPlanSlug[blockedPlan.slug] ?? null
+    : null;
 
   const filteredPlans = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -117,25 +157,90 @@ export function SharePlanWizard({
     : 0;
 
   const handleSelectPlan = (plan: CatalogPlan) => {
+    if (existingByPlanSlug[plan.slug]) {
+      setBlockedPlanSlug(plan.slug);
+      setFieldErrors({});
+      setServerError(null);
+      setServerErrorCode(null);
+      return;
+    }
+    setBlockedPlanSlug(null);
     setSelectedSlug(plan.slug);
     setTotalSeats((prev) =>
       Math.max(1, Math.min(prev, plan.maxShareableSeats))
     );
     setFieldErrors({});
     setServerError(null);
+    setServerErrorCode(null);
     setStep(2);
+  };
+
+  const handleSelectProofFile = (file: File | null) => {
+    if (!file) return;
+    const err = validateOwnerProofFileClient(file);
+    if (err) {
+      setFieldErrors((prev) => ({ ...prev, proof: err }));
+      return;
+    }
+
+    if (proofPreviewUrl) {
+      URL.revokeObjectURL(proofPreviewUrl);
+    }
+    const nextUrl = URL.createObjectURL(file);
+    setProofFile(file);
+    setProofPreviewUrl(nextUrl);
+    setFieldErrors((prev) => ({ ...prev, proof: undefined }));
+    setServerError(null);
+  };
+
+  const handleRemoveProofFile = () => {
+    if (proofPreviewUrl) {
+      URL.revokeObjectURL(proofPreviewUrl);
+    }
+    setProofFile(null);
+    setProofPreviewUrl(null);
+    setFieldErrors((prev) => ({ ...prev, proof: undefined }));
+  };
+
+  const handleDragEnterOrOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isPending) {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    if (isPending) return;
+    const file = event.dataTransfer.files?.[0] ?? null;
+    if (file) {
+      handleSelectProofFile(file);
+    }
+  };
+
+  const openProofPicker = () => {
+    if (isPending) return;
+    proofInputRef.current?.click();
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedPlan || isPending) return;
 
-    const payoutErr = validatePayoutAccountClient(payoutAccount);
+    const proofErr = validateOwnerProofFileClient(proofFile) ?? undefined;
     const phoneErr = validateListingWhatsappClient(whatsapp);
 
-    if (payoutErr || phoneErr) {
+    if (proofErr || phoneErr) {
       setFieldErrors({
-        payoutAccount: payoutErr,
+        proof: proofErr,
         whatsapp: phoneErr,
       });
       return;
@@ -143,98 +248,127 @@ export function SharePlanWizard({
 
     setFieldErrors({});
     setServerError(null);
+    setServerErrorCode(null);
     setIsPending(true);
 
     try {
-      const result = await createOwnerListingAction({
-        planSlug: selectedPlan.slug,
-        totalSeats,
-        payoutMethod,
-        payoutAccount: payoutAccount.trim(),
-        whatsapp: whatsapp.trim(),
-        notes: notes.trim() || undefined,
+      const formData = new FormData();
+      formData.append("planSlug", selectedPlan.slug);
+      formData.append("totalSeats", String(totalSeats));
+      formData.append("whatsapp", whatsapp.trim());
+      if (notes.trim()) {
+        formData.append("notes", notes.trim());
+      }
+      if (proofFile) {
+        formData.append("proof", proofFile);
+      }
+
+      const response = await fetch("/api/owner-listings", {
+        method: "POST",
+        body: formData,
       });
 
-      if (!result.ok) {
-        if (result.fieldErrors) {
+      const result = (await response.json()) as CreateOwnerListingResult;
+
+      if (!response.ok || !result.ok) {
+        if (!result.ok && result.fieldErrors) {
           setFieldErrors(result.fieldErrors);
         }
-        setServerError(result.error);
+        setServerErrorCode(!result.ok && result.code ? result.code : null);
+        setServerError(
+          !result.ok && result.error
+            ? result.error
+            : "تعذر إرسال الباقة للمراجعة. حاول مرة أخرى."
+        );
         return;
       }
 
       setCreatedListing(result.listing);
-      toast.success("تم نشر باقتك بنجاح");
+      toast.success("تم استلام باقتك وهي قيد المراجعة الآن");
     } catch {
-      setServerError("تعذر نشر الباقة. حاول مرة أخرى.");
+      setServerError("تعذر إرسال الباقة. تحقق من اتصالك وحاول مرة أخرى.");
     } finally {
       setIsPending(false);
     }
   };
 
   const resetForAnother = () => {
+    handleRemoveProofFile();
     setCreatedListing(null);
     setSelectedSlug(null);
+    setBlockedPlanSlug(null);
     setStep(1);
     setNotes("");
     setFieldErrors({});
     setServerError(null);
+    setServerErrorCode(null);
   };
 
   if (createdListing) {
     return (
-      <section className="qisma-glass-featured mx-auto flex max-w-[540px] flex-col items-center gap-5 rounded-(--qisma-radius-lg) p-6 text-center md:p-8">
+      <section className="qisma-glass-featured mx-auto flex max-w-[560px] flex-col items-center gap-5 rounded-(--qisma-radius-lg) p-6 text-center md:p-8">
         <span
           aria-hidden="true"
-          className="inline-flex size-16 items-center justify-center rounded-full border border-(--mint-border) bg-(--mint-soft) text-(--qisma-accent) shadow-[0_0_0_6px_var(--mint-soft)]"
+          className="inline-flex size-16 items-center justify-center rounded-full border border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink) shadow-[0_0_0_6px_var(--status-pending-bg)]"
         >
-          <Check className="size-8" strokeWidth={2.6} />
+          <Clock className="size-8" strokeWidth={2.3} />
         </span>
 
         <div>
           <h1 className="m-0 text-xl font-bold text-(--ink-primary)">
-            مجموعتك أصبحت متاحة الآن
+            تم استلام باقتك وهي قيد المراجعة
           </h1>
-          <p className="mt-1 mb-0 text-sm text-(--ink-secondary)">
+          <p className="mt-1.5 mb-0 text-sm leading-relaxed text-(--ink-secondary)">
+            يراجع فريق قِسمة صورة إثبات الاشتراك الخاصة بـ{" "}
             <span
               dir="ltr"
               className="font-[family-name:var(--font-num)] font-bold"
             >
               {createdListing.planName}
             </span>{" "}
-            · {createdListing.totalSeats}{" "}
-            {createdListing.totalSeats === 1 ? "مقعد" : "مقاعد"} متاحة
+            ({createdListing.totalSeats}{" "}
+            {createdListing.totalSeats === 1 ? "مقعد" : "مقاعد"}) قبل إظهارها
+            للمشتركين لضمان الأمان والشفافية.
           </p>
         </div>
 
-        <div className="qisma-glass-recessed flex w-full items-center justify-between rounded-(--qisma-radius-md) px-4 py-3 text-sm">
-          <span className="font-medium text-(--ink-muted)">
-            العائد الشهري المتوقع
-          </span>
-          <span
-            dir="ltr"
-            className="font-[family-name:var(--font-num)] text-lg font-bold text-(--qisma-accent) tabular-nums"
-          >
-            {formatEgp(
-              createdListing.totalSeats * createdListing.ownerPayoutPerSeatEgp
-            )}{" "}
-            ج.م
-          </span>
+        <div className="qisma-glass-recessed flex w-full flex-col gap-2.5 rounded-(--qisma-radius-md) px-4 py-3.5 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-(--ink-muted)">
+              العائد الشهري المتوقع
+            </span>
+            <span
+              dir="ltr"
+              className="font-[family-name:var(--font-num)] text-lg font-bold text-(--qisma-accent) tabular-nums"
+            >
+              {formatEgp(
+                createdListing.totalSeats * createdListing.ownerPayoutPerSeatEgp
+              )}{" "}
+              ج.م
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-(--border-subtle) pt-2.5 text-xs">
+            <span className="text-(--ink-muted)">حالة الطلب</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-(--status-pending-border) bg-(--status-pending-bg) px-2.5 py-0.5 font-bold text-(--status-pending-ink)">
+              <Clock className="size-3" aria-hidden="true" />
+              <span>قيد المراجعة</span>
+            </span>
+          </div>
         </div>
 
         <div className="flex w-full flex-col gap-2.5 sm:flex-row">
           <Link
-            href={`/plans/${encodeURIComponent(createdListing.planSlug)}`}
+            href="/account?tab=owner"
             className="qisma-btn-primary min-h-11 flex-1 text-sm font-bold no-underline"
           >
-            <span>عرض مجموعتي</span>
+            <span>متابعة حالة العرض</span>
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
           <Link
-            href="/account?tab=owner"
+            href="/plans"
             className="qisma-btn-ghost min-h-11 flex-1 text-sm font-bold no-underline"
           >
-            <span>إدارة باقاتي</span>
+            <span>تصفح الباقات</span>
           </Link>
         </div>
 
@@ -257,7 +391,7 @@ export function SharePlanWizard({
             شارك باقتك واكسب
           </h1>
           <p className="mt-1 mb-0 text-sm text-(--ink-muted)">
-            اعرض مقاعدك الفاضية في 3 خطوات سريعة
+            أضف باقتك العائلية في 3 خطوات — بدون الحاجة لبيانات السحب الآن
           </p>
         </div>
       </div>
@@ -271,7 +405,7 @@ export function SharePlanWizard({
           [
             { num: 1, label: "الباقة" },
             { num: 2, label: "المقاعد" },
-            { num: 3, label: "الاستلام" },
+            { num: 3, label: "الإثبات والتواصل" },
           ] as const
         ).map((item) => {
           const isCurrent = step === item.num;
@@ -303,9 +437,13 @@ export function SharePlanWizard({
                       : "border border-(--border-subtle) bg-(--surface-subtle)"
                 )}
               >
-                {isDone ? <Check className="size-3" strokeWidth={2.8} /> : item.num}
+                {isDone ? (
+                  <Check className="size-3" strokeWidth={2.8} />
+                ) : (
+                  item.num
+                )}
               </span>
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}
@@ -317,6 +455,55 @@ export function SharePlanWizard({
           aria-label="اختر الباقة"
           className="qisma-glass-card flex flex-col gap-4 rounded-(--qisma-radius-lg) p-4 md:p-6"
         >
+          {blockedPlan && blockedExisting && (
+            <div
+              role="status"
+              className="flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--status-pending-border) bg-(--status-pending-bg) px-4 py-3.5 text-sm text-(--status-pending-ink) sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p className="m-0 text-xs leading-relaxed font-semibold md:text-sm">
+                  {blockedExisting.status === "pending_review"
+                    ? `لديك طلب قيد المراجعة بالفعل لباقة ${blockedPlan.name}. يمكنك متابعة حالة الطلب من حسابك.`
+                    : blockedExisting.status === "paused" &&
+                        blockedExisting.pausedByAdmin
+                      ? `مجموعتك في ${blockedPlan.name} موقوفة مؤقتاً من قِبل الإدارة. يمكنك مراجعة الحالة من حسابك.`
+                      : `لديك مجموعة ${blockedPlan.name} مسجلة بالفعل (${blockedExisting.occupiedSeats} / ${blockedExisting.totalSeats} مقاعد). يمكنك تعديل عدد المقاعد (حتى ${blockedPlan.maxShareableSeats} مقاعد) مباشرة من حسابك بدون إنشاء عرض جديد.`}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link
+                  href="/account?tab=owner"
+                  className="qisma-btn-primary min-h-9 px-3.5 text-xs font-bold no-underline"
+                >
+                  <span>
+                    {blockedExisting.status === "pending_review"
+                      ? "متابعة الطلب في حسابي"
+                      : blockedExisting.status === "paused" &&
+                          blockedExisting.pausedByAdmin
+                        ? "الانتقال لحسابي"
+                        : "إدارة المقاعد في حسابي"}
+                  </span>
+                  <ArrowLeft className="size-3.5" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setBlockedPlanSlug(null)}
+                  className="qisma-btn-ghost min-h-9 px-3 text-xs font-bold"
+                >
+                  {blockedExisting.status === "pending_review" ||
+                  (blockedExisting.status === "paused" &&
+                    blockedExisting.pausedByAdmin)
+                    ? "اختيار باقة أخرى"
+                    : "مشاركة باقة أخرى"}
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-[320px]">
               <Search
@@ -367,6 +554,7 @@ export function SharePlanWizard({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredPlans.map((plan) => {
               const isSelected = selectedSlug === plan.slug;
+              const existing = existingByPlanSlug[plan.slug];
               return (
                 <button
                   key={plan.id}
@@ -374,24 +562,45 @@ export function SharePlanWizard({
                   onClick={() => handleSelectPlan(plan)}
                   className={cn(
                     "qisma-glass-card-hover flex cursor-pointer flex-col gap-3 rounded-(--qisma-radius-md) border p-4 text-start transition-colors",
-                    isSelected
-                      ? "border-(--mint-border) bg-(--mint-soft)"
-                      : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
+                    existing
+                      ? "border-(--border-strong) bg-(--surface-subtle) opacity-90"
+                      : isSelected
+                        ? "border-(--mint-border) bg-(--mint-soft)"
+                        : "border-(--border-subtle) bg-(--surface-subtle) hover:border-(--border-strong)"
                   )}
                 >
-                  <div className="flex items-center gap-3">
-                    <ServiceIcon iconKey={plan.iconKey} className="size-10 rounded-xl" />
-                    <div className="min-w-0">
-                      <p
-                        dir="ltr"
-                        className="m-0 truncate text-right font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) [unicode-bidi:isolate]"
-                      >
-                        {plan.name}
-                      </p>
-                      <p className="m-0 text-[0.72rem] text-(--ink-muted)">
-                        {PLAN_CATEGORY_META[plan.category].label}
-                      </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ServiceIcon
+                        iconKey={plan.iconKey}
+                        className="size-10 rounded-xl"
+                      />
+                      <div className="min-w-0">
+                        <p
+                          dir="ltr"
+                          className="m-0 truncate text-right font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) [unicode-bidi:isolate]"
+                        >
+                          {plan.name}
+                        </p>
+                        <p className="m-0 text-[0.72rem] text-(--ink-muted)">
+                          {PLAN_CATEGORY_META[plan.category].label}
+                        </p>
+                      </div>
                     </div>
+                    {existing && (
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full border px-2 py-0.5 text-[0.66rem] font-bold",
+                          existing.status === "pending_review"
+                            ? "border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink)"
+                            : "border-(--mint-border) bg-(--mint-soft) text-(--mint-ink)"
+                        )}
+                      >
+                        {existing.status === "pending_review"
+                          ? "قيد المراجعة"
+                          : "لديك مجموعة"}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between border-t border-(--border-subtle) pt-2.5 text-xs">
@@ -410,7 +619,7 @@ export function SharePlanWizard({
         </section>
       )}
 
-      {/* STEP 2: Choose Allowed Seats + Live Earnings */}
+      {/* STEP 2: Choose Allowed Seats + Live Earnings + Optional Notes */}
       {step === 2 && selectedPlan && (
         <section
           aria-label="تحديد عدد المقاعد"
@@ -493,7 +702,8 @@ export function SharePlanWizard({
                 العائد الشهري المتوقع
               </span>
               <span className="text-xs text-(--mint-ink)/80">
-                {totalSeats} × {formatEgp(selectedPlan.ownerPayoutPerSeatEgp)} ج.م
+                {totalSeats} × {formatEgp(selectedPlan.ownerPayoutPerSeatEgp)}{" "}
+                ج.م
               </span>
             </div>
             <div className="flex items-baseline gap-1">
@@ -507,6 +717,24 @@ export function SharePlanWizard({
                 ج.م / شهر
               </span>
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="shareNotes"
+              className="text-sm font-semibold text-(--ink-primary)"
+            >
+              ملاحظة قصيرة للمشتركين (اختياري)
+            </label>
+            <input
+              id="shareNotes"
+              type="text"
+              maxLength={LISTING_NOTES_MAX_LENGTH}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="مثال: تجديد شهري يوم 1 أو حساب مصري"
+              className="qisma-input px-3.5 text-sm"
+            />
           </div>
 
           <div className="flex items-center gap-3">
@@ -523,19 +751,19 @@ export function SharePlanWizard({
               onClick={() => setStep(3)}
               className="qisma-btn-primary min-h-12 flex-1 text-sm font-bold"
             >
-              <span>متابعة للاستلام</span>
+              <span>متابعة لإثبات الاشتراك</span>
               <ArrowLeft className="size-4" aria-hidden="true" />
             </button>
           </div>
         </section>
       )}
 
-      {/* STEP 3: Payout Info & Publish */}
+      {/* STEP 3: Subscription Proof Upload & Urgent Contact Phone */}
       {step === 3 && selectedPlan && (
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="qisma-glass-card flex flex-col gap-4 rounded-(--qisma-radius-lg) p-5 md:p-6"
+          className="qisma-glass-card flex flex-col gap-5 rounded-(--qisma-radius-lg) p-5 md:p-6"
         >
           <div className="qisma-glass-recessed flex items-center justify-between gap-3 rounded-(--qisma-radius-md) px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -555,146 +783,258 @@ export function SharePlanWizard({
                 </p>
               </div>
             </div>
-            <span className="font-[family-name:var(--font-num)] text-sm font-bold text-(--qisma-accent) tabular-nums">
+            <span
+              dir="ltr"
+              className="font-[family-name:var(--font-num)] text-sm font-bold text-(--qisma-accent) tabular-nums"
+            >
               {formatEgp(monthlyEarnings)} ج.م/شهر
             </span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-(--ink-primary)">
-              طريقة استلام الأرباح
-            </span>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPayoutMethod("instapay")}
-                className={cn(
-                  "min-h-12 cursor-pointer rounded-(--qisma-radius-sm) border font-[family-name:var(--font-num)] text-sm font-bold transition-colors",
-                  payoutMethod === "instapay"
-                    ? "border-(--brand-instapay-border) bg-(--brand-instapay-soft) text-(--brand-instapay)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) text-(--ink-secondary)"
-                )}
-              >
-                InstaPay
-              </button>
-              <button
-                type="button"
-                onClick={() => setPayoutMethod("vodafone_cash")}
-                className={cn(
-                  "min-h-12 cursor-pointer rounded-(--qisma-radius-sm) border text-sm font-bold transition-colors",
-                  payoutMethod === "vodafone_cash"
-                    ? "border-(--brand-vodafone-border) bg-(--brand-vodafone-soft) text-(--brand-vodafone)"
-                    : "border-(--border-subtle) bg-(--surface-subtle) text-(--ink-secondary)"
-                )}
-              >
-                فودافون كاش
-              </button>
-            </div>
+          {/* Wallet / Payout Later Reassurance */}
+          <div className="flex items-start gap-2.5 rounded-(--qisma-radius-md) border border-(--mint-border) bg-(--mint-soft) px-4 py-3 text-xs leading-relaxed text-(--mint-ink)">
+            <Wallet
+              className="mt-0.5 size-4 shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+            <p className="m-0 font-medium">
+              لا نطلب بيانات السحب الآن. أرباحك تُحفظ تلقائياً في محفظتك داخل
+              قِسمة بعد فترة الضمان (30 يوماً)، وتختار طريقة الاستلام (InstaPay
+              أو فودافون كاش) فقط عند طلب السحب.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
+          {/* Proof Screenshot Upload */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label
-                htmlFor="sharePayoutAccount"
-                className="text-sm font-semibold text-(--ink-primary)"
+                htmlFor="proofInput"
+                className="text-sm font-bold text-(--ink-primary)"
               >
-                {payoutMethod === "instapay"
-                  ? "عنوان InstaPay"
-                  : "رقم فودافون كاش"}
+                لقطة شاشة إثبات الاشتراك النشط{" "}
+                <span className="text-(--danger-ink)">*</span>
               </label>
-              <input
-                id="sharePayoutAccount"
-                type="text"
-                dir="ltr"
-                value={payoutAccount}
-                disabled={isPending}
-                onChange={(e) => {
-                  setPayoutAccount(e.target.value);
-                  if (fieldErrors.payoutAccount) {
-                    setFieldErrors((prev) => ({
-                      ...prev,
-                      payoutAccount: undefined,
-                    }));
-                  }
-                }}
-                placeholder={
-                  payoutMethod === "instapay" ? "name@instapay" : "010XXXXXXXX"
+              <span className="inline-flex items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-2.5 py-0.5 text-[0.72rem] font-semibold text-(--ink-muted)">
+                <ShieldCheck className="size-3.5 text-(--qisma-accent)" />
+                <span>خاصة بالإدارة فقط</span>
+              </span>
+            </div>
+
+            <input
+              ref={proofInputRef}
+              id="proofInput"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+              disabled={isPending}
+              aria-describedby={fieldErrors.proof ? "proofError" : undefined}
+              onChange={(event) => {
+                if (isPending) return;
+                const file = event.target.files?.[0] ?? null;
+                if (file) {
+                  handleSelectProofFile(file);
                 }
-                className={cn(
-                  "qisma-input px-3.5 font-[family-name:var(--font-num)]",
-                  fieldErrors.payoutAccount && "border-(--danger-border)"
-                )}
-              />
-              {fieldErrors.payoutAccount && (
-                <p className="m-0 text-xs font-semibold text-(--danger-ink)">
-                  {fieldErrors.payoutAccount}
-                </p>
-              )}
-            </div>
+                event.target.value = "";
+              }}
+              className="sr-only"
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="shareWhatsapp"
-                className="text-sm font-semibold text-(--ink-primary)"
-              >
-                رقم الواتساب
-              </label>
-              <input
-                id="shareWhatsapp"
-                type="tel"
-                dir="ltr"
-                inputMode="tel"
-                value={whatsapp}
-                disabled={isPending}
-                onChange={(e) => {
-                  setWhatsapp(e.target.value);
-                  if (fieldErrors.whatsapp) {
-                    setFieldErrors((prev) => ({
-                      ...prev,
-                      whatsapp: undefined,
-                    }));
+            {!proofFile || !proofPreviewUrl ? (
+              <div
+                role="button"
+                tabIndex={isPending ? -1 : 0}
+                aria-disabled={isPending}
+                aria-describedby={fieldErrors.proof ? "proofError" : undefined}
+                aria-label="اضغط لاختيار صورة إثبات الاشتراك أو اسحبها هنا"
+                onClick={openProofPicker}
+                onKeyDown={(event) => {
+                  if (isPending) return;
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openProofPicker();
                   }
                 }}
-                placeholder="010XXXXXXXX"
+                onDragEnter={handleDragEnterOrOver}
+                onDragOver={handleDragEnterOrOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
                 className={cn(
-                  "qisma-input px-3.5 font-[family-name:var(--font-num)]",
-                  fieldErrors.whatsapp && "border-(--danger-border)"
+                  "relative flex min-h-[176px] flex-col items-center justify-center gap-2.5 rounded-(--qisma-radius-md) border-[1.5px] border-dashed p-5 text-center transition-[border-color,background-color,box-shadow] duration-180 ease-(--ease-out)",
+                  isPending
+                    ? "cursor-not-allowed opacity-60"
+                    : "cursor-pointer",
+                  fieldErrors.proof
+                    ? "border-(--danger-border) bg-(--danger-bg)"
+                    : isDragOver
+                      ? "border-(--qisma-accent) bg-(--mint-soft) shadow-[0_0_0_4px_var(--focus-ring)]"
+                      : "border-(--border-strong) bg-(--surface-subtle) hover:border-(--qisma-accent) hover:bg-(--mint-soft)"
                 )}
-              />
-              {fieldErrors.whatsapp && (
-                <p className="m-0 text-xs font-semibold text-(--danger-ink)">
-                  {fieldErrors.whatsapp}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-12 items-center justify-center rounded-2xl border border-(--mint-border) bg-(--surface-pill-active) text-(--qisma-accent) shadow-(--icon-tile-shadow)"
+                >
+                  <Upload className="size-[22px]" strokeWidth={2} />
+                </span>
+                <p className="mt-0.5 mb-0 text-[0.9375rem] font-semibold text-(--ink-primary)">
+                  اضغط لرفع صورة إثبات الاشتراك أو اسحبها هنا
                 </p>
-              )}
-            </div>
+                <p className="m-0 max-w-[44ch] text-xs leading-relaxed text-(--ink-muted)">
+                  صورة لصفحة إدارة الاشتراك أو الفاتورة توضّح اسم الخدمة ونوع
+                  الباقة العائلية النشطة. يمكنك إخفاء آخر أرقام البطاقة البنكية.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[0.72rem] font-semibold text-(--ink-muted)">
+                  <span className="rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-0.5 font-[family-name:var(--font-num)]">
+                    PNG / JPG / WEBP
+                  </span>
+                  <span className="rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-0.5">
+                    بحد أقصى 4&nbsp;MB
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div
+                onDragEnter={handleDragEnterOrOver}
+                onDragOver={handleDragEnterOrOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "flex flex-col gap-3 rounded-(--qisma-radius-md) border p-4 transition-[border-color,background-color] duration-180 ease-(--ease-out)",
+                  fieldErrors.proof
+                    ? "border-(--danger-border) bg-(--danger-bg)"
+                    : isDragOver
+                      ? "border-(--qisma-accent) bg-(--mint-soft)"
+                      : "border-(--mint-border) bg-(--surface-subtle)"
+                )}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="h-[92px] w-[72px] shrink-0 overflow-hidden rounded-[12px] border border-(--border-subtle) bg-(--canvas-soft) shadow-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={proofPreviewUrl}
+                      alt="معاينة صورة إثبات الاشتراك"
+                      width={72}
+                      height={92}
+                      className="size-full object-cover"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-(--mint-border) bg-(--mint-soft) px-2.5 py-[3px] text-xs font-bold text-(--mint-ink)">
+                      <Check
+                        className="size-[13px]"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                      <span>تم إرفاق صورة الإثبات</span>
+                    </span>
+                    <p
+                      dir="ltr"
+                      className="m-0 truncate text-right font-[family-name:var(--font-num)] text-sm font-semibold text-(--ink-primary) [unicode-bidi:isolate]"
+                    >
+                      {proofFile.name}
+                    </p>
+                    <p className="mt-0.5 mb-0 font-[family-name:var(--font-num)] text-[0.78rem] text-(--ink-muted) tabular-nums">
+                      {formatFileSize(proofFile.size)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={openProofPicker}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-4 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors hover:border-(--border-strong) hover:text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <span>تغيير الصورة</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={handleRemoveProofFile}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-4 text-[0.8125rem] font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:text-(--danger-ink) disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <span>حذف</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {fieldErrors.proof && (
+              <p
+                id="proofError"
+                role="alert"
+                className="m-0 text-xs font-semibold text-(--danger-ink)"
+              >
+                {fieldErrors.proof}
+              </p>
+            )}
           </div>
 
+          {/* Required Egyptian Mobile Number */}
           <div className="flex flex-col gap-1.5">
             <label
-              htmlFor="shareNotes"
-              className="text-sm font-semibold text-(--ink-primary)"
+              htmlFor="shareWhatsapp"
+              className="text-sm font-bold text-(--ink-primary)"
             >
-              ملاحظة قصيرة (اختياري)
+              رقم الموبايل المصري (للتواصل العاجل){" "}
+              <span className="text-(--danger-ink)">*</span>
             </label>
             <input
-              id="shareNotes"
-              type="text"
-              maxLength={LISTING_NOTES_MAX_LENGTH}
-              value={notes}
+              id="shareWhatsapp"
+              type="tel"
+              dir="ltr"
+              inputMode="tel"
+              value={whatsapp}
               disabled={isPending}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="مثال: تجديد شهري يوم 1"
-              className="qisma-input px-3.5 text-sm"
+              onChange={(e) => {
+                setWhatsapp(e.target.value);
+                if (fieldErrors.whatsapp) {
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    whatsapp: undefined,
+                  }));
+                }
+              }}
+              placeholder="010XXXXXXXX"
+              className={cn(
+                "qisma-input px-3.5 font-[family-name:var(--font-num)]",
+                fieldErrors.whatsapp && "border-(--danger-border)"
+              )}
             />
+            <p className="m-0 text-[0.75rem] text-(--ink-muted)">
+              لا يظهر للمشتركين علناً — يُستخدم فقط للتنسيق السريع عند وجود طلب
+              دعوة أو نزاع.
+            </p>
+            {fieldErrors.whatsapp && (
+              <p className="m-0 text-xs font-semibold text-(--danger-ink)">
+                {fieldErrors.whatsapp}
+              </p>
+            )}
           </div>
 
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-(--qisma-radius-sm) border border-(--danger-border) bg-(--danger-bg) px-3.5 py-2.5 text-xs font-semibold text-(--danger-ink)"
+              className="flex flex-col gap-2.5 rounded-(--qisma-radius-sm) border border-(--danger-border) bg-(--danger-bg) px-3.5 py-2.5 text-xs font-semibold text-(--danger-ink) sm:flex-row sm:items-center sm:justify-between"
             >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{serverError}</span>
+              <div className="flex items-start gap-2">
+                <AlertTriangle
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{serverError}</span>
+              </div>
+              {serverErrorCode === "DUPLICATE_PLAN_LISTING" && (
+                <Link
+                  href="/account?tab=owner"
+                  className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-full border border-(--danger-border) bg-(--surface-pill-active) px-3 text-xs font-bold text-(--danger-ink) no-underline hover:bg-(--danger-bg)"
+                >
+                  <span>إدارة باقاتي في حسابي</span>
+                  <ArrowLeft className="size-3" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           )}
 
@@ -717,10 +1057,10 @@ export function SharePlanWizard({
               {isPending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  <span>جاري النشر...</span>
+                  <span>جاري إرسال الطلب...</span>
                 </>
               ) : (
-                <span>نشر الباقة</span>
+                <span>إرسال الباقة للمراجعة</span>
               )}
             </button>
           </div>

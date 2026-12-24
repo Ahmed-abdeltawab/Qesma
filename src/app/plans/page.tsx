@@ -16,7 +16,7 @@ import { getPlanAvailabilityMap } from "@/features/owner-listings/queries";
 export const metadata: Metadata = {
   title: "الباقات العائلية",
   description:
-    "تصفح أشهر الباقات العائلية حسب التصنيف وانضم لمجموعة مالك أو مقعد رسمي بالجنيه المصري.",
+    "تصفح أشهر الباقات العائلية حسب التصنيف وانضم لمجموعة مالك مُتحقق منها بالجنيه المصري.",
 };
 
 interface PlansPageProps {

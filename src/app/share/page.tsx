@@ -16,6 +16,7 @@ import {
 } from "@/features/auth/session";
 import { getCatalogPlans } from "@/features/catalog/queries";
 import { SharePlanWizard } from "@/features/owner-listings/components/share-plan-wizard";
+import { getOpenOwnerListingPlanMapForUser } from "@/features/owner-listings/queries";
 
 export const metadata: Metadata = {
   title: "شارك باقتك واكسب",
@@ -62,11 +63,16 @@ async function ShareLoader({ searchParams }: SharePageProps) {
     redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   }
 
+  const existingByPlanSlug = await getOpenOwnerListingPlanMapForUser(
+    authUser.id
+  ).catch(() => ({}));
+
   return (
     <SharePlanWizard
       user={authUser}
       plans={plans}
       initialPlanSlug={requestedPlan}
+      existingByPlanSlug={existingByPlanSlug}
     />
   );
 }

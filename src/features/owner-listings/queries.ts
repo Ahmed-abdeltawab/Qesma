@@ -1,8 +1,10 @@
 import "server-only";
-import { and, desc, eq, lt, sql } from "drizzle-orm";
+import { and, desc, eq, lt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { ownerListings, plans } from "@/db/schema";
 import type {
+  ActiveOwnerListingForCheckout,
+  ExistingOwnerPlanSummary,
   MyOwnerListing,
   PlanAvailabilitySummary,
   PublicOwnerListing,
@@ -102,8 +104,12 @@ export async function getOwnerListingsForUser(
       payoutMethod: ownerListings.payoutMethod,
       payoutAccount: ownerListings.payoutAccount,
       whatsappE164: ownerListings.whatsappE164,
+      proofStoragePath: ownerListings.proofStoragePath,
+      rejectionReason: ownerListings.rejectionReason,
+      reviewedAt: ownerListings.reviewedAt,
       notes: ownerListings.notes,
       status: ownerListings.status,
+      pausedByAdmin: ownerListings.pausedByAdmin,
       createdAt: ownerListings.createdAt,
     })
     .from(ownerListings)
@@ -128,6 +134,10 @@ export async function getOwnerListingsForUser(
     whatsappE164: row.whatsappE164,
     notes: row.notes,
     status: row.status,
+    pausedByAdmin: row.pausedByAdmin,
+    hasProof: Boolean(row.proofStoragePath),
+    rejectionReason: row.rejectionReason,
+    reviewedAt: row.reviewedAt ? row.reviewedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   }));
 }
@@ -135,7 +145,7 @@ export async function getOwnerListingsForUser(
 export async function getActiveOwnerListingForCheckout(
   listingId: string,
   planId: string
-): Promise<PublicOwnerListing | null> {
+): Promise<ActiveOwnerListingForCheckout | null> {
   const uuidRegex =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuidRegex.test(listingId)) {
@@ -147,6 +157,7 @@ export async function getActiveOwnerListingForCheckout(
   const [row] = await db
     .select({
       id: ownerListings.id,
+      ownerUserId: ownerListings.ownerUserId,
       planId: ownerListings.planId,
       ownerDisplayName: ownerListings.ownerDisplayName,
       totalSeats: ownerListings.totalSeats,
@@ -171,6 +182,7 @@ export async function getActiveOwnerListingForCheckout(
 
   return {
     id: row.id,
+    ownerUserId: row.ownerUserId,
     planId: row.planId,
     ownerFirstName: extractFirstName(row.ownerDisplayName),
     totalSeats: row.totalSeats,
@@ -179,4 +191,42 @@ export async function getActiveOwnerListingForCheckout(
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
   };
+}
+
+export async function getOpenOwnerListingPlanMapForUser(
+  userId: string
+): Promise<Record<string, ExistingOwnerPlanSummary>> {
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      id: ownerListings.id,
+      planSlug: plans.slug,
+      status: ownerListings.status,
+      totalSeats: ownerListings.totalSeats,
+      occupiedSeats: ownerListings.occupiedSeats,
+      pausedByAdmin: ownerListings.pausedByAdmin,
+    })
+    .from(ownerListings)
+    .innerJoin(plans, eq(ownerListings.planId, plans.id))
+    .where(
+      and(
+        eq(ownerListings.ownerUserId, userId),
+        ne(ownerListings.status, "rejected")
+      )
+    );
+
+  const map: Record<string, ExistingOwnerPlanSummary> = {};
+  for (const row of rows) {
+    if (row.status === "rejected") continue;
+    map[row.planSlug] = {
+      listingId: row.id,
+      planSlug: row.planSlug,
+      status: row.status,
+      totalSeats: row.totalSeats,
+      occupiedSeats: row.occupiedSeats,
+      pausedByAdmin: row.pausedByAdmin,
+    };
+  }
+  return map;
 }

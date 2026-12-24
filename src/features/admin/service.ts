@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, lt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   type OrderStatus,
@@ -8,11 +8,15 @@ import {
   orders,
   ownerListings,
 } from "@/db/schema";
-import { getAdminOrderDetail } from "./queries";
 import {
+  getAdminOrderDetail,
+  getAdminOwnerListingDetail,
+} from "./queries";
+import {
+  type ReviewOwnerListingInput,
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
-  toggleOwnerListingStatusSchema,
+  reviewOwnerListingSchema,
   transitionOrderStatusSchema,
   updateOrderMetadataSchema,
 } from "./schemas";
@@ -21,7 +25,7 @@ import {
   canTransitionOrderStatus,
   computeDefaultExpiresAt,
 } from "./status-transitions";
-import type { AdminOrderDetail } from "./types";
+import type { AdminOrderDetail, AdminOwnerListingItem } from "./types";
 
 export class AdminServiceError extends Error {
   readonly status: number;
@@ -250,30 +254,138 @@ export async function updateAdminOrderMetadata(
   return detail;
 }
 
-export async function setAdminOwnerListingStatus(
-  id: string,
-  status: "active" | "paused"
-): Promise<{ id: string; status: "active" | "paused" | "full" | "pending_review" }> {
-  const parsed = toggleOwnerListingStatusSchema.safeParse({ id, status });
+export async function reviewAdminOwnerListing(
+  rawInput: ReviewOwnerListingInput
+): Promise<AdminOwnerListingItem> {
+  const parsed = reviewOwnerListingSchema.safeParse(rawInput);
   if (!parsed.success) {
-    throw new AdminServiceError(400, "VALIDATION_ERROR", "معرّف العرض غير صالح.");
+    const firstMessage =
+      parsed.error.issues[0]?.message || "البيانات المدخلة غير صالحة.";
+    throw new AdminServiceError(400, "VALIDATION_ERROR", firstMessage);
   }
 
+  const input = parsed.data;
   const db = getDb();
-  const nextStatusExpr =
-    parsed.data.status === "paused"
-      ? sql<OwnerListingStatus>`'paused'`
-      : sql<OwnerListingStatus>`CASE WHEN ${ownerListings.occupiedSeats} >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`;
+  const now = new Date();
 
-  const [updated] = await db
-    .update(ownerListings)
-    .set({ status: nextStatusExpr, updatedAt: sql`now()` })
-    .where(eq(ownerListings.id, parsed.data.id))
-    .returning({ id: ownerListings.id, status: ownerListings.status });
+  await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({
+        id: ownerListings.id,
+        ownerUserId: ownerListings.ownerUserId,
+        planId: ownerListings.planId,
+        status: ownerListings.status,
+        occupiedSeats: ownerListings.occupiedSeats,
+        totalSeats: ownerListings.totalSeats,
+        adminNote: ownerListings.adminNote,
+      })
+      .from(ownerListings)
+      .where(eq(ownerListings.id, input.listingId))
+      .for("update")
+      .limit(1);
 
-  if (!updated) {
+    if (!existing) {
+      throw new AdminServiceError(404, "LISTING_NOT_FOUND", "العرض غير موجود.");
+    }
+
+    const nextAdminNote =
+      input.adminNote !== undefined ? input.adminNote : existing.adminNote;
+
+    if (input.decision === "approve") {
+      if (existing.status === "rejected") {
+        const [conflicting] = await tx
+          .select({ id: ownerListings.id })
+          .from(ownerListings)
+          .where(
+            and(
+              eq(ownerListings.ownerUserId, existing.ownerUserId),
+              eq(ownerListings.planId, existing.planId),
+              ne(ownerListings.id, existing.id),
+              ne(ownerListings.status, "rejected")
+            )
+          )
+          .limit(1);
+
+        if (conflicting) {
+          throw new AdminServiceError(
+            409,
+            "DUPLICATE_ACTIVE_LISTING",
+            "يوجد لدى هذا المالك عرض نشط أو قيد المراجعة بالفعل لنفس الباقة."
+          );
+        }
+      }
+
+      await tx
+        .update(ownerListings)
+        .set({
+          status: sql<OwnerListingStatus>`CASE WHEN ${ownerListings.occupiedSeats} >= ${ownerListings.totalSeats} THEN 'full' ELSE 'active' END`,
+          pausedByAdmin: false,
+          reviewedAt: now,
+          rejectionReason: null,
+          rejectedAt: null,
+          adminNote: nextAdminNote,
+          updatedAt: now,
+        })
+        .where(eq(ownerListings.id, existing.id));
+    } else if (input.decision === "reject") {
+      if (existing.occupiedSeats > 0) {
+        throw new AdminServiceError(
+          409,
+          "LISTING_HAS_OCCUPIED_SEATS",
+          "لا يمكن رفض مجموعة بها مشتركين نشطين حالياً؛ يمكنك إيقافها مؤقتاً بدلاً من ذلك."
+        );
+      }
+
+      const [rejected] = await tx
+        .update(ownerListings)
+        .set({
+          status: "rejected",
+          pausedByAdmin: false,
+          reviewedAt: now,
+          rejectedAt: now,
+          rejectionReason: input.rejectionReason ?? null,
+          adminNote: nextAdminNote,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(ownerListings.id, existing.id),
+            eq(ownerListings.occupiedSeats, 0)
+          )
+        )
+        .returning({ id: ownerListings.id });
+
+      if (!rejected) {
+        throw new AdminServiceError(
+          409,
+          "LISTING_HAS_OCCUPIED_SEATS",
+          "لا يمكن رفض مجموعة بها مشتركين نشطين حالياً؛ يمكنك إيقافها مؤقتاً بدلاً من ذلك."
+        );
+      }
+    } else {
+      if (existing.status === "rejected") {
+        throw new AdminServiceError(
+          400,
+          "INVALID_STATUS_TRANSITION",
+          "لا يمكن إيقاف عرض مرفوض مؤقتاً."
+        );
+      }
+
+      await tx
+        .update(ownerListings)
+        .set({
+          status: "paused",
+          pausedByAdmin: true,
+          adminNote: nextAdminNote,
+          updatedAt: now,
+        })
+        .where(eq(ownerListings.id, existing.id));
+    }
+  });
+
+  const detail = await getAdminOwnerListingDetail(input.listingId);
+  if (!detail) {
     throw new AdminServiceError(404, "LISTING_NOT_FOUND", "العرض غير موجود.");
   }
-
-  return updated;
+  return detail;
 }

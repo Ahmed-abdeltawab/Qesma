@@ -134,7 +134,7 @@ export function AdminNav({
                     dir="ltr"
                     className={cn(
                       "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-[family-name:var(--font-num)] text-[0.7rem] font-bold tabular-nums",
-                      tab.id === "orders"
+                      tab.id === "orders" || tab.id === "listings"
                         ? "bg-(--status-pending-bg) text-(--status-pending-ink)"
                         : "bg-(--mint-soft) text-(--mint-ink)"
                     )}

@@ -77,19 +77,31 @@ export interface AdminOrdersKpi {
   hasCostData: boolean;
 }
 
+export type AdminListingStatusFilter = "all" | OwnerListingStatus;
+
 export interface AdminOwnerListingItem {
   id: string;
   planId: string;
   planSlug: string;
   planName: string;
+  planIconKey: string;
+  ownerPayoutPerSeatEgp: number;
   ownerDisplayName: string;
+  ownerEmail: string;
   totalSeats: number;
   occupiedSeats: number;
-  payoutMethod: PaymentMethod;
-  payoutAccount: string;
+  payoutMethod: PaymentMethod | null;
+  payoutAccount: string | null;
   whatsappE164: string;
   notes: string | null;
   status: OwnerListingStatus;
+  pausedByAdmin: boolean;
+  hasProof: boolean;
+  proofUrl: string | null;
+  rejectionReason: string | null;
+  adminNote: string | null;
+  reviewedAt: string | null;
+  rejectedAt: string | null;
   createdAt: string;
 }
 

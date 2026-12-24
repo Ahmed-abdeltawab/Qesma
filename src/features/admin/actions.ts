@@ -15,17 +15,17 @@ import {
 } from "./auth";
 import {
   adminLoginSchema,
-  type ToggleOwnerListingStatusInput,
+  type ReviewOwnerListingInput,
   type TransitionOrderStatusInput,
   type UpdateOrderMetadataInput,
 } from "./schemas";
 import {
   AdminServiceError,
-  setAdminOwnerListingStatus,
+  reviewAdminOwnerListing,
   transitionAdminOrderStatus,
   updateAdminOrderMetadata,
 } from "./service";
-import type { AdminOrderDetail } from "./types";
+import type { AdminOrderDetail, AdminOwnerListingItem } from "./types";
 
 export interface AdminLoginState {
   error: string | null;
@@ -116,32 +116,30 @@ export async function updateOrderMetadataAction(
   }
 }
 
-export type AdminOwnerListingActionResult =
-  | {
-      ok: true;
-      id: string;
-      status: "active" | "paused" | "full" | "pending_review";
-    }
+export type AdminReviewListingActionResult =
+  | { ok: true; listing: AdminOwnerListingItem }
   | { ok: false; error: string };
 
-export async function toggleOwnerListingStatusAction(
-  input: ToggleOwnerListingStatusInput
-): Promise<AdminOwnerListingActionResult> {
+export async function reviewOwnerListingAction(
+  input: ReviewOwnerListingInput
+): Promise<AdminReviewListingActionResult> {
   try {
     await assertAdminSession();
-    const result = await setAdminOwnerListingStatus(input.id, input.status);
+    const listing = await reviewAdminOwnerListing(input);
     revalidatePath("/");
     revalidatePath("/plans");
+    revalidatePath(`/plans/${listing.planSlug}`);
+    revalidatePath("/account");
     revalidatePath("/admin");
-    return { ok: true, id: result.id, status: result.status };
+    return { ok: true, listing };
   } catch (err) {
     if (err instanceof AdminAuthError || err instanceof AdminServiceError) {
       return { ok: false, error: err.message };
     }
-    console.error("toggleOwnerListingStatusAction failed:", err);
+    console.error("reviewOwnerListingAction failed:", err);
     return {
       ok: false,
-      error: "تعذر تحديث حالة العرض. يرجى المحاولة مجدداً.",
+      error: "تعذر حفظ قرار المراجعة. يرجى المحاولة مجدداً.",
     };
   }
 }

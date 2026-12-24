@@ -1,0 +1,1 @@
+ALTER TABLE "owner_listings" ADD COLUMN "paused_by_admin" boolean DEFAULT false NOT NULL;
