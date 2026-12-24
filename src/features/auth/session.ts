@@ -44,6 +44,24 @@ function deriveWhatsappFromMetadata(user: User): string | null {
   return normalizeEgyptPhone(rawPhone);
 }
 
+function deriveAvatarUrl(user: User): string | null {
+  const rawAvatar =
+    user.user_metadata?.avatar_url ?? user.user_metadata?.picture;
+  if (typeof rawAvatar !== "string") {
+    return null;
+  }
+  const trimmed = rawAvatar.trim();
+  if (!trimmed) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function mapSupabaseUserToAuthUser(
   user: User,
   profile?: { fullName: string; whatsappE164: string | null } | null
@@ -58,6 +76,7 @@ export function mapSupabaseUserToAuthUser(
     email,
     fullName: profile?.fullName?.trim() || deriveFallbackName(user, email),
     whatsappE164: profile?.whatsappE164 ?? deriveWhatsappFromMetadata(user),
+    avatarUrl: deriveAvatarUrl(user),
     emailConfirmed: Boolean(user.email_confirmed_at),
   };
 }
