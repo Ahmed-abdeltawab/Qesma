@@ -7,7 +7,6 @@ import {
   CalendarClock,
   CheckCircle2,
   ExternalLink,
-  LogOut,
   Mail,
   Minus,
   PackageOpen,
@@ -25,7 +24,7 @@ import { updateOwnerListingAction } from "@/features/owner-listings/actions";
 import type { MyOwnerListing } from "@/features/owner-listings/types";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { logoutAction } from "../actions";
+import { UserAvatarMenu } from "./user-avatar-menu";
 import type { AccountDashboardData } from "../types";
 
 const ORDER_STATUS_DISPLAY: Record<
@@ -170,15 +169,12 @@ export function AccountDashboard({
       <FloatingNav
         activeRoute="account"
         authSlot={
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3.5 text-xs font-semibold text-(--ink-secondary) transition-colors hover:border-(--danger-border) hover:bg-(--danger-bg) hover:text-(--danger-ink)"
-            >
-              <LogOut className="size-3.5" aria-hidden="true" />
-              <span>خروج</span>
-            </button>
-          </form>
+          <UserAvatarMenu
+            fullName={user.fullName}
+            email={user.email}
+            avatarUrl={user.avatarUrl}
+            isActive
+          />
         }
       />
 

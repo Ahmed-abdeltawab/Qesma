@@ -1,22 +1,27 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { LogIn, User } from "lucide-react";
-import { getVerifiedSupabaseUser } from "../session";
+import { LogIn } from "lucide-react";
+import {
+  getVerifiedSupabaseUser,
+  mapSupabaseUserToAuthUser,
+} from "../session";
+import { UserAvatarMenu } from "./user-avatar-menu";
 
 export async function AuthNavSlot() {
   await connection();
   const user = await getVerifiedSupabaseUser();
 
   if (user) {
-    return (
-      <Link
-        href="/account"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-(--mint-ink) transition-opacity hover:opacity-85 md:px-3.5 md:text-sm"
-      >
-        <User className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>حسابي</span>
-      </Link>
-    );
+    const authUser = mapSupabaseUserToAuthUser(user);
+    if (authUser) {
+      return (
+        <UserAvatarMenu
+          fullName={authUser.fullName}
+          email={authUser.email}
+          avatarUrl={authUser.avatarUrl}
+        />
+      );
+    }
   }
 
   return (
@@ -34,7 +39,7 @@ export function AuthNavFallback() {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-11 w-[72px] animate-pulse rounded-full border border-(--border-subtle) bg-(--surface-subtle)"
+      className="inline-flex size-11 animate-pulse rounded-full border border-(--border-subtle) bg-(--surface-subtle) md:size-10"
     />
   );
 }

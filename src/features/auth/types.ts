@@ -6,6 +6,7 @@ export interface AuthUser {
   email: string;
   fullName: string;
   whatsappE164: string | null;
+  avatarUrl: string | null;
   emailConfirmed: boolean;
 }
 
