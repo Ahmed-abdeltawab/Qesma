@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdminEnv } from "./env";
 
 export const RECEIPTS_BUCKET = "receipts" as const;
+export const OWNER_PROOFS_BUCKET = "owner-proofs" as const;
 
 let cachedAdminClient: SupabaseClient | undefined;
 

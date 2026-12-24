@@ -77,10 +77,27 @@ export const updateOrderMetadataSchema = z.object({
   expiresAt: optionalIsoDateString,
 });
 
-export const toggleOwnerListingStatusSchema = z.object({
-  id: z.string().uuid("معرّف العرض غير صالح."),
-  status: z.enum(["active", "paused"]),
-});
+export const listingIdSchema = z.string().uuid("معرّف العرض غير صالح.");
+
+export const reviewOwnerListingSchema = z
+  .object({
+    listingId: listingIdSchema,
+    decision: z.enum(["approve", "reject", "pause"]),
+    rejectionReason: optionalTrimmedString(500),
+    adminNote: nullableTrimmedString(500),
+  })
+  .superRefine((val, ctx) => {
+    if (
+      val.decision === "reject" &&
+      (!val.rejectionReason || val.rejectionReason.length < 3)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["rejectionReason"],
+        message: "يرجى كتابة سبب الرفض (3 أحرف على الأقل) ليظهر للمالك.",
+      });
+    }
+  });
 
 export type TransitionOrderStatusInput = z.input<
   typeof transitionOrderStatusSchema
@@ -88,6 +105,4 @@ export type TransitionOrderStatusInput = z.input<
 export type UpdateOrderMetadataInput = z.input<
   typeof updateOrderMetadataSchema
 >;
-export type ToggleOwnerListingStatusInput = z.input<
-  typeof toggleOwnerListingStatusSchema
->;
+export type ReviewOwnerListingInput = z.input<typeof reviewOwnerListingSchema>;

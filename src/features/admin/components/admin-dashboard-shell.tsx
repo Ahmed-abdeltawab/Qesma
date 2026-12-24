@@ -110,19 +110,19 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
   const [orderOverrides, setOrderOverrides] = React.useState<
     Record<string, { fetchedAt: string; item: AdminOrderListItem }>
   >({});
-  const [listingStatusOverrides, setListingStatusOverrides] = React.useState<
-    Record<string, { fetchedAt: string; status: AdminOwnerListingItem["status"] }>
+  const [listingOverrides, setListingOverrides] = React.useState<
+    Record<string, { fetchedAt: string; item: AdminOwnerListingItem }>
   >({});
 
   const ownerListings = React.useMemo(
     () =>
       initialData.ownerListings.map((item) => {
-        const override = listingStatusOverrides[item.id];
+        const override = listingOverrides[item.id];
         return override && override.fetchedAt === initialData.fetchedAt
-          ? { ...item, status: override.status }
+          ? override.item
           : item;
       }),
-    [initialData.ownerListings, initialData.fetchedAt, listingStatusOverrides]
+    [initialData.ownerListings, initialData.fetchedAt, listingOverrides]
   );
 
   const orders = React.useMemo(
@@ -209,13 +209,10 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
     });
   };
 
-  const handleListingStatusUpdated = (
-    id: string,
-    status: AdminOwnerListingItem["status"]
-  ) => {
-    setListingStatusOverrides((prev) => ({
+  const handleListingUpdated = (updated: AdminOwnerListingItem) => {
+    setListingOverrides((prev) => ({
       ...prev,
-      [id]: { fetchedAt: initialData.fetchedAt, status },
+      [updated.id]: { fetchedAt: initialData.fetchedAt, item: updated },
     }));
     startTransition(() => {
       router.refresh();
@@ -261,7 +258,7 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
               {activeTab === "orders"
                 ? "راجع إيصالات التحويل، أرسل الدعوات، وتابع الاشتراكات النشطة."
                 : activeTab === "listings"
-                  ? "تابع عروض الباقات العائلية المنشورة من المُلاك وحالة المقاعد."
+                  ? "راجع إثباتات الاشتراك ووافق على عروض المُلاك أو ارفضها مع ذكر السبب."
                   : "متابعة حية لأداء الباقات، التجديد، ومسار التحويل."}
             </p>
           </div>
@@ -287,7 +284,7 @@ export function AdminDashboardShell({ initialData }: AdminDashboardShellProps) {
         {activeTab === "listings" && (
           <AdminListingsPanel
             ownerListings={ownerListings}
-            onListingStatusUpdated={handleListingStatusUpdated}
+            onListingUpdated={handleListingUpdated}
           />
         )}
 

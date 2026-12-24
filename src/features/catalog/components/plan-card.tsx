@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -97,17 +97,14 @@ export function PlanCard({ plan, isFeatured = false }: PlanCardProps) {
             </span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-(--ink-muted)">
-            <ShieldCheck
-              className="size-3.5 shrink-0 text-(--qisma-accent)"
-              aria-hidden="true"
-            />
-            <span>دعوة رسمية</span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-(--ink-muted)">
+            <Users className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>لا توجد مقاعد حالياً</span>
           </span>
         )}
 
         <span className="inline-flex items-center gap-1 text-xs font-bold text-(--ink-primary) transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-(--qisma-accent)">
-          <span>اختر</span>
+          <span>{openSeatsCount > 0 ? "اختر" : "التفاصيل"}</span>
           <ArrowLeft className="size-3.5" strokeWidth={2.3} aria-hidden="true" />
         </span>
       </div>

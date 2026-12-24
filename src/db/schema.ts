@@ -26,10 +26,11 @@ export const PLAN_CATEGORIES = [
 export type PlanCategory = (typeof PLAN_CATEGORIES)[number];
 
 export const OWNER_LISTING_STATUSES = [
+  "pending_review",
   "active",
   "paused",
   "full",
-  "pending_review",
+  "rejected",
 ] as const;
 export type OwnerListingStatus = (typeof OWNER_LISTING_STATUSES)[number];
 
@@ -186,13 +187,19 @@ export const ownerListings = pgTable(
     ownerDisplayName: text("owner_display_name").notNull(),
     totalSeats: integer("total_seats").notNull(),
     occupiedSeats: integer("occupied_seats").notNull().default(0),
-    payoutMethod: text("payout_method", { enum: PAYMENT_METHODS }).notNull(),
-    payoutAccount: text("payout_account").notNull(),
+    payoutMethod: text("payout_method", { enum: PAYMENT_METHODS }),
+    payoutAccount: text("payout_account"),
     whatsappE164: text("whatsapp_e164").notNull(),
+    proofStoragePath: text("proof_storage_path"),
+    rejectionReason: text("rejection_reason"),
+    adminNote: text("admin_note"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    rejectedAt: timestamp("rejected_at", { withTimezone: true }),
     notes: text("notes"),
     status: text("status", { enum: OWNER_LISTING_STATUSES })
       .notNull()
-      .default("active"),
+      .default("pending_review"),
+    pausedByAdmin: boolean("paused_by_admin").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -207,6 +214,12 @@ export const ownerListings = pgTable(
       t.createdAt
     ),
     index("owner_listings_owner_user_idx").on(t.ownerUserId, t.createdAt),
+    index("owner_listings_status_created_idx").on(t.status, t.createdAt),
+    uniqueIndex("owner_listings_one_open_per_owner_plan_uq")
+      .on(t.ownerUserId, t.planId)
+      .where(
+        sql`${t.status} IN ('pending_review', 'active', 'paused', 'full')`
+      ),
     check(
       "owner_listings_total_seats_check",
       sql`${t.totalSeats} BETWEEN 1 AND 10`
@@ -217,11 +230,15 @@ export const ownerListings = pgTable(
     ),
     check(
       "owner_listings_payout_method_check",
-      sql`${t.payoutMethod} IN ('instapay', 'vodafone_cash')`
+      sql`${t.payoutMethod} IS NULL OR ${t.payoutMethod} IN ('instapay', 'vodafone_cash')`
     ),
     check(
       "owner_listings_status_check",
-      sql`${t.status} IN ('active', 'paused', 'full', 'pending_review')`
+      sql`${t.status} IN ('pending_review', 'active', 'paused', 'full', 'rejected')`
+    ),
+    check(
+      "owner_listings_rejected_timestamp_check",
+      sql`(${t.status} <> 'rejected') OR (${t.rejectedAt} IS NOT NULL)`
     ),
   ]
 ).enableRLS();

@@ -313,7 +313,7 @@ export function MarketplaceHome({ catalog }: MarketplaceHomeProps) {
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-(--mint-soft) font-[family-name:var(--font-num)] text-xs font-bold text-(--mint-ink)">
                   1
                 </span>
-                <span>اختر الباقة وانضم لمجموعة مالك أو مقعد رسمي.</span>
+                <span>اختر الباقة وانضم لمجموعة مالك مُتحقق منها.</span>
               </li>
               <li className="qisma-glass-recessed flex items-center gap-3 rounded-(--qisma-radius-sm) px-3.5 py-2.5">
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-(--mint-soft) font-[family-name:var(--font-num)] text-xs font-bold text-(--mint-ink)">

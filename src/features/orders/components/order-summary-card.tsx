@@ -1,30 +1,25 @@
 "use client";
 
-import { Check, Loader2, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeftRight, Check, Loader2, Users } from "lucide-react";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import { formatEgp } from "@/lib/formatters";
 import type { CheckoutPlanOption, CheckoutTierOption } from "../types";
 
 interface OrderSummaryCardProps {
-  plans: CheckoutPlanOption[];
   activePlan: CheckoutPlanOption;
   activeTier: CheckoutTierOption;
-  selectedGroupName?: string | null;
+  selectedGroupName: string;
   isSubmitting: boolean;
-  selectId?: string;
   hideDesktopSubmit?: boolean;
-  onPlanChange: (planSlug: string) => void;
 }
 
 export function OrderSummaryCard({
-  plans,
   activePlan,
   activeTier,
   selectedGroupName,
   isSubmitting,
-  selectId = "planSelect",
   hideDesktopSubmit = false,
-  onPlanChange,
 }: OrderSummaryCardProps) {
   const isMonthlyComparison =
     activeTier.tierKey === "monthly" &&
@@ -59,35 +54,20 @@ export function OrderSummaryCard({
         )}
       </div>
 
-      {/* Quick Plan & Tier Switcher */}
-      <div className="mb-4 flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
-        {selectedGroupName && (
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 py-1 text-xs font-bold text-(--mint-ink)">
-            <Users className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>الانضمام إلى مجموعة {selectedGroupName}</span>
-          </div>
-        )}
-        <div>
-          <label
-            htmlFor={selectId}
-            className="block text-[0.78rem] font-semibold text-(--ink-muted)"
-          >
-            الباقة المختارة (تغيير سريع)
-          </label>
-          <select
-            id={selectId}
-            value={activePlan.slug}
-            onChange={(e) => onPlanChange(e.target.value)}
-            disabled={isSubmitting}
-            className="mt-1.5 min-h-11 w-full cursor-pointer rounded-(--qisma-radius-sm) border border-(--border-subtle) bg-(--surface-pill-active) px-3.5 text-sm font-semibold text-(--ink-primary) transition-colors duration-180 ease-(--ease-out) hover:border-(--border-strong) disabled:opacity-60 [&_option]:bg-(--card) [&_option]:text-(--ink-primary)"
-          >
-            {plans.map((plan) => (
-              <option key={plan.id} value={plan.slug}>
-                {plan.name} — {plan.subtitle}
-              </option>
-            ))}
-          </select>
+      {/* Selected P2P Owner Group */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-(--mint-border) bg-(--mint-soft) px-3 py-1 text-xs font-bold text-(--mint-ink)">
+          <Users className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>مجموعة {selectedGroupName}</span>
         </div>
+
+        <Link
+          href={`/plans/${encodeURIComponent(activePlan.slug)}`}
+          className="inline-flex items-center gap-1 text-xs font-bold text-(--qisma-accent) no-underline hover:underline"
+        >
+          <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+          <span>تغيير المجموعة</span>
+        </Link>
       </div>
 
       <div className="mb-4 flex flex-col gap-2.5 border-y border-(--border-subtle) py-3">
@@ -123,7 +103,7 @@ export function OrderSummaryCard({
           )}
 
         <div className="flex items-center justify-between gap-2 text-sm text-(--ink-secondary)">
-          <span>رسوم التحقق والتفعيل</span>
+          <span>رسوم الضمان والتحقق</span>
           <span className="font-[family-name:var(--font-num)] font-bold text-(--qisma-accent) tabular-nums">
             مجاناً (0 ج.م)
           </span>
@@ -184,8 +164,8 @@ export function OrderSummaryCard({
               <span>تأكيد الطلب وإرسال الإيصال</span>
             )}
           </button>
-          <p className="mt-2.5 mb-0 text-center text-[0.78rem] text-(--ink-muted)">
-            مراجعة الإيصال وإرسال الدعوة خلال 15–30 دقيقة
+          <p className="mt-2.5 mb-0 text-center text-[0.78rem] leading-relaxed text-(--ink-muted)">
+            بعد تأكيد التحويل، يرسل المالك الدعوة خلال 24 ساعة بضمان قِسمة
           </p>
         </div>
       )}

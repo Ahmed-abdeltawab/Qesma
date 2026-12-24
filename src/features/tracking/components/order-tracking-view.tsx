@@ -277,9 +277,7 @@ export function OrderTrackingView({
       order.status === "rejected" ||
       order.status === "cancelled");
 
-  const renewHref = order.tierKey
-    ? `/checkout?plan=${encodeURIComponent(order.planSlug)}&tier=${encodeURIComponent(order.tierKey)}`
-    : `/checkout?plan=${encodeURIComponent(order.planSlug)}`;
+  const renewHref = `/plans/${encodeURIComponent(order.planSlug)}`;
 
   const whatsappButtonLabel =
     order.status === "invite_sent"

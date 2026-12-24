@@ -3,7 +3,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
 
-const RECEIPTS_BUCKET = "receipts";
+const PRIVATE_BUCKETS = ["receipts", "owner-proofs"] as const;
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
@@ -30,34 +30,36 @@ async function main() {
     throw listError;
   }
 
-  const existing = buckets.find((bucket) => bucket.name === RECEIPTS_BUCKET);
-
   const bucketOptions = {
     public: false,
     fileSizeLimit: MAX_FILE_SIZE_BYTES,
     allowedMimeTypes: ALLOWED_MIME_TYPES,
   };
 
-  if (!existing) {
-    const { error: createError } = await supabase.storage.createBucket(
-      RECEIPTS_BUCKET,
-      bucketOptions
-    );
-    if (createError) {
-      throw createError;
+  for (const bucketName of PRIVATE_BUCKETS) {
+    const existing = buckets.find((bucket) => bucket.name === bucketName);
+
+    if (!existing) {
+      const { error: createError } = await supabase.storage.createBucket(
+        bucketName,
+        bucketOptions
+      );
+      if (createError) {
+        throw createError;
+      }
+      console.log(`Created private storage bucket "${bucketName}".`);
+    } else {
+      const { error: updateError } = await supabase.storage.updateBucket(
+        bucketName,
+        bucketOptions
+      );
+      if (updateError) {
+        throw updateError;
+      }
+      console.log(
+        `Updated private storage bucket "${bucketName}" configuration.`
+      );
     }
-    console.log(`Created private storage bucket "${RECEIPTS_BUCKET}".`);
-  } else {
-    const { error: updateError } = await supabase.storage.updateBucket(
-      RECEIPTS_BUCKET,
-      bucketOptions
-    );
-    if (updateError) {
-      throw updateError;
-    }
-    console.log(
-      `Updated private storage bucket "${RECEIPTS_BUCKET}" configuration.`
-    );
   }
 }
 

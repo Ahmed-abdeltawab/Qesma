@@ -9,13 +9,15 @@ import {
   orders,
   ownerListings,
   plans,
+  userProfiles,
 } from "@/db/schema";
 import { getSiteUrl } from "@/lib/env";
 import { isOrderExpired } from "@/lib/formatters";
-import { RECEIPTS_BUCKET, getSupabaseAdmin } from "@/lib/supabase-admin";
+import { downloadPrivateImage } from "@/lib/image-storage";
+import { OWNER_PROOFS_BUCKET, RECEIPTS_BUCKET } from "@/lib/supabase-admin";
 import { assertAdminSession } from "./auth";
 import { computeAdminKpi, computeAdminMetrics } from "./metrics-calculator";
-import { orderIdSchema } from "./schemas";
+import { listingIdSchema, orderIdSchema } from "./schemas";
 import type {
   AdminDashboardPayload,
   AdminOrderDetail,
@@ -24,25 +26,6 @@ import type {
 } from "./types";
 
 const EXPIRING_SOON_WINDOW_MS = 48 * 60 * 60 * 1000;
-
-function resolveReceiptMimeType(
-  storagePath: string,
-  blobType: string | undefined
-): string {
-  if (
-    blobType === "image/png" ||
-    blobType === "image/jpeg" ||
-    blobType === "image/webp"
-  ) {
-    return blobType;
-  }
-
-  const lower = storagePath.toLowerCase();
-  if (lower.endsWith(".png")) return "image/png";
-  if (lower.endsWith(".webp")) return "image/webp";
-  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
-  return "application/octet-stream";
-}
 
 function toIso(date: Date | null | undefined): string | null {
   return date ? date.toISOString() : null;
@@ -89,20 +72,39 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
           planId: ownerListings.planId,
           planSlug: plans.slug,
           planName: plans.name,
+          planIconKey: plans.iconKey,
+          ownerPayoutPerSeatEgp: plans.ownerPayoutPerSeatEgp,
           ownerDisplayName: ownerListings.ownerDisplayName,
+          ownerEmail: userProfiles.email,
           totalSeats: ownerListings.totalSeats,
           occupiedSeats: ownerListings.occupiedSeats,
           payoutMethod: ownerListings.payoutMethod,
           payoutAccount: ownerListings.payoutAccount,
           whatsappE164: ownerListings.whatsappE164,
+          proofStoragePath: ownerListings.proofStoragePath,
+          rejectionReason: ownerListings.rejectionReason,
+          adminNote: ownerListings.adminNote,
+          reviewedAt: ownerListings.reviewedAt,
+          rejectedAt: ownerListings.rejectedAt,
           notes: ownerListings.notes,
           status: ownerListings.status,
+          pausedByAdmin: ownerListings.pausedByAdmin,
           createdAt: ownerListings.createdAt,
         })
         .from(ownerListings)
         .innerJoin(plans, eq(ownerListings.planId, plans.id))
-        .orderBy(desc(ownerListings.createdAt))
-        .catch(() => []),
+        .innerJoin(
+          userProfiles,
+          eq(ownerListings.ownerUserId, userProfiles.id)
+        )
+        .orderBy(
+          sql`CASE WHEN ${ownerListings.status} = 'pending_review' THEN 0 ELSE 1 END`,
+          desc(ownerListings.createdAt)
+        )
+        .catch((err) => {
+          console.error("Failed to fetch admin ownerListings:", err);
+          return [];
+        }),
       db
         .select({
           eventType: funnelEvents.eventType,
@@ -162,7 +164,10 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
       planId: row.planId,
       planSlug: row.planSlug,
       planName: row.planName,
+      planIconKey: row.planIconKey,
+      ownerPayoutPerSeatEgp: row.ownerPayoutPerSeatEgp,
       ownerDisplayName: row.ownerDisplayName,
+      ownerEmail: row.ownerEmail,
       totalSeats: row.totalSeats,
       occupiedSeats: row.occupiedSeats,
       payoutMethod: row.payoutMethod,
@@ -170,6 +175,15 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
       whatsappE164: row.whatsappE164,
       notes: row.notes,
       status: row.status,
+      pausedByAdmin: row.pausedByAdmin,
+      hasProof: Boolean(row.proofStoragePath),
+      proofUrl: row.proofStoragePath
+        ? `/api/admin/listings/${row.id}/proof`
+        : null,
+      rejectionReason: row.rejectionReason,
+      adminNote: row.adminNote,
+      reviewedAt: toIso(row.reviewedAt),
+      rejectedAt: toIso(row.rejectedAt),
       createdAt: row.createdAt.toISOString(),
     })
   );
@@ -336,16 +350,12 @@ export async function getAdminOrderReceipt(
     };
   }
 
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase.storage
-    .from(RECEIPTS_BUCKET)
-    .download(orderRow.receiptStoragePath);
+  const downloaded = await downloadPrivateImage(
+    RECEIPTS_BUCKET,
+    orderRow.receiptStoragePath
+  );
 
-  if (error || !data) {
-    console.error(
-      `Failed to download receipt "${orderRow.receiptStoragePath}":`,
-      error?.message
-    );
+  if (!downloaded) {
     return {
       ok: false,
       status: 502,
@@ -354,15 +364,165 @@ export async function getAdminOrderReceipt(
     };
   }
 
-  const arrayBuffer = await data.arrayBuffer();
-  const contentType = resolveReceiptMimeType(
-    orderRow.receiptStoragePath,
-    data.type
+  return {
+    ok: true,
+    data: downloaded.data,
+    contentType: downloaded.contentType,
+  };
+}
+
+export async function getAdminOwnerListingDetail(
+  listingId: string
+): Promise<AdminOwnerListingItem | null> {
+  await assertAdminSession();
+
+  const parsed = listingIdSchema.safeParse(listingId);
+  if (!parsed.success) {
+    return null;
+  }
+
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: ownerListings.id,
+      planId: ownerListings.planId,
+      planSlug: plans.slug,
+      planName: plans.name,
+      planIconKey: plans.iconKey,
+      ownerPayoutPerSeatEgp: plans.ownerPayoutPerSeatEgp,
+      ownerDisplayName: ownerListings.ownerDisplayName,
+      ownerEmail: userProfiles.email,
+      totalSeats: ownerListings.totalSeats,
+      occupiedSeats: ownerListings.occupiedSeats,
+      payoutMethod: ownerListings.payoutMethod,
+      payoutAccount: ownerListings.payoutAccount,
+      whatsappE164: ownerListings.whatsappE164,
+      proofStoragePath: ownerListings.proofStoragePath,
+      rejectionReason: ownerListings.rejectionReason,
+      adminNote: ownerListings.adminNote,
+      reviewedAt: ownerListings.reviewedAt,
+      rejectedAt: ownerListings.rejectedAt,
+      notes: ownerListings.notes,
+      status: ownerListings.status,
+      pausedByAdmin: ownerListings.pausedByAdmin,
+      createdAt: ownerListings.createdAt,
+    })
+    .from(ownerListings)
+    .innerJoin(plans, eq(ownerListings.planId, plans.id))
+    .innerJoin(userProfiles, eq(ownerListings.ownerUserId, userProfiles.id))
+    .where(eq(ownerListings.id, parsed.data))
+    .limit(1);
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    planId: row.planId,
+    planSlug: row.planSlug,
+    planName: row.planName,
+    planIconKey: row.planIconKey,
+    ownerPayoutPerSeatEgp: row.ownerPayoutPerSeatEgp,
+    ownerDisplayName: row.ownerDisplayName,
+    ownerEmail: row.ownerEmail,
+    totalSeats: row.totalSeats,
+    occupiedSeats: row.occupiedSeats,
+    payoutMethod: row.payoutMethod,
+    payoutAccount: row.payoutAccount,
+    whatsappE164: row.whatsappE164,
+    notes: row.notes,
+    status: row.status,
+    pausedByAdmin: row.pausedByAdmin,
+    hasProof: Boolean(row.proofStoragePath),
+    proofUrl: row.proofStoragePath
+      ? `/api/admin/listings/${row.id}/proof`
+      : null,
+    rejectionReason: row.rejectionReason,
+    adminNote: row.adminNote,
+    reviewedAt: toIso(row.reviewedAt),
+    rejectedAt: toIso(row.rejectedAt),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export type AdminOwnerListingProofResult =
+  | {
+      ok: true;
+      data: ArrayBuffer;
+      contentType: string;
+    }
+  | {
+      ok: false;
+      status: 400 | 404 | 502;
+      code:
+        | "INVALID_LISTING_ID"
+        | "LISTING_NOT_FOUND"
+        | "PROOF_NOT_FOUND"
+        | "PROOF_DOWNLOAD_FAILED";
+      error: string;
+    };
+
+export async function getAdminOwnerListingProof(
+  listingId: string
+): Promise<AdminOwnerListingProofResult> {
+  await assertAdminSession();
+
+  const parsed = listingIdSchema.safeParse(listingId);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_LISTING_ID",
+      error: "معرّف العرض غير صالح.",
+    };
+  }
+
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: ownerListings.id,
+      proofStoragePath: ownerListings.proofStoragePath,
+    })
+    .from(ownerListings)
+    .where(eq(ownerListings.id, parsed.data))
+    .limit(1);
+
+  if (!row) {
+    return {
+      ok: false,
+      status: 404,
+      code: "LISTING_NOT_FOUND",
+      error: "العرض غير موجود.",
+    };
+  }
+
+  if (!row.proofStoragePath) {
+    return {
+      ok: false,
+      status: 404,
+      code: "PROOF_NOT_FOUND",
+      error: "لا توجد صورة إثبات مرفقة لهذا العرض.",
+    };
+  }
+
+  const downloaded = await downloadPrivateImage(
+    OWNER_PROOFS_BUCKET,
+    row.proofStoragePath
   );
+
+  if (!downloaded) {
+    return {
+      ok: false,
+      status: 502,
+      code: "PROOF_DOWNLOAD_FAILED",
+      error: "تعذر تحميل صورة إثبات الاشتراك من المخزن.",
+    };
+  }
 
   return {
     ok: true,
-    data: arrayBuffer,
-    contentType,
+    data: downloaded.data,
+    contentType: downloaded.contentType,
   };
 }

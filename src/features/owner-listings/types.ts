@@ -15,6 +15,10 @@ export interface PublicOwnerListing {
   createdAt: string;
 }
 
+export interface ActiveOwnerListingForCheckout extends PublicOwnerListing {
+  ownerUserId: string;
+}
+
 export interface MyOwnerListing {
   id: string;
   planId: string;
@@ -27,11 +31,15 @@ export interface MyOwnerListing {
   totalSeats: number;
   occupiedSeats: number;
   availableSeats: number;
-  payoutMethod: PaymentMethod;
-  payoutAccount: string;
+  payoutMethod: PaymentMethod | null;
+  payoutAccount: string | null;
   whatsappE164: string;
   notes: string | null;
   status: OwnerListingStatus;
+  pausedByAdmin: boolean;
+  hasProof: boolean;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
   createdAt: string;
 }
 
@@ -40,13 +48,21 @@ export interface PlanAvailabilitySummary {
   openSeatsCount: number;
 }
 
+export interface ExistingOwnerPlanSummary {
+  listingId: string;
+  planSlug: string;
+  status: Exclude<OwnerListingStatus, "rejected">;
+  totalSeats: number;
+  occupiedSeats: number;
+  pausedByAdmin: boolean;
+}
+
 export interface OwnerListingFieldErrors {
   planSlug?: string;
   totalSeats?: string;
-  payoutMethod?: string;
-  payoutAccount?: string;
   whatsapp?: string;
   notes?: string;
+  proof?: string;
 }
 
 export type CreateOwnerListingResult =
@@ -57,6 +73,7 @@ export type CreateOwnerListingResult =
   | {
       ok: false;
       error: string;
+      code?: string;
       fieldErrors?: OwnerListingFieldErrors;
     };
 

@@ -234,12 +234,7 @@ export async function assertAuthUser(): Promise<AuthUser> {
   return user;
 }
 
-/**
- * Resolves the authenticated subscriber's `user_profiles.id` and ensures the
- * profile row exists so `orders.user_id` FK cannot fail. Throws `UserAuthError`
- * if the caller is not signed in.
- */
-export async function requireAuthenticatedOrderUserId(): Promise<string> {
+export async function requireAuthenticatedUser(): Promise<AuthUser> {
   const user = await getVerifiedSupabaseUser();
   if (!user) {
     throw new UserAuthError();
@@ -250,5 +245,15 @@ export async function requireAuthenticatedOrderUserId(): Promise<string> {
     throw new UserAuthError();
   }
 
+  return profile;
+}
+
+/**
+ * Resolves the authenticated subscriber's `user_profiles.id` and ensures the
+ * profile row exists so `orders.user_id` FK cannot fail. Throws `UserAuthError`
+ * if the caller is not signed in.
+ */
+export async function requireAuthenticatedOrderUserId(): Promise<string> {
+  const profile = await requireAuthenticatedUser();
   return profile.id;
 }

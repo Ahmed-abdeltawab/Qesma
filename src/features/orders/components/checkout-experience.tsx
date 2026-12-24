@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, ChevronDown, Loader2, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
 import type { PaymentMethod, TierKey } from "@/db/schema";
@@ -29,16 +30,14 @@ import { OrderConfirmationView } from "./order-confirmation-view";
 import { OrderSummaryCard } from "./order-summary-card";
 
 interface CheckoutExperienceProps {
-  plans: CheckoutPlanOption[];
-  initialPlanSlug: string;
+  plan: CheckoutPlanOption;
   initialTierKey: TierKey;
   accountEmail: string;
   initialEmail?: string;
-  selectedListing?: {
+  selectedListing: {
     id: string;
     ownerFirstName: string;
-  } | null;
-  requestedPlanUnavailable?: boolean;
+  };
   paymentConfig: PublicPaymentConfig;
 }
 
@@ -108,7 +107,9 @@ function getServerSubmittedOrderSnapshot(): StoredSubmittedOrder | null {
   return null;
 }
 
-function writeSubmittedOrderSnapshot(stored: StoredSubmittedOrder | null): void {
+function writeSubmittedOrderSnapshot(
+  stored: StoredSubmittedOrder | null
+): void {
   if (typeof window === "undefined") return;
   try {
     if (stored) {
@@ -128,7 +129,10 @@ function writeSubmittedOrderSnapshot(stored: StoredSubmittedOrder | null): void 
 }
 
 function generateClientUuid(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `id_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -152,26 +156,21 @@ function getOrCreateSessionId(): string {
 }
 
 export function CheckoutExperience({
-  plans,
-  initialPlanSlug,
+  plan: activePlan,
   initialTierKey,
   accountEmail,
   initialEmail = "",
-  selectedListing = null,
-  requestedPlanUnavailable = false,
+  selectedListing,
   paymentConfig,
 }: CheckoutExperienceProps) {
   const router = useRouter();
 
-  const [planSlug, setPlanSlug] = React.useState(initialPlanSlug);
-  const [tierKey, setTierKey] = React.useState<TierKey>(initialTierKey);
-  const [activeListing, setActiveListing] = React.useState(selectedListing);
   const [paymentMethod, setPaymentMethod] =
     React.useState<PaymentMethod>("instapay");
   const [mobileSummaryOpen, setMobileSummaryOpen] = React.useState(false);
-
-  const [unavailableNoticeDismissed, setUnavailableNoticeDismissed] =
-    React.useState(false);
+  const [listingUnavailableError, setListingUnavailableError] = React.useState<
+    string | null
+  >(null);
 
   const storedSubmission = React.useSyncExternalStore(
     subscribeSubmittedOrder,
@@ -186,9 +185,6 @@ export function CheckoutExperience({
   const [receiptPreviewUrl, setReceiptPreviewUrl] = React.useState<
     string | null
   >(null);
-  const [receiptAttachedPrice, setReceiptAttachedPrice] = React.useState<
-    number | null
-  >(null);
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isRedirecting, setIsRedirecting] = React.useState(false);
@@ -199,26 +195,17 @@ export function CheckoutExperience({
   const previewUrlRef = React.useRef<string | null>(null);
   const submittingRef = React.useRef(false);
   const idempotencyKeyRef = React.useRef<string>(generateClientUuid());
-  const lastInitialRef = React.useRef({
-    planSlug: initialPlanSlug,
-    tierKey: initialTierKey,
-  });
-
-  const activePlan = React.useMemo(
-    () => plans.find((p) => p.slug === planSlug) ?? plans[0],
-    [plans, planSlug]
-  );
 
   const activeTier: CheckoutTierOption = React.useMemo(
     () =>
-      activePlan.tiers.find((t) => t.tierKey === tierKey) ??
+      activePlan.tiers.find((t) => t.tierKey === initialTierKey) ??
       activePlan.tiers.find((t) => t.tierKey === activePlan.defaultTierKey) ??
       activePlan.tiers[0],
-    [activePlan, tierKey]
+    [activePlan, initialTierKey]
   );
 
   const recoveredSubmission =
-    storedSubmission && storedSubmission.order.planSlug === initialPlanSlug
+    storedSubmission && storedSubmission.order.planSlug === activePlan.slug
       ? storedSubmission
       : null;
 
@@ -249,21 +236,6 @@ export function CheckoutExperience({
   }, [hasUnsavedChanges]);
 
   React.useEffect(() => {
-    const prev = lastInitialRef.current;
-    if (
-      prev.planSlug !== initialPlanSlug ||
-      prev.tierKey !== initialTierKey
-    ) {
-      lastInitialRef.current = {
-        planSlug: initialPlanSlug,
-        tierKey: initialTierKey,
-      };
-      setPlanSlug(initialPlanSlug);
-      setTierKey(initialTierKey);
-    }
-  }, [initialPlanSlug, initialTierKey]);
-
-  React.useEffect(() => {
     previewUrlRef.current = receiptPreviewUrl;
   }, [receiptPreviewUrl]);
 
@@ -275,28 +247,16 @@ export function CheckoutExperience({
     };
   }, []);
 
-  const selectedListingId = selectedListing?.id ?? null;
-  const selectedListingOwnerName = selectedListing?.ownerFirstName ?? null;
-  const selectedListingKey = selectedListingId
-    ? `${selectedListingId}:${selectedListingOwnerName ?? ""}`
-    : null;
-  const [prevSelectedListingKey, setPrevSelectedListingKey] =
-    React.useState(selectedListingKey);
-
-  if (prevSelectedListingKey !== selectedListingKey) {
-    setPrevSelectedListingKey(selectedListingKey);
-    setActiveListing(
-      selectedListingId && selectedListingOwnerName
-        ? { id: selectedListingId, ownerFirstName: selectedListingOwnerName }
-        : null
-    );
-  }
-
-  const activeListingId = activeListing?.id ?? null;
-
   React.useEffect(() => {
     idempotencyKeyRef.current = generateClientUuid();
-  }, [planSlug, tierKey, email, paymentMethod, receiptFile, activeListingId]);
+  }, [
+    activePlan.slug,
+    activeTier.tierKey,
+    email,
+    paymentMethod,
+    receiptFile,
+    selectedListing.id,
+  ]);
 
   React.useEffect(() => {
     const sessionId = getOrCreateSessionId();
@@ -313,62 +273,11 @@ export function CheckoutExperience({
     }
 
     void recordCheckoutStartedAction({
-      planSlug: initialPlanSlug,
-      tierKey: initialTierKey,
+      planSlug: activePlan.slug,
+      tierKey: activeTier.tierKey,
       sessionId,
     });
-  }, [initialPlanSlug, initialTierKey]);
-
-  const syncUrlParams = React.useCallback(
-    (
-      nextSlug: string,
-      nextTier: TierKey,
-      options?: { clearListing?: boolean }
-    ) => {
-      lastInitialRef.current = {
-        planSlug: nextSlug,
-        tierKey: nextTier,
-      };
-      if (typeof window === "undefined") return;
-      try {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set("plan", nextSlug);
-        nextUrl.searchParams.set("tier", nextTier);
-        if (options?.clearListing) {
-          nextUrl.searchParams.delete("listing");
-        }
-        window.history.replaceState({}, "", nextUrl.toString());
-      } catch {
-        // Ignore history errors in restricted contexts
-      }
-    },
-    []
-  );
-
-  const notifyIfPriceChangedWithReceipt = (nextPriceEgp: number) => {
-    if (receiptFile && receiptAttachedPrice !== null) {
-      if (nextPriceEgp !== receiptAttachedPrice) {
-        toast.warning(
-          `تغيّر المبلغ المطلوب إلى ${formatEgp(nextPriceEgp)} ج.م. تأكد من ملاءمة الإيصال المرفق أو أرفق إيصالاً جديداً.`
-        );
-      }
-    }
-  };
-
-  const handlePlanChange = (nextSlug: string) => {
-    const nextPlan = plans.find((p) => p.slug === nextSlug);
-    if (!nextPlan) return;
-    const nextTier =
-      nextPlan.tiers.find((t) => t.tierKey === nextPlan.defaultTierKey) ??
-      nextPlan.tiers[0];
-
-    setPlanSlug(nextPlan.slug);
-    setTierKey(nextTier.tierKey);
-    setActiveListing(null);
-    setUnavailableNoticeDismissed(true);
-    syncUrlParams(nextPlan.slug, nextTier.tierKey, { clearListing: true });
-    notifyIfPriceChangedWithReceipt(nextTier.priceEgp);
-  };
+  }, [activePlan.slug, activeTier.tierKey]);
 
   const handleEmailChange = (value: string) => {
     setEmail(value);
@@ -393,7 +302,6 @@ export function CheckoutExperience({
     const objectUrl = URL.createObjectURL(file);
     setReceiptFile(file);
     setReceiptPreviewUrl(objectUrl);
-    setReceiptAttachedPrice(activeTier.priceEgp);
     setFieldErrors((prev) => ({ ...prev, receipt: undefined }));
     toast.success("تم إرفاق صورة الإيصال بنجاح");
   };
@@ -404,7 +312,6 @@ export function CheckoutExperience({
     }
     setReceiptFile(null);
     setReceiptPreviewUrl(null);
-    setReceiptAttachedPrice(null);
   };
 
   const handleStartNewOrder = () => {
@@ -443,7 +350,9 @@ export function CheckoutExperience({
   };
 
   const submitOrder = async () => {
-    if (submittingRef.current || isRedirecting) return;
+    if (submittingRef.current || isRedirecting || listingUnavailableError) {
+      return;
+    }
 
     const emailErr = validateCustomerEmailClient(email);
     const receiptErr = validateReceiptFileClient(receiptFile) ?? undefined;
@@ -464,7 +373,10 @@ export function CheckoutExperience({
     setFieldErrors({});
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), ORDER_SUBMIT_TIMEOUT_MS);
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      ORDER_SUBMIT_TIMEOUT_MS
+    );
 
     try {
       const formData = new FormData();
@@ -473,9 +385,7 @@ export function CheckoutExperience({
       formData.set("customerEmail", email.trim());
       formData.set("paymentMethod", paymentMethod);
       formData.set("expectedAmountEgp", String(activeTier.priceEgp));
-      if (activeListing?.id) {
-        formData.set("ownerListingId", activeListing.id);
-      }
+      formData.set("ownerListingId", selectedListing.id);
       formData.set("idempotencyKey", idempotencyKeyRef.current);
       formData.set("sessionId", getOrCreateSessionId());
       formData.set("receipt", receiptFile);
@@ -491,32 +401,34 @@ export function CheckoutExperience({
         | CreateOrderErrorResponse
         | null;
 
-      if (!response.ok || !payload || !("order" in payload) || !payload.order) {
+      if (
+        !response.ok ||
+        !payload ||
+        !("order" in payload) ||
+        !payload.order
+      ) {
         const errPayload = payload as CreateOrderErrorResponse | null;
         if (response.status === 401) {
           const qs = new URLSearchParams({
             plan: activePlan.slug,
             tier: activeTier.tierKey,
+            listing: selectedListing.id,
           });
-          if (activeListing?.id) {
-            qs.set("listing", activeListing.id);
-          }
-          toast.error("انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول بحساب Google.");
-          router.push(`/login?next=${encodeURIComponent(`/checkout?${qs.toString()}`)}`);
+          toast.error(
+            "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول بحساب Google."
+          );
+          router.push(
+            `/login?next=${encodeURIComponent(`/checkout?${qs.toString()}`)}`
+          );
           return;
         }
         if (response.status === 409) {
           if (errPayload?.code === "LISTING_FULL_OR_UNAVAILABLE") {
-            setActiveListing(null);
-            syncUrlParams(activePlan.slug, activeTier.tierKey, {
-              clearListing: true,
-            });
-            idempotencyKeyRef.current = generateClientUuid();
-            toast.error(
+            const msg =
               errPayload.error ||
-                "اكتملت مقاعد هذه المجموعة. يمكنك إتمام الطلب عبر مجموعة قِسمة الرسمية."
-            );
-            router.refresh();
+              "عذراً، اكتملت مقاعد هذه المجموعة للتو. يرجى اختيار مجموعة أخرى متاحة.";
+            setListingUnavailableError(msg);
+            toast.error(msg);
             return;
           }
           toast.error(
@@ -573,16 +485,6 @@ export function CheckoutExperience({
     void submitOrder();
   };
 
-  const priceChangeWarning =
-    receiptFile &&
-    receiptAttachedPrice !== null &&
-    receiptAttachedPrice !== activeTier.priceEgp
-      ? `تنبيه: تم تغيير الباقة وأصبح المبلغ المطلوب ${formatEgp(activeTier.priceEgp)} ج.م بدلاً من ${formatEgp(receiptAttachedPrice)} ج.م. تأكد أن الإيصال المرفق يطابق المبلغ الجديد.`
-      : undefined;
-
-  const showUnavailableNotice =
-    requestedPlanUnavailable && !unavailableNoticeDismissed;
-
   if (activeSubmittedOrder) {
     return (
       <OrderConfirmationView
@@ -625,7 +527,7 @@ export function CheckoutExperience({
               aria-hidden="true"
               className="size-2 shrink-0 rounded-full bg-(--accent-bright) shadow-[0_0_0_3px_var(--mint-soft)]"
             />
-            <span>دفع محلي بالجنيه · تفعيل رسمي عبر الدعوات</span>
+            <span>دفع محلي بالجنيه · محمي بضمان قِسمة (Escrow)</span>
           </div>
 
           <h1
@@ -636,9 +538,8 @@ export function CheckoutExperience({
           </h1>
 
           <p className="m-0 text-[0.9375rem] text-(--ink-secondary)">
-            {activeListing
-              ? `انضمام إلى مجموعة ${activeListing.ownerFirstName}`
-              : "أدخل بيانات الدعوة وحوّل محلياً وارفع الإيصال."}
+            انضمام إلى مجموعة {selectedListing.ownerFirstName} — يرسل المالك
+            الدعوة خلال 24 ساعة بعد التحقق من الدفع
           </p>
         </div>
 
@@ -667,17 +568,21 @@ export function CheckoutExperience({
                     : "border border-(--border-subtle) bg-(--surface-pill-active) text-(--ink-secondary)"
                 )}
               >
-                {step.done ? <Check className="size-3" strokeWidth={2.8} /> : step.num}
+                {step.done ? (
+                  <Check className="size-3" strokeWidth={2.8} />
+                ) : (
+                  step.num
+                )}
               </span>
               <span className="truncate">{step.label}</span>
             </a>
           ))}
         </nav>
 
-        {showUnavailableNotice && (
+        {listingUnavailableError && (
           <div
-            role="status"
-            className="mb-4 flex items-center justify-between gap-3 rounded-(--qisma-radius-md) border border-(--status-pending-border) bg-(--status-pending-bg) px-4 py-3 text-sm font-semibold text-(--status-pending-ink)"
+            role="alert"
+            className="mb-4 flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--danger-border) bg-(--danger-bg) px-4 py-3.5 text-sm font-semibold text-(--danger-ink) sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle
@@ -685,20 +590,14 @@ export function CheckoutExperience({
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span>
-                الباقة المطلوبة غير متاحة حالياً، تم اختيار باقة بديلة يمكنك
-                تغييرها من ملخص الطلب.
-              </span>
+              <span>{listingUnavailableError}</span>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setUnavailableNoticeDismissed(true)}
-              aria-label="إغلاق التنبيه"
-              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-current/80 transition-colors hover:bg-black/5 hover:text-current"
+            <Link
+              href={`/plans/${encodeURIComponent(activePlan.slug)}`}
+              className="qisma-btn-primary min-h-10 shrink-0 px-4 text-xs font-bold no-underline"
             >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+              اختيار مجموعة أخرى
+            </Link>
           </div>
         )}
 
@@ -719,7 +618,7 @@ export function CheckoutExperience({
                     {activePlan.name}
                   </p>
                   <p className="m-0 text-xs font-medium text-(--ink-muted)">
-                    {activeTier.label} ·{" "}
+                    مجموعة {selectedListing.ownerFirstName} ·{" "}
                     <span className="font-[family-name:var(--font-num)] font-bold text-(--ink-primary) tabular-nums">
                       {formatEgp(activeTier.priceEgp)} ج.م
                     </span>
@@ -734,7 +633,7 @@ export function CheckoutExperience({
                 onClick={() => setMobileSummaryOpen((prev) => !prev)}
                 className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary)"
               >
-                <span>{mobileSummaryOpen ? "إخفاء" : "تغيير / تفاصيل"}</span>
+                <span>{mobileSummaryOpen ? "إخفاء" : "التفاصيل"}</span>
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
@@ -746,16 +645,16 @@ export function CheckoutExperience({
             </div>
 
             {mobileSummaryOpen && (
-              <div id="mobileSummaryPanel" className="mt-3 pt-3 border-t border-(--border-subtle)">
+              <div
+                id="mobileSummaryPanel"
+                className="mt-3 border-t border-(--border-subtle) pt-3"
+              >
                 <OrderSummaryCard
-                  plans={plans}
                   activePlan={activePlan}
                   activeTier={activeTier}
-                  selectedGroupName={activeListing?.ownerFirstName}
-                  isSubmitting={isBusy}
-                  selectId="mobilePlanSelect"
+                  selectedGroupName={selectedListing.ownerFirstName}
+                  isSubmitting={isBusy || Boolean(listingUnavailableError)}
                   hideDesktopSubmit={true}
-                  onPlanChange={handlePlanChange}
                 />
               </div>
             )}
@@ -797,7 +696,6 @@ export function CheckoutExperience({
               receiptFile={receiptFile}
               receiptPreviewUrl={receiptPreviewUrl}
               receiptError={fieldErrors.receipt}
-              priceChangeWarning={priceChangeWarning}
               disabled={isBusy}
               step3CardRef={step3CardRef}
               dropzoneRef={dropzoneRef}
@@ -811,13 +709,10 @@ export function CheckoutExperience({
             className="hidden lg:sticky lg:top-24 lg:block"
           >
             <OrderSummaryCard
-              plans={plans}
               activePlan={activePlan}
               activeTier={activeTier}
-              selectedGroupName={activeListing?.ownerFirstName}
-              isSubmitting={isBusy}
-              selectId="planSelect"
-              onPlanChange={handlePlanChange}
+              selectedGroupName={selectedListing.ownerFirstName}
+              isSubmitting={isBusy || Boolean(listingUnavailableError)}
             />
           </aside>
         </form>
@@ -837,7 +732,7 @@ export function CheckoutExperience({
 
           <button
             type="button"
-            disabled={isBusy}
+            disabled={isBusy || Boolean(listingUnavailableError)}
             onClick={() => void submitOrder()}
             className="qisma-btn-primary min-h-12 flex-1 px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-70"
           >
@@ -845,7 +740,9 @@ export function CheckoutExperience({
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 <span>
-                  {isRedirecting ? "جاري التحويل لصفحة التتبع…" : "جاري الإرسال…"}
+                  {isRedirecting
+                    ? "جاري التحويل لصفحة التتبع…"
+                    : "جاري الإرسال…"}
                 </span>
               </>
             ) : (

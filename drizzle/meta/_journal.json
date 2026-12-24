@@ -57,6 +57,27 @@
       "when": 1797839252118,
       "tag": "0007_famous_kat_farrell",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798013255126,
+      "tag": "0008_sleepy_captain_cross",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798014936969,
+      "tag": "0009_colossal_hiroim",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798149835006,
+      "tag": "0010_gray_masque",
+      "breakpoints": true
     }
   ]
 }

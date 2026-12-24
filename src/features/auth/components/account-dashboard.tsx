@@ -3,9 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
+  Clock,
   ExternalLink,
   LogOut,
   Mail,
@@ -14,7 +16,9 @@ import {
   Pause,
   Play,
   Plus,
+  RotateCcw,
   Users,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { FloatingNav } from "@/components/shared/floating-nav";
@@ -86,6 +90,11 @@ const LISTING_STATUS_DISPLAY: Record<
     badgeClass:
       "border-(--status-pending-border) bg-(--status-pending-bg) text-(--status-pending-ink)",
   },
+  rejected: {
+    label: "مرفوضة",
+    badgeClass:
+      "border-(--danger-border) bg-(--danger-bg) text-(--danger-ink)",
+  },
 };
 
 function formatArabicDate(iso: string): string {
@@ -134,7 +143,7 @@ export function AccountDashboard({
 
   const activeOrdersCount = orders.filter((o) => o.status === "active").length;
   const activeEarningsEgp = listings
-    .filter((l) => l.status !== "paused")
+    .filter((l) => l.status === "active" || l.status === "full")
     .reduce(
       (sum, l) => sum + l.totalSeats * l.ownerPayoutPerSeatEgp,
       0
@@ -411,6 +420,8 @@ export function AccountDashboard({
               <div className="grid gap-3">
                 {listings.map((listing) => {
                   const statusMeta = LISTING_STATUS_DISPLAY[listing.status];
+                  const isAdminPaused =
+                    listing.status === "paused" && listing.pausedByAdmin;
                   const isBusy = busyListingId === listing.id;
                   const canDecrease =
                     listing.totalSeats > Math.max(1, listing.occupiedSeats);
@@ -446,11 +457,28 @@ export function AccountDashboard({
                                 {statusMeta.label}
                               </span>
                             </div>
-                            <p className="mt-0.5 mb-0 text-xs text-(--ink-muted)">
-                              {listing.payoutMethod === "instapay"
-                                ? "InstaPay"
-                                : "فودافون كاش"}
-                              : <span dir="ltr">{listing.payoutAccount}</span>
+                            <p className="mt-0.5 mb-0 inline-flex items-center gap-1.5 text-xs text-(--ink-muted)">
+                              {listing.payoutMethod && listing.payoutAccount ? (
+                                <>
+                                  <span>
+                                    {listing.payoutMethod === "instapay"
+                                      ? "InstaPay"
+                                      : "فودافون كاش"}
+                                    :
+                                  </span>
+                                  <span dir="ltr">{listing.payoutAccount}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Wallet
+                                    className="size-3.5 text-(--qisma-accent)"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    الأرباح تُضاف لمحفظتك في قِسمة عند السحب
+                                  </span>
+                                </>
+                              )}
                             </p>
                           </div>
                         </div>
@@ -471,107 +499,167 @@ export function AccountDashboard({
                         </div>
                       </div>
 
-                      {/* Seat Occupancy Bar */}
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between text-xs font-semibold">
-                          <span className="text-(--ink-secondary)">
-                            المقاعد المشغولة: {listing.occupiedSeats} /{" "}
-                            {listing.totalSeats}
-                          </span>
-                          <span className="text-(--mint-ink)">
-                            متاح {listing.availableSeats}
-                          </span>
-                        </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
-                          <div
-                            className="h-full rounded-full bg-(--qisma-accent) transition-all duration-300"
-                            style={{ width: `${occupancyPercent}%` }}
+                      {listing.status === "pending_review" && (
+                        <div className="flex items-start gap-2.5 rounded-(--qisma-radius-sm) border border-(--status-pending-border) bg-(--status-pending-bg) px-3.5 py-2.5 text-xs leading-relaxed text-(--status-pending-ink)">
+                          <Clock
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
                           />
+                          <p className="m-0 font-medium">
+                            عرضك قيد مراجعة فريق قِسمة للتحقق من إثبات الاشتراك.
+                            سيظهر للمشتركين فور الموافقة.
+                          </p>
                         </div>
-                      </div>
+                      )}
 
-                      {/* Quick Controls */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--border-subtle) pt-3">
-                        <div className="flex items-center gap-1.5">
-                          <span className="me-1 text-xs font-medium text-(--ink-muted)">
-                            المقاعد:
-                          </span>
-                          <button
-                            type="button"
-                            disabled={isBusy || !canDecrease}
-                            aria-label="تقليل عدد المقاعد"
-                            onClick={() =>
-                              void handleUpdateListing(listing.id, {
-                                totalSeats: listing.totalSeats - 1,
-                              })
-                            }
-                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <Minus className="size-3.5" />
-                          </button>
-                          <span className="min-w-6 text-center font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) tabular-nums">
-                            {listing.totalSeats}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={isBusy || !canIncrease}
-                            aria-label="زيادة عدد المقاعد"
-                            onClick={() =>
-                              void handleUpdateListing(listing.id, {
-                                totalSeats: listing.totalSeats + 1,
-                              })
-                            }
-                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <Plus className="size-3.5" />
-                          </button>
+                      {isAdminPaused && (
+                        <div className="flex items-start gap-2.5 rounded-(--qisma-radius-sm) border border-(--status-pending-border) bg-(--status-pending-bg) px-3.5 py-2.5 text-xs leading-relaxed text-(--status-pending-ink)">
+                          <AlertTriangle
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <p className="m-0 font-medium">
+                            تم إيقاف هذا العرض مؤقتاً من قِبل إدارة قِسمة ولا يمكن
+                            تعديله أو إعادة تفعيله ذاتياً. يرجى التواصل مع الدعم
+                            لإعادة المراجعة والتفعيل.
+                          </p>
                         </div>
+                      )}
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={
-                              isBusy || listing.status === "pending_review"
-                            }
-                            title={
-                              listing.status === "pending_review"
-                                ? "العرض قيد المراجعة"
-                                : undefined
-                            }
-                            onClick={() =>
-                              void handleUpdateListing(listing.id, {
-                                status:
-                                  listing.status === "paused"
-                                    ? "active"
-                                    : "paused",
-                              })
-                            }
-                            className="qisma-btn-ghost min-h-9 px-3 text-xs font-bold disabled:opacity-50"
-                          >
-                            {listing.status === "paused" ? (
-                              <>
-                                <Play className="size-3.5" />
-                                <span>تفعيل</span>
-                              </>
-                            ) : listing.status === "pending_review" ? (
-                              <span>قيد المراجعة</span>
-                            ) : (
-                              <>
-                                <Pause className="size-3.5" />
-                                <span>إيقاف مؤقت</span>
-                              </>
-                            )}
-                          </button>
-
+                      {listing.status === "rejected" && (
+                        <div className="flex flex-col gap-2.5 rounded-(--qisma-radius-sm) border border-(--danger-border) bg-(--danger-bg) px-3.5 py-3 text-xs text-(--danger-ink) sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-start gap-2 leading-relaxed">
+                            <AlertTriangle
+                              className="mt-0.5 size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div>
+                              <span className="font-bold">سبب الرفض: </span>
+                              <span className="font-medium">
+                                {listing.rejectionReason?.trim() ||
+                                  "يرجى التأكد من وضوح صورة إثبات الاشتراك النشط وإعادة التقديم."}
+                              </span>
+                            </div>
+                          </div>
                           <Link
-                            href={`/plans/${encodeURIComponent(listing.planSlug)}`}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-xs font-bold text-(--ink-secondary) no-underline hover:text-(--qisma-accent)"
+                            href={`/share?plan=${encodeURIComponent(listing.planSlug)}`}
+                            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-(--danger-border) bg-(--surface-pill-active) px-3.5 text-xs font-bold text-(--danger-ink) no-underline transition-colors hover:bg-(--danger-bg)"
                           >
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                            <span>عرض</span>
+                            <RotateCcw className="size-3.5" aria-hidden="true" />
+                            <span>إعادة التقديم</span>
                           </Link>
                         </div>
-                      </div>
+                      )}
+
+                      {/* Seat Occupancy Bar */}
+                      {listing.status !== "rejected" && (
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between text-xs font-semibold">
+                            <span className="text-(--ink-secondary)">
+                              المقاعد المشغولة: {listing.occupiedSeats} /{" "}
+                              {listing.totalSeats}
+                            </span>
+                            <span className="text-(--mint-ink)">
+                              متاح {listing.availableSeats}
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-(--surface-rail)">
+                            <div
+                              className="h-full rounded-full bg-(--qisma-accent) transition-all duration-300"
+                              style={{ width: `${occupancyPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Quick Controls */}
+                      {listing.status !== "pending_review" &&
+                        listing.status !== "rejected" &&
+                        !isAdminPaused && (
+                          <div className="flex flex-col gap-2 border-t border-(--border-subtle) pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="me-1 text-xs font-medium text-(--ink-muted)">
+                                  المقاعد:
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={isBusy || !canDecrease}
+                                  aria-label="تقليل عدد المقاعد"
+                                  onClick={() =>
+                                    void handleUpdateListing(listing.id, {
+                                      totalSeats: listing.totalSeats - 1,
+                                    })
+                                  }
+                                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Minus className="size-3.5" />
+                                </button>
+                                <span className="min-w-6 text-center font-[family-name:var(--font-num)] text-sm font-bold text-(--ink-primary) tabular-nums">
+                                  {listing.totalSeats}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={isBusy || !canIncrease}
+                                  aria-label="زيادة عدد المقاعد"
+                                  onClick={() =>
+                                    void handleUpdateListing(listing.id, {
+                                      totalSeats: listing.totalSeats + 1,
+                                    })
+                                  }
+                                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--border-subtle) bg-(--surface-subtle) text-(--ink-primary) disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Plus className="size-3.5" />
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    void handleUpdateListing(listing.id, {
+                                      status:
+                                        listing.status === "paused"
+                                          ? "active"
+                                          : "paused",
+                                    })
+                                  }
+                                  className="qisma-btn-ghost min-h-9 px-3 text-xs font-bold disabled:opacity-50"
+                                >
+                                  {listing.status === "paused" ? (
+                                    <>
+                                      <Play className="size-3.5" />
+                                      <span>استقبال طلبات جديدة</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Pause className="size-3.5" />
+                                      <span>إيقاف الطلبات الجديدة</span>
+                                    </>
+                                  )}
+                                </button>
+
+                                <Link
+                                  href={`/plans/${encodeURIComponent(listing.planSlug)}`}
+                                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-subtle) px-3 text-xs font-bold text-(--ink-secondary) no-underline hover:text-(--qisma-accent)"
+                                >
+                                  <ExternalLink
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>عرض</span>
+                                </Link>
+                              </div>
+                            </div>
+
+                            <p className="m-0 text-[0.72rem] leading-relaxed text-(--ink-muted)">
+                              {listing.status === "paused"
+                                ? "الطلبات الجديدة متوقفة حالياً — عرضك مخفي عن المشتركين الجدد، والمشتركون الحاليون لن يتأثروا."
+                                : "إيقاف الطلبات الجديدة يخفي عرضك عن المشتركين الجدد فقط، والمشتركون الحاليون لن يتأثروا."}
+                            </p>
+                          </div>
+                        )}
                     </article>
                   );
                 })}

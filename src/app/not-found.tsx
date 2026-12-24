@@ -27,7 +27,7 @@ export default function NotFoundPage() {
           </h1>
           <p className="m-0 max-w-[38ch] text-sm leading-relaxed text-(--ink-secondary)">
             الرابط الذي تبحث عنه غير متوفر أو تم نقله. يمكنك العودة للرئيسية
-            أو تصفح الباقات الرسمية الجاهزة للاشتراك.
+            أو تصفح الباقات العائلية المتاحة للاشتراك.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function NotFoundPage() {
             <ArrowRight className="size-4" aria-hidden="true" />
             <span>العودة للرئيسية</span>
           </Link>
-          <Link href="/checkout" className="qisma-btn-ghost px-6 no-underline">
+          <Link href="/plans" className="qisma-btn-ghost px-6 no-underline">
             <ShoppingBag className="size-4" aria-hidden="true" />
             <span>تصفح وطلب باقة</span>
           </Link>
