@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq, lt, sql } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/db";
 import {
   funnelEvents,
@@ -7,7 +8,9 @@ import {
   orders,
   ownerListings,
 } from "@/db/schema";
+import type { AuthUser } from "@/features/auth/types";
 import {
+  computeSubscriptionExpiresAt,
   formatEgp,
   generateOrderCode,
   generateTrackingToken,
@@ -24,6 +27,7 @@ import {
   createOrderFieldsSchema,
   type CreateOrderFieldsInput,
 } from "./schemas";
+import { getServiceRestrictionsForPlan } from "./service-restrictions";
 import type { CreatedOrderDto, OrderFieldErrors } from "./types";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -383,6 +387,21 @@ export async function createOrderFromFormData(
     );
   }
 
+  const restrictions = getServiceRestrictionsForPlan(parsedFields.data.planSlug);
+  if (
+    restrictions?.requireAcknowledgement &&
+    getFormString(formData, "restrictionsAccepted") !== "true"
+  ) {
+    throw new OrderServiceError(
+      400,
+      "RESTRICTIONS_NOT_ACCEPTED",
+      "يرجى الإقرار بشروط الخدمة قبل إتمام الطلب.",
+      {
+        restrictionsAccepted: "يرجى التأكيد أن حسابك يستوفي شروط الخدمة.",
+      }
+    );
+  }
+
   let normalizedPhone: string | null = null;
   if (parsedFields.data.customerPhone) {
     normalizedPhone = normalizeEgyptPhone(parsedFields.data.customerPhone);
@@ -445,4 +464,114 @@ export async function createOrderFromFormData(
   });
 
   return creationPromise;
+}
+
+const confirmOrderIdSchema = z.string().uuid();
+
+export interface ConfirmOrderInviteReceiptOutput {
+  orderId: string;
+  trackingToken: string;
+  status: "active";
+  activatedAt: string;
+  expiresAt: string;
+}
+
+export async function confirmOrderInviteReceipt(
+  user: AuthUser,
+  orderId: string
+): Promise<ConfirmOrderInviteReceiptOutput> {
+  const parsedId = confirmOrderIdSchema.safeParse(orderId);
+  if (!parsedId.success) {
+    throw new OrderServiceError(
+      400,
+      "INVALID_ORDER_ID",
+      "معرّف الطلب غير صالح."
+    );
+  }
+
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(orders)
+      .where(eq(orders.id, parsedId.data))
+      .for("update")
+      .limit(1);
+
+    if (!row) {
+      throw new OrderServiceError(404, "ORDER_NOT_FOUND", "الطلب غير موجود.");
+    }
+
+    const isSubscriber =
+      row.userId === user.id ||
+      (user.emailConfirmed &&
+        row.customerEmail.trim().toLowerCase() ===
+          user.email.trim().toLowerCase());
+
+    if (!isSubscriber) {
+      throw new OrderServiceError(
+        403,
+        "FORBIDDEN",
+        "لا يمكنك تأكيد استلام الدعوة لطلب لا يخص حسابك."
+      );
+    }
+
+    if (row.status === "active") {
+      throw new OrderServiceError(
+        409,
+        "ALREADY_ACTIVE",
+        "تم تفعيل هذا الاشتراك بالفعل."
+      );
+    }
+
+    if (row.status !== "invite_sent") {
+      throw new OrderServiceError(
+        400,
+        "INVALID_STATUS",
+        "لا يمكن تأكيد استلام الدعوة قبل أن يرسلها المالك."
+      );
+    }
+
+    const now = new Date();
+    const expiresAt = computeSubscriptionExpiresAt(
+      now,
+      row.durationDaysSnapshot
+    );
+
+    const updatedRows = await tx
+      .update(orders)
+      .set({
+        status: "active",
+        activatedAt: now,
+        expiresAt,
+        confirmedBy: "subscriber",
+        updatedAt: now,
+      })
+      .where(and(eq(orders.id, row.id), eq(orders.status, "invite_sent")))
+      .returning({ id: orders.id });
+
+    if (updatedRows.length === 0) {
+      throw new OrderServiceError(
+        409,
+        "ORDER_STATUS_CONFLICT",
+        "تم تحديث حالة هذا الطلب بالفعل."
+      );
+    }
+
+    await tx.insert(orderStatusEvents).values({
+      orderId: row.id,
+      fromStatus: "invite_sent",
+      toStatus: "active",
+      note: "أكّد المشترك استلام الدعوة الرسمية وبدأ ضمان الـ 30 يوماً",
+    });
+
+    return {
+      orderId: row.id,
+      trackingToken: row.trackingToken,
+      status: "active",
+      activatedAt: now.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+    };
+  });
 }

@@ -15,6 +15,7 @@ import {
   validateCustomerEmailClient,
   validateReceiptFileClient,
 } from "../schemas";
+import { getServiceRestrictionsForPlan } from "../service-restrictions";
 import type {
   CheckoutPlanOption,
   CheckoutTierOption,
@@ -179,6 +180,7 @@ export function CheckoutExperience({
   );
 
   const [email, setEmail] = React.useState(initialEmail);
+  const [restrictionsAccepted, setRestrictionsAccepted] = React.useState(false);
   const [fieldErrors, setFieldErrors] = React.useState<OrderFieldErrors>({});
 
   const [receiptFile, setReceiptFile] = React.useState<File | null>(null);
@@ -190,6 +192,7 @@ export function CheckoutExperience({
   const [isRedirecting, setIsRedirecting] = React.useState(false);
 
   const emailInputRef = React.useRef<HTMLInputElement | null>(null);
+  const restrictionsCheckboxRef = React.useRef<HTMLInputElement | null>(null);
   const step3CardRef = React.useRef<HTMLElement | null>(null);
   const dropzoneRef = React.useRef<HTMLDivElement | null>(null);
   const previewUrlRef = React.useRef<string | null>(null);
@@ -204,6 +207,14 @@ export function CheckoutExperience({
     [activePlan, initialTierKey]
   );
 
+  const serviceRestrictions = React.useMemo(
+    () => getServiceRestrictionsForPlan(activePlan.slug),
+    [activePlan.slug]
+  );
+  const requiresRestrictionsAck = Boolean(
+    serviceRestrictions?.requireAcknowledgement
+  );
+
   const recoveredSubmission =
     storedSubmission && storedSubmission.order.planSlug === activePlan.slug
       ? storedSubmission
@@ -215,8 +226,11 @@ export function CheckoutExperience({
   const isBusy = isSubmitting || isRedirecting;
 
   const isStep1Complete = React.useMemo(
-    () => email.trim().length > 0 && !validateCustomerEmailClient(email),
-    [email]
+    () =>
+      email.trim().length > 0 &&
+      !validateCustomerEmailClient(email) &&
+      (!requiresRestrictionsAck || restrictionsAccepted),
+    [email, requiresRestrictionsAck, restrictionsAccepted]
   );
   const isStep3Complete = Boolean(receiptFile && receiptPreviewUrl);
   const hasUnsavedChanges =
@@ -337,6 +351,14 @@ export function CheckoutExperience({
       });
       return;
     }
+    if (errors.restrictionsAccepted && restrictionsCheckboxRef.current) {
+      restrictionsCheckboxRef.current.focus();
+      restrictionsCheckboxRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
     if (errors.receipt) {
       const receiptTarget = dropzoneRef.current ?? step3CardRef.current;
       if (receiptTarget) {
@@ -355,11 +377,16 @@ export function CheckoutExperience({
     }
 
     const emailErr = validateCustomerEmailClient(email);
+    const restrictionsErr =
+      requiresRestrictionsAck && !restrictionsAccepted
+        ? "يرجى التأكيد أن حسابك يستوفي شروط الخدمة."
+        : undefined;
     const receiptErr = validateReceiptFileClient(receiptFile) ?? undefined;
 
-    if (emailErr || receiptErr || !receiptFile) {
+    if (emailErr || restrictionsErr || receiptErr || !receiptFile) {
       const nextErrors: OrderFieldErrors = {
         customerEmail: emailErr,
+        restrictionsAccepted: restrictionsErr,
         receipt: receiptErr,
       };
       setFieldErrors(nextErrors);
@@ -388,6 +415,10 @@ export function CheckoutExperience({
       formData.set("ownerListingId", selectedListing.id);
       formData.set("idempotencyKey", idempotencyKeyRef.current);
       formData.set("sessionId", getOrCreateSessionId());
+      formData.set(
+        "restrictionsAccepted",
+        restrictionsAccepted ? "true" : "false"
+      );
       formData.set("receipt", receiptFile);
 
       const response = await fetch("/api/orders", {
@@ -669,12 +700,16 @@ export function CheckoutExperience({
         >
           <div className="flex flex-col gap-4 lg:gap-5">
             <CheckoutStepDetails
+              planSlug={activePlan.slug}
               accountEmail={accountEmail}
               email={email}
               emailError={fieldErrors.customerEmail}
+              restrictionsAccepted={restrictionsAccepted}
+              restrictionsError={fieldErrors.restrictionsAccepted}
               isCompleted={isStep1Complete}
               disabled={isBusy}
               emailInputRef={emailInputRef}
+              restrictionsCheckboxRef={restrictionsCheckboxRef}
               onEmailChange={handleEmailChange}
               onEmailBlur={() =>
                 setFieldErrors((prev) => ({
@@ -682,6 +717,15 @@ export function CheckoutExperience({
                   customerEmail: validateCustomerEmailClient(email),
                 }))
               }
+              onRestrictionsAcceptedChange={(accepted) => {
+                setRestrictionsAccepted(accepted);
+                if (accepted && fieldErrors.restrictionsAccepted) {
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    restrictionsAccepted: undefined,
+                  }));
+                }
+              }}
             />
 
             <CheckoutStepPayment

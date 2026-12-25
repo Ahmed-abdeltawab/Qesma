@@ -2,7 +2,10 @@ import "server-only";
 import { desc, eq, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orders } from "@/db/schema";
-import { getOwnerListingsForUser } from "@/features/owner-listings/queries";
+import {
+  getOwnerIncomingOrdersForUser,
+  getOwnerListingsForUser,
+} from "@/features/owner-listings/queries";
 import {
   ensureUserProfile,
   getVerifiedSupabaseUser,
@@ -36,7 +39,7 @@ export async function getAccountDashboardData(): Promise<AccountDashboardData | 
     ? or(eq(orders.userId, user.id), eq(orders.customerEmail, normalizedEmail))
     : eq(orders.userId, user.id);
 
-  const [rows, ownerListings] = await Promise.all([
+  const [rows, ownerListings, ownerIncomingOrders] = await Promise.all([
     db
       .select({
         id: orders.id,
@@ -46,6 +49,7 @@ export async function getAccountDashboardData(): Promise<AccountDashboardData | 
         tierLabelSnapshot: orders.tierLabelSnapshot,
         amountEgp: orders.amountEgp,
         status: orders.status,
+        inviteSentAt: orders.inviteSentAt,
         createdAt: orders.createdAt,
         expiresAt: orders.expiresAt,
       })
@@ -54,6 +58,10 @@ export async function getAccountDashboardData(): Promise<AccountDashboardData | 
       .orderBy(desc(orders.createdAt))
       .limit(ACCOUNT_ORDERS_LIMIT),
     getOwnerListingsForUser(user.id).catch(() => []),
+    getOwnerIncomingOrdersForUser(user.id).catch((err) => {
+      console.error("getOwnerIncomingOrdersForUser failed:", err);
+      return [];
+    }),
   ]);
 
   return {
@@ -66,9 +74,11 @@ export async function getAccountDashboardData(): Promise<AccountDashboardData | 
       tierLabelSnapshot: row.tierLabelSnapshot,
       amountEgp: row.amountEgp,
       status: row.status,
+      inviteSentAt: row.inviteSentAt ? row.inviteSentAt.toISOString() : null,
       createdAt: row.createdAt.toISOString(),
       expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     })),
     ownerListings,
+    ownerIncomingOrders,
   };
 }

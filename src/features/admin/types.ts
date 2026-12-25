@@ -1,4 +1,5 @@
 import type {
+  OrderConfirmedBy,
   OrderStatus,
   OwnerListingStatus,
   PaymentMethod,
@@ -39,6 +40,9 @@ export interface AdminOrderListItem {
   renewalOfOrderId: string | null;
   verifiedAt: string | null;
   inviteSentAt: string | null;
+  ownerResponseMinutes: number | null;
+  confirmedBy: OrderConfirmedBy | null;
+  hasInviteProof: boolean;
   activatedAt: string | null;
   expiresAt: string | null;
   rejectedAt: string | null;
@@ -60,6 +64,7 @@ export interface AdminOrderDetail extends AdminOrderListItem {
   renewalOfOrderCode: string | null;
   statusEvents: AdminStatusEventDto[];
   receiptUrl: string;
+  inviteProofUrl: string | null;
 }
 
 export interface AdminOrdersKpi {

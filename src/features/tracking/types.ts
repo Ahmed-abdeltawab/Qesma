@@ -38,12 +38,15 @@ export interface TrackedOrderDetailDto extends TrackedOrderSummaryDto {
   paymentMethod: PaymentMethod;
   maskedPhone: string | null;
   rejectionReason: string | null;
+  hasInviteProof: boolean;
   verifiedAt: string | null;
   inviteSentAt: string | null;
   rejectedAt: string | null;
   updatedAt: string;
   statusEvents: TrackedOrderEventDto[];
 }
+
+export type SubscriberConfirmState = "can_confirm" | "needs_login" | "none";
 
 export type LookupOrderActionState =
   | {

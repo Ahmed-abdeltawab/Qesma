@@ -86,3 +86,37 @@ export type UpdateOwnerListingResult =
       ok: false;
       error: string;
     };
+
+export type OwnerVisibleOrderStatus =
+  | "payment_verified"
+  | "invite_sent"
+  | "active";
+
+export interface OwnerIncomingOrder {
+  id: string;
+  orderCode: string;
+  ownerListingId: string;
+  planName: string;
+  planSlug: string;
+  planIconKey: string;
+  status: OwnerVisibleOrderStatus;
+  subscriberEmail: string;
+  ownerPayoutEgp: number;
+  hasInviteProof: boolean;
+  verifiedAt: string | null;
+  inviteSentAt: string | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export type MarkInviteSentResponse =
+  | {
+      ok: true;
+      order: OwnerIncomingOrder;
+    }
+  | {
+      ok: false;
+      error: string;
+      code?: string;
+    };

@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { ResponsiveGlassSheet } from "@/components/shared/responsive-glass-sheet";
 import { ServiceIcon } from "@/components/shared/service-icon";
-import type { OrderStatus } from "@/db/schema";
+import type { OrderConfirmedBy, OrderStatus } from "@/db/schema";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -70,6 +70,21 @@ function formatDateTimeArabic(iso: string | null): string {
   }).format(d);
 }
 
+function formatResponseDurationArabic(minutes: number): string {
+  if (minutes < 1) return "أقل من دقيقة";
+  if (minutes < 60) return `${minutes} دقيقة`;
+  const hours = Math.floor(minutes / 60);
+  const rem = minutes % 60;
+  if (rem === 0) return `${hours} ساعة`;
+  return `${hours} ساعة و ${rem} دقيقة`;
+}
+
+const CONFIRMED_BY_LABELS: Record<OrderConfirmedBy, string> = {
+  subscriber: "المشترك",
+  admin: "الأدمن",
+  auto_48h: "تفعيل تلقائي (48 ساعة)",
+};
+
 interface AdminOrderSheetContentProps {
   order: AdminOrderListItem;
   siteUrl: string;
@@ -116,7 +131,14 @@ function AdminOrderSheetContent({
     "loading" | "ready" | "error"
   >("loading");
   const [receiptReloadKey, setReceiptReloadKey] = React.useState(0);
-  const [lightboxOpen, setLightboxOpen] = React.useState(false);
+  const [inviteProofState, setInviteProofState] = React.useState<
+    "loading" | "ready" | "error"
+  >(() => (order.hasInviteProof ? "loading" : "error"));
+  const [inviteProofReloadKey, setInviteProofReloadKey] = React.useState(0);
+  const [lightboxImage, setLightboxImage] = React.useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
 
   const [isMutating, setIsMutating] = React.useState(false);
 
@@ -181,9 +203,15 @@ function AdminOrderSheetContent({
     renewalOfOrderCode: null,
     statusEvents: [],
     receiptUrl: `/api/admin/orders/${order.id}/receipt`,
+    inviteProofUrl: order.hasInviteProof
+      ? `/api/admin/orders/${order.id}/invite-proof`
+      : null,
   };
 
   const receiptSrc = `${activeOrder.receiptUrl}?v=${receiptReloadKey}`;
+  const inviteProofSrc = activeOrder.inviteProofUrl
+    ? `${activeOrder.inviteProofUrl}?v=${inviteProofReloadKey}`
+    : null;
   const trackingPath = `/track/${activeOrder.trackingToken}`;
   const trackingFullUrl = `${siteUrl.replace(/\/$/, "")}${trackingPath}`;
 
@@ -296,8 +324,8 @@ function AdminOrderSheetContent({
       <ResponsiveGlassSheet
         open={true}
         onOpenChange={(nextOpen) => {
-          if (!nextOpen && lightboxOpen) {
-            setLightboxOpen(false);
+          if (!nextOpen && lightboxImage) {
+            setLightboxImage(null);
             return;
           }
           onOpenChange(nextOpen);
@@ -354,7 +382,12 @@ function AdminOrderSheetContent({
                 {receiptState === "ready" && (
                   <button
                     type="button"
-                    onClick={() => setLightboxOpen(true)}
+                    onClick={() =>
+                      setLightboxImage({
+                        src: receiptSrc,
+                        alt: `إيصال الطلب ${activeOrder.orderCode}`,
+                      })
+                    }
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-1 text-[0.72rem] font-semibold text-(--ink-primary) hover:border-(--border-strong)"
                   >
                     <Expand className="size-3" aria-hidden="true" />
@@ -397,7 +430,12 @@ function AdminOrderSheetContent({
                     onLoad={() => setReceiptState("ready")}
                     onError={() => setReceiptState("error")}
                     onClick={() => {
-                      if (receiptState === "ready") setLightboxOpen(true);
+                      if (receiptState === "ready") {
+                        setLightboxImage({
+                          src: receiptSrc,
+                          alt: `إيصال الطلب ${activeOrder.orderCode}`,
+                        });
+                      }
                     }}
                     className={cn(
                       "max-h-[280px] w-full cursor-zoom-in rounded-xl object-contain transition-opacity",
@@ -407,6 +445,82 @@ function AdminOrderSheetContent({
                 )}
               </div>
             </div>
+
+            {inviteProofSrc && (
+              <div className="overflow-hidden rounded-(--qisma-radius-md) border border-(--mint-border) bg-(--surface-subtle)">
+                <div className="flex items-center justify-between border-b border-(--border-subtle) px-3.5 py-2.5">
+                  <span className="text-xs font-bold text-(--ink-primary)">
+                    إثبات إرسال الدعوة (من المالك)
+                  </span>
+                  {inviteProofState === "ready" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({
+                          src: inviteProofSrc,
+                          alt: `إثبات إرسال الدعوة للطلب ${activeOrder.orderCode}`,
+                        })
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-2.5 py-1 text-[0.72rem] font-semibold text-(--ink-primary) hover:border-(--border-strong)"
+                    >
+                      <Expand className="size-3" aria-hidden="true" />
+                      <span>تكبير</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative flex min-h-[160px] items-center justify-center p-2">
+                  {inviteProofState === "loading" && (
+                    <div className="absolute inset-2 animate-pulse rounded-xl bg-(--surface-rail)" />
+                  )}
+
+                  {inviteProofState === "error" ? (
+                    <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+                      <AlertCircle
+                        className="size-5 text-(--danger-ink)"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium text-(--ink-muted)">
+                        تعذر تحميل صورة إثبات الدعوة
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInviteProofState("loading");
+                          setInviteProofReloadKey((k) => k + 1);
+                        }}
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-(--border-subtle) bg-(--surface-pill-active) px-3 text-xs font-semibold text-(--ink-primary)"
+                      >
+                        <RefreshCw className="size-3" aria-hidden="true" />
+                        <span>إعادة المحاولة</span>
+                      </button>
+                    </div>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={inviteProofSrc}
+                      alt={`إثبات إرسال الدعوة للطلب ${activeOrder.orderCode}`}
+                      onLoad={() => setInviteProofState("ready")}
+                      onError={() => setInviteProofState("error")}
+                      onClick={() => {
+                        if (inviteProofState === "ready") {
+                          setLightboxImage({
+                            src: inviteProofSrc,
+                            alt: `إثبات إرسال الدعوة للطلب ${activeOrder.orderCode}`,
+                          });
+                        }
+                      }}
+                      className={cn(
+                        "max-h-[220px] w-full cursor-zoom-in rounded-xl object-contain transition-opacity",
+                        inviteProofState === "ready"
+                          ? "opacity-100"
+                          : "opacity-0"
+                      )}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Customer Quick-Copy Details */}
             <div className="flex flex-col gap-2.5 rounded-(--qisma-radius-md) border border-(--border-subtle) bg-(--surface-subtle) p-3.5 text-xs">
@@ -488,6 +602,26 @@ function AdminOrderSheetContent({
                   {formatDateTimeArabic(activeOrder.createdAt)}
                 </span>
               </div>
+
+              {activeOrder.ownerResponseMinutes !== null && (
+                <div className="flex items-center justify-between gap-2 border-t border-(--border-subtle) pt-2">
+                  <span className="text-(--ink-muted)">زمن استجابة المالك</span>
+                  <span className="font-bold text-(--qisma-accent)">
+                    {formatResponseDurationArabic(
+                      activeOrder.ownerResponseMinutes
+                    )}
+                  </span>
+                </div>
+              )}
+
+              {activeOrder.confirmedBy && (
+                <div className="flex items-center justify-between gap-2 border-t border-(--border-subtle) pt-2">
+                  <span className="text-(--ink-muted)">جهة تأكيد التفعيل</span>
+                  <span className="font-semibold text-(--ink-primary)">
+                    {CONFIRMED_BY_LABELS[activeOrder.confirmedBy]}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -740,16 +874,21 @@ function AdminOrderSheetContent({
             </div>
           </div>
         </div>
-        {/* Nested Receipt Lightbox */}
-        <DialogPrimitive.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>
+        {/* Nested Image Lightbox (Receipt & Invite Proof) */}
+        <DialogPrimitive.Root
+          open={Boolean(lightboxImage)}
+          onOpenChange={(open) => {
+            if (!open) setLightboxImage(null);
+          }}
+        >
           <DialogPrimitive.Portal>
             <DialogPrimitive.Backdrop className="fixed inset-0 z-80 bg-black/80 backdrop-blur-sm" />
             <DialogPrimitive.Popup
-              onClick={() => setLightboxOpen(false)}
+              onClick={() => setLightboxImage(null)}
               className="fixed inset-0 z-90 flex items-center justify-center p-4 outline-none"
             >
               <DialogPrimitive.Title className="sr-only">
-                معاينة الإيصال بحجم كامل
+                معاينة الصورة بحجم كامل
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label="إغلاق المعاينة"
@@ -757,13 +896,15 @@ function AdminOrderSheetContent({
               >
                 <X className="size-5" aria-hidden="true" />
               </DialogPrimitive.Close>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={receiptSrc}
-                alt={`إيصال الطلب ${activeOrder.orderCode}`}
-                onClick={(e) => e.stopPropagation()}
-                className="max-h-[90dvh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
-              />
+              {lightboxImage && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={lightboxImage.src}
+                  alt={lightboxImage.alt}
+                  onClick={(e) => e.stopPropagation()}
+                  className="max-h-[90dvh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
+                />
+              )}
             </DialogPrimitive.Popup>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>

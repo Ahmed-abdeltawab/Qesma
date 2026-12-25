@@ -1,11 +1,13 @@
 import "server-only";
-import { and, desc, eq, lt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { ownerListings, plans } from "@/db/schema";
+import { orders, ownerListings, plans } from "@/db/schema";
 import type {
   ActiveOwnerListingForCheckout,
   ExistingOwnerPlanSummary,
   MyOwnerListing,
+  OwnerIncomingOrder,
+  OwnerVisibleOrderStatus,
   PlanAvailabilitySummary,
   PublicOwnerListing,
 } from "./types";
@@ -229,4 +231,80 @@ export async function getOpenOwnerListingPlanMapForUser(
     };
   }
   return map;
+}
+
+const OWNER_VISIBLE_STATUSES: readonly OwnerVisibleOrderStatus[] = [
+  "payment_verified",
+  "invite_sent",
+  "active",
+];
+
+export async function getOwnerIncomingOrdersForUser(
+  userId: string
+): Promise<OwnerIncomingOrder[]> {
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      id: orders.id,
+      orderCode: orders.orderCode,
+      ownerListingId: orders.ownerListingId,
+      planName: orders.planNameSnapshot,
+      planSlug: plans.slug,
+      planIconKey: plans.iconKey,
+      status: orders.status,
+      subscriberEmail: orders.customerEmail,
+      ownerPayoutEgp: plans.ownerPayoutPerSeatEgp,
+      inviteProofStoragePath: orders.inviteProofStoragePath,
+      verifiedAt: orders.verifiedAt,
+      inviteSentAt: orders.inviteSentAt,
+      activatedAt: orders.activatedAt,
+      expiresAt: orders.expiresAt,
+      createdAt: orders.createdAt,
+    })
+    .from(orders)
+    .innerJoin(ownerListings, eq(orders.ownerListingId, ownerListings.id))
+    .innerJoin(plans, eq(orders.planId, plans.id))
+    .where(
+      and(
+        eq(ownerListings.ownerUserId, userId),
+        inArray(orders.status, [...OWNER_VISIBLE_STATUSES])
+      )
+    )
+    .orderBy(
+      sql`CASE ${orders.status} WHEN 'payment_verified' THEN 0 WHEN 'invite_sent' THEN 1 ELSE 2 END`,
+      sql`CASE WHEN ${orders.status} = 'payment_verified' THEN ${orders.verifiedAt} END ASC NULLS LAST`,
+      sql`CASE WHEN ${orders.status} = 'invite_sent' THEN ${orders.inviteSentAt} END DESC NULLS LAST`,
+      sql`CASE WHEN ${orders.status} = 'active' THEN ${orders.activatedAt} END DESC NULLS LAST`,
+      desc(orders.createdAt)
+    );
+
+  return rows
+    .filter(
+      (
+        row
+      ): row is typeof row & {
+        ownerListingId: string;
+        status: OwnerVisibleOrderStatus;
+      } =>
+        row.ownerListingId !== null &&
+        OWNER_VISIBLE_STATUSES.includes(row.status as OwnerVisibleOrderStatus)
+    )
+    .map((row) => ({
+      id: row.id,
+      orderCode: row.orderCode,
+      ownerListingId: row.ownerListingId,
+      planName: row.planName,
+      planSlug: row.planSlug,
+      planIconKey: row.planIconKey,
+      status: row.status,
+      subscriberEmail: row.subscriberEmail,
+      ownerPayoutEgp: row.ownerPayoutEgp,
+      hasInviteProof: Boolean(row.inviteProofStoragePath),
+      verifiedAt: row.verifiedAt ? row.verifiedAt.toISOString() : null,
+      inviteSentAt: row.inviteSentAt ? row.inviteSentAt.toISOString() : null,
+      activatedAt: row.activatedAt ? row.activatedAt.toISOString() : null,
+      expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
+      createdAt: row.createdAt.toISOString(),
+    }));
 }

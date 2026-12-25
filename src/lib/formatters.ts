@@ -1,3 +1,4 @@
+import { addDays } from "date-fns";
 import { customAlphabet, nanoid } from "nanoid";
 
 const CROCKFORD_BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -92,4 +93,11 @@ export function isOrderExpired(
     order.expiresAt !== null &&
     order.expiresAt.getTime() <= now.getTime()
   );
+}
+
+export function computeSubscriptionExpiresAt(
+  activatedAt: Date,
+  durationDays: number
+): Date {
+  return addDays(activatedAt, Math.max(1, durationDays));
 }

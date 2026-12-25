@@ -146,6 +146,9 @@ export async function getAdminDashboardPayload(): Promise<AdminDashboardPayload>
       renewalOfOrderId: row.renewalOfOrderId,
       verifiedAt: toIso(row.verifiedAt),
       inviteSentAt: toIso(row.inviteSentAt),
+      ownerResponseMinutes: row.ownerResponseMinutes,
+      confirmedBy: row.confirmedBy,
+      hasInviteProof: Boolean(row.inviteProofStoragePath),
       activatedAt: toIso(row.activatedAt),
       expiresAt: toIso(row.expiresAt),
       rejectedAt: toIso(row.rejectedAt),
@@ -286,6 +289,9 @@ export async function getAdminOrderDetail(
     renewalOfOrderCode: row.renewalOf?.orderCode ?? null,
     verifiedAt: toIso(row.verifiedAt),
     inviteSentAt: toIso(row.inviteSentAt),
+    ownerResponseMinutes: row.ownerResponseMinutes,
+    confirmedBy: row.confirmedBy,
+    hasInviteProof: Boolean(row.inviteProofStoragePath),
     activatedAt: toIso(row.activatedAt),
     expiresAt: toIso(row.expiresAt),
     rejectedAt: toIso(row.rejectedAt),
@@ -294,6 +300,9 @@ export async function getAdminOrderDetail(
     isExpired: expired,
     isExpiringSoon: expiringSoon,
     receiptUrl: `/api/admin/orders/${row.id}/receipt`,
+    inviteProofUrl: row.inviteProofStoragePath
+      ? `/api/admin/orders/${row.id}/invite-proof`
+      : null,
     statusEvents: row.statusEvents.map((ev) => ({
       id: ev.id,
       fromStatus: ev.fromStatus,
@@ -517,6 +526,87 @@ export async function getAdminOwnerListingProof(
       status: 502,
       code: "PROOF_DOWNLOAD_FAILED",
       error: "تعذر تحميل صورة إثبات الاشتراك من المخزن.",
+    };
+  }
+
+  return {
+    ok: true,
+    data: downloaded.data,
+    contentType: downloaded.contentType,
+  };
+}
+
+export type AdminOrderInviteProofResult =
+  | {
+      ok: true;
+      data: ArrayBuffer;
+      contentType: string;
+    }
+  | {
+      ok: false;
+      status: 400 | 404 | 502;
+      code:
+        | "INVALID_ORDER_ID"
+        | "ORDER_NOT_FOUND"
+        | "PROOF_NOT_FOUND"
+        | "PROOF_DOWNLOAD_FAILED";
+      error: string;
+    };
+
+export async function getAdminOrderInviteProof(
+  orderId: string
+): Promise<AdminOrderInviteProofResult> {
+  await assertAdminSession();
+
+  const parsed = orderIdSchema.safeParse(orderId);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_ORDER_ID",
+      error: "معرّف الطلب غير صالح.",
+    };
+  }
+
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: orders.id,
+      inviteProofStoragePath: orders.inviteProofStoragePath,
+    })
+    .from(orders)
+    .where(eq(orders.id, parsed.data))
+    .limit(1);
+
+  if (!row) {
+    return {
+      ok: false,
+      status: 404,
+      code: "ORDER_NOT_FOUND",
+      error: "الطلب غير موجود.",
+    };
+  }
+
+  if (!row.inviteProofStoragePath) {
+    return {
+      ok: false,
+      status: 404,
+      code: "PROOF_NOT_FOUND",
+      error: "لم يرفق المالك صورة إثبات لإرسال الدعوة.",
+    };
+  }
+
+  const downloaded = await downloadPrivateImage(
+    OWNER_PROOFS_BUCKET,
+    row.inviteProofStoragePath
+  );
+
+  if (!downloaded) {
+    return {
+      ok: false,
+      status: 502,
+      code: "PROOF_DOWNLOAD_FAILED",
+      error: "تعذر تحميل صورة إثبات الدعوة من المخزن.",
     };
   }
 

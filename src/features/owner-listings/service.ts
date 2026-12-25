@@ -1,7 +1,15 @@
 import "server-only";
 import { and, eq, ne, sql } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/db";
-import { funnelEvents, ownerListings, plans, userProfiles } from "@/db/schema";
+import {
+  funnelEvents,
+  orderStatusEvents,
+  orders,
+  ownerListings,
+  plans,
+  userProfiles,
+} from "@/db/schema";
 import type { AuthUser } from "@/features/auth/types";
 import { normalizeEgyptPhone } from "@/lib/formatters";
 import {
@@ -15,7 +23,11 @@ import {
   createOwnerListingFieldsSchema,
   updateOwnerListingSchema,
 } from "./schemas";
-import type { MyOwnerListing, OwnerListingFieldErrors } from "./types";
+import type {
+  MyOwnerListing,
+  OwnerIncomingOrder,
+  OwnerListingFieldErrors,
+} from "./types";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 6;
@@ -458,4 +470,209 @@ export async function updateOwnerListing(
       createdAt: updated.createdAt.toISOString(),
     };
   });
+}
+
+const orderIdSchema = z.string().uuid();
+
+export async function markOrderInviteSentFromFormData(
+  user: AuthUser,
+  orderId: string,
+  formData: FormData
+): Promise<{ order: OwnerIncomingOrder; trackingToken: string }> {
+  const parsedId = orderIdSchema.safeParse(orderId);
+  if (!parsedId.success) {
+    throw new OwnerListingServiceError(
+      400,
+      "معرّف الطلب غير صالح.",
+      undefined,
+      "INVALID_ORDER_ID"
+    );
+  }
+
+  const db = getDb();
+
+  // Pre-verify ownership & status before uploading any optional proof image
+  const [precheck] = await db
+    .select({
+      id: orders.id,
+      status: orders.status,
+      ownerUserId: ownerListings.ownerUserId,
+    })
+    .from(orders)
+    .innerJoin(ownerListings, eq(orders.ownerListingId, ownerListings.id))
+    .where(eq(orders.id, parsedId.data))
+    .limit(1);
+
+  if (!precheck || precheck.ownerUserId !== user.id) {
+    throw new OwnerListingServiceError(
+      403,
+      "غير مصرح لك بتنفيذ هذا الإجراء على هذا الطلب.",
+      undefined,
+      "FORBIDDEN"
+    );
+  }
+
+  if (precheck.status !== "payment_verified") {
+    throw new OwnerListingServiceError(
+      409,
+      "تم تحديث حالة هذا الطلب بالفعل أو لم يتم تأكيد الدفع بعد.",
+      undefined,
+      "ORDER_STATUS_CONFLICT"
+    );
+  }
+
+  const proofEntry = formData.get("proof");
+  const proofFile =
+    proofEntry instanceof File && proofEntry.size > 0 ? proofEntry : null;
+
+  let prepared = null;
+  if (proofFile) {
+    try {
+      prepared = await validateAndPrepareImageUpload(proofFile, {
+        keyPrefix: `invite-proofs/${user.id}`,
+        emptyMessage: "ملف صورة إثبات الدعوة فارغ. يرجى اختيار صورة صالحة.",
+        tooLargeMessage:
+          "حجم صورة إثبات الدعوة يتجاوز الحد الأقصى (4 ميجابايت).",
+      });
+    } catch (err) {
+      if (err instanceof ImageValidationError) {
+        throw new OwnerListingServiceError(
+          err.status,
+          err.message,
+          { proof: err.message },
+          "INVALID_PROOF"
+        );
+      }
+      throw err;
+    }
+    await uploadPrivateImage(OWNER_PROOFS_BUCKET, prepared);
+  }
+
+  try {
+    return await db.transaction(async (tx) => {
+      const [orderRow] = await tx
+        .select()
+        .from(orders)
+        .where(eq(orders.id, parsedId.data))
+        .for("update")
+        .limit(1);
+
+      if (!orderRow || !orderRow.ownerListingId) {
+        throw new OwnerListingServiceError(
+          404,
+          "الطلب غير موجود.",
+          undefined,
+          "ORDER_NOT_FOUND"
+        );
+      }
+
+      const [listing] = await tx
+        .select({
+          id: ownerListings.id,
+          ownerUserId: ownerListings.ownerUserId,
+        })
+        .from(ownerListings)
+        .where(eq(ownerListings.id, orderRow.ownerListingId))
+        .limit(1);
+
+      if (!listing || listing.ownerUserId !== user.id) {
+        throw new OwnerListingServiceError(
+          403,
+          "غير مصرح لك بتنفيذ هذا الإجراء على هذا الطلب.",
+          undefined,
+          "FORBIDDEN"
+        );
+      }
+
+      if (orderRow.status !== "payment_verified") {
+        throw new OwnerListingServiceError(
+          409,
+          "تم تحديث حالة هذا الطلب بالفعل.",
+          undefined,
+          "ORDER_STATUS_CONFLICT"
+        );
+      }
+
+      const [plan] = await tx
+        .select({
+          slug: plans.slug,
+          iconKey: plans.iconKey,
+          ownerPayoutPerSeatEgp: plans.ownerPayoutPerSeatEgp,
+        })
+        .from(plans)
+        .where(eq(plans.id, orderRow.planId))
+        .limit(1);
+
+      const now = new Date();
+      const ownerResponseMinutes = orderRow.verifiedAt
+        ? Math.max(
+            0,
+            Math.round((now.getTime() - orderRow.verifiedAt.getTime()) / 60_000)
+          )
+        : null;
+
+      const updatedRows = await tx
+        .update(orders)
+        .set({
+          status: "invite_sent",
+          inviteSentAt: now,
+          inviteProofStoragePath: prepared?.storagePath ?? null,
+          ownerResponseMinutes,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(orders.id, orderRow.id),
+            eq(orders.status, "payment_verified")
+          )
+        )
+        .returning({ id: orders.id });
+
+      if (updatedRows.length === 0) {
+        throw new OwnerListingServiceError(
+          409,
+          "تم تحديث حالة هذا الطلب بالفعل.",
+          undefined,
+          "ORDER_STATUS_CONFLICT"
+        );
+      }
+
+      await tx.insert(orderStatusEvents).values({
+        orderId: orderRow.id,
+        fromStatus: "payment_verified",
+        toStatus: "invite_sent",
+        note: prepared
+          ? "تم إرسال الدعوة الرسمية بواسطة المالك (مع صورة إثبات)"
+          : "تم إرسال الدعوة الرسمية بواسطة المالك",
+      });
+
+      return {
+        trackingToken: orderRow.trackingToken,
+        order: {
+          id: orderRow.id,
+          orderCode: orderRow.orderCode,
+          ownerListingId: orderRow.ownerListingId,
+          planName: orderRow.planNameSnapshot,
+          planSlug: plan?.slug ?? "",
+          planIconKey: plan?.iconKey ?? "default",
+          status: "invite_sent",
+          subscriberEmail: orderRow.customerEmail,
+          ownerPayoutEgp: plan?.ownerPayoutPerSeatEgp ?? 0,
+          hasInviteProof: Boolean(prepared?.storagePath),
+          verifiedAt: orderRow.verifiedAt
+            ? orderRow.verifiedAt.toISOString()
+            : null,
+          inviteSentAt: now.toISOString(),
+          activatedAt: null,
+          expiresAt: null,
+          createdAt: orderRow.createdAt.toISOString(),
+        },
+      };
+    });
+  } catch (err) {
+    if (prepared) {
+      await deletePrivateImage(OWNER_PROOFS_BUCKET, prepared.storagePath);
+    }
+    throw err;
+  }
 }

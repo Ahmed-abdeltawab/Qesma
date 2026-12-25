@@ -117,6 +117,7 @@ export async function transitionAdminOrderStatus(
       updateValues.inviteSentAt = current.inviteSentAt ?? now;
       updateValues.activatedAt = now;
       updateValues.expiresAt = expiresAt;
+      updateValues.confirmedBy = "admin";
       updateValues.rejectionReason = null;
     } else if (input.toStatus === "rejected") {
       updateValues.rejectedAt = now;
@@ -126,6 +127,7 @@ export async function transitionAdminOrderStatus(
       updateValues.rejectedAt = null;
       updateValues.activatedAt = null;
       updateValues.expiresAt = null;
+      updateValues.confirmedBy = null;
     }
 
     const updated = await tx
