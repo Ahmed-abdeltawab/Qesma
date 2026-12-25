@@ -10,7 +10,11 @@ import {
   normalizeEgyptPhone,
 } from "@/lib/formatters";
 import { trackingTokenSchema } from "./schemas";
-import type { TrackedOrderDetailDto, TrackedOrderSummaryDto } from "./types";
+import type {
+  SubscriberConfirmState,
+  TrackedOrderDetailDto,
+  TrackedOrderSummaryDto,
+} from "./types";
 
 const EXPIRING_SOON_WINDOW_MS = 48 * 60 * 60 * 1000;
 const MAX_RELATED_ORDERS = 10;
@@ -89,9 +93,7 @@ function mapOrderToSummary(
   };
 }
 
-export async function getTrackedOrderByToken(
-  rawToken: string
-): Promise<TrackedOrderDetailDto | null> {
+async function queryTrackedOrderRow(rawToken: string) {
   const parsedToken = trackingTokenSchema.safeParse(rawToken);
   if (!parsedToken.success) {
     return null;
@@ -102,6 +104,7 @@ export async function getTrackedOrderByToken(
     where: eq(orders.trackingToken, parsedToken.data),
     columns: {
       id: true,
+      userId: true,
       orderCode: true,
       trackingToken: true,
       status: true,
@@ -113,6 +116,7 @@ export async function getTrackedOrderByToken(
       customerEmail: true,
       customerWhatsappE164: true,
       rejectionReason: true,
+      inviteProofStoragePath: true,
       verifiedAt: true,
       inviteSentAt: true,
       activatedAt: true,
@@ -145,10 +149,12 @@ export async function getTrackedOrderByToken(
     },
   });
 
-  if (!row) {
-    return null;
-  }
+  return row ?? null;
+}
 
+function mapRowToTrackedDetail(
+  row: NonNullable<Awaited<ReturnType<typeof queryTrackedOrderRow>>>
+): TrackedOrderDetailDto {
   const now = new Date();
   const summary = mapOrderToSummary(row, now);
 
@@ -159,6 +165,7 @@ export async function getTrackedOrderByToken(
       ? maskPhone(row.customerWhatsappE164)
       : null,
     rejectionReason: row.status === "rejected" ? row.rejectionReason : null,
+    hasInviteProof: Boolean(row.inviteProofStoragePath),
     verifiedAt: row.verifiedAt ? row.verifiedAt.toISOString() : null,
     inviteSentAt: row.inviteSentAt ? row.inviteSentAt.toISOString() : null,
     rejectedAt: row.rejectedAt ? row.rejectedAt.toISOString() : null,
@@ -168,6 +175,56 @@ export async function getTrackedOrderByToken(
       toStatus: event.toStatus,
       createdAt: event.createdAt.toISOString(),
     })),
+  };
+}
+
+export async function getTrackedOrderByToken(
+  rawToken: string
+): Promise<TrackedOrderDetailDto | null> {
+  const row = await queryTrackedOrderRow(rawToken);
+  if (!row) {
+    return null;
+  }
+  return mapRowToTrackedDetail(row);
+}
+
+export async function getTrackedOrderForPage(
+  rawToken: string,
+  viewer: { id: string; email: string; emailConfirmed: boolean } | null
+): Promise<{
+  order: TrackedOrderDetailDto;
+  confirmState: SubscriberConfirmState;
+  confirmableOrderId: string | null;
+} | null> {
+  const row = await queryTrackedOrderRow(rawToken);
+  if (!row) {
+    return null;
+  }
+
+  let confirmState: SubscriberConfirmState = "none";
+  let confirmableOrderId: string | null = null;
+
+  if (row.status === "invite_sent") {
+    if (!viewer) {
+      confirmState = "needs_login";
+    } else {
+      const isSubscriber =
+        row.userId === viewer.id ||
+        (viewer.emailConfirmed &&
+          row.customerEmail.trim().toLowerCase() ===
+            viewer.email.trim().toLowerCase());
+
+      if (isSubscriber) {
+        confirmState = "can_confirm";
+        confirmableOrderId = row.id;
+      }
+    }
+  }
+
+  return {
+    order: mapRowToTrackedDetail(row),
+    confirmState,
+    confirmableOrderId,
   };
 }
 

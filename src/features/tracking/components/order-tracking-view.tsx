@@ -5,7 +5,11 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Copy,
+  ImageIcon,
   Link2,
+  Loader2,
+  LogIn,
+  MailCheck,
   MessageCircle,
   RefreshCw,
   RotateCcw,
@@ -14,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ServiceIcon } from "@/components/shared/service-icon";
+import { confirmInviteReceiptAction } from "@/features/orders/actions";
 import { copyToClipboard } from "@/lib/clipboard";
 import { formatEgp } from "@/lib/formatters";
 import { saveRecentOrder } from "@/lib/recent-orders";
@@ -24,7 +29,7 @@ import {
   buildCustomerWhatsAppUrl,
   formatArabicDateTime,
 } from "../status-meta";
-import type { TrackedOrderDetailDto } from "../types";
+import type { SubscriberConfirmState, TrackedOrderDetailDto } from "../types";
 import { SubscriptionCountdownCard } from "./subscription-countdown-card";
 import { TrackingProgressRail } from "./tracking-progress-rail";
 import { TrackingStatusBadge } from "./tracking-status-badge";
@@ -34,6 +39,8 @@ interface OrderTrackingViewProps {
   supportWhatsappNumber: string;
   justSubmitted?: boolean;
   initialNowIso: string;
+  confirmState?: SubscriberConfirmState;
+  confirmableOrderId?: string | null;
 }
 
 const SESSION_STORAGE_KEY = "qisma_session_id";
@@ -63,10 +70,13 @@ export function OrderTrackingView({
   supportWhatsappNumber,
   justSubmitted = false,
   initialNowIso,
+  confirmState = "none",
+  confirmableOrderId = null,
 }: OrderTrackingViewProps) {
   const [refreshedOrder, setRefreshedOrder] =
     React.useState<TrackedOrderDetailDto | null>(null);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [isConfirmingInvite, setIsConfirmingInvite] = React.useState(false);
   const [showSubmittedBanner, setShowSubmittedBanner] =
     React.useState(justSubmitted);
   const [nowMs, setNowMs] = React.useState<number>(() => {
@@ -247,6 +257,24 @@ export function OrderTrackingView({
     });
   };
 
+  const handleConfirmInviteReceipt = async () => {
+    if (!confirmableOrderId || isConfirmingInvite) return;
+    setIsConfirmingInvite(true);
+    try {
+      const result = await confirmInviteReceiptAction(confirmableOrderId);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("تم تأكيد استلام الدعوة وبدأ عدّاد اشتراكك بنجاح");
+      await refreshOrder(true);
+    } catch {
+      toast.error("تعذر تأكيد استلام الدعوة حالياً. حاول مرة أخرى.");
+    } finally {
+      setIsConfirmingInvite(false);
+    }
+  };
+
   const paymentLabel =
     order.paymentMethod === "instapay" ? "InstaPay" : "فودافون كاش";
 
@@ -281,7 +309,7 @@ export function OrderTrackingView({
 
   const whatsappButtonLabel =
     order.status === "invite_sent"
-      ? "أكّدت الدعوة؟ تواصل لتفعيل العدّاد"
+      ? "مشكلة في الدعوة؟ تواصل مع الدعم"
       : order.status === "active" && (liveIsExpired || liveIsExpiringSoon)
         ? "تجديد سريع عبر واتساب"
         : "دعم مباشر عبر واتساب";
@@ -395,6 +423,64 @@ export function OrderTrackingView({
           isExpired={liveIsExpired}
           rejectionReason={order.rejectionReason}
         />
+
+        {/* Subscriber Invite Confirmation CTA */}
+        {order.status === "invite_sent" && (
+          <div className="flex flex-col gap-3 rounded-(--qisma-radius-md) border border-(--mint-border) bg-(--mint-soft) p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-(--ink-primary)">
+                <MailCheck
+                  className="size-4 text-(--qisma-accent)"
+                  aria-hidden="true"
+                />
+                <span>تأكيد استلام الدعوة الرسمية</span>
+              </div>
+              {order.hasInviteProof && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-(--mint-border) bg-(--surface-pill-active) px-2.5 py-0.5 text-[0.72rem] font-semibold text-(--mint-ink)">
+                  <ImageIcon className="size-3" aria-hidden="true" />
+                  <span>أرفق المالك صورة إثبات الإرسال</span>
+                </span>
+              )}
+            </div>
+
+            {confirmState === "can_confirm" && confirmableOrderId ? (
+              <button
+                type="button"
+                disabled={isConfirmingInvite}
+                onClick={() => void handleConfirmInviteReceipt()}
+                className="qisma-btn-primary min-h-12 w-full text-sm font-bold disabled:opacity-60"
+              >
+                {isConfirmingInvite ? (
+                  <>
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>جاري تفعيل اشتراكك…</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    <span>تأكيد استلام الدعوة وتفعيل الاشتراك</span>
+                  </>
+                )}
+              </button>
+            ) : confirmState === "needs_login" ? (
+              <Link
+                href={`/login?next=${encodeURIComponent(`/track/${order.trackingToken}`)}`}
+                className="qisma-btn-primary min-h-12 w-full text-sm font-bold no-underline"
+              >
+                <LogIn className="size-4" aria-hidden="true" />
+                <span>سجّل الدخول بحساب Google لتأكيد الاستلام</span>
+              </Link>
+            ) : (
+              <p className="m-0 text-xs font-medium text-(--ink-secondary)">
+                لتأكيد استلام الدعوة، يرجى تسجيل الدخول بحساب Google الخاص بصاحب
+                هذا الطلب.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Countdown Card for Active / Expired Subscriptions */}
         {order.status === "active" && order.expiresAt && (

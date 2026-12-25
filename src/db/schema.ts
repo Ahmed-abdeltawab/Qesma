@@ -50,6 +50,13 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export const ORDER_CONFIRMED_BY_ACTORS = [
+  "subscriber",
+  "admin",
+  "auto_48h",
+] as const;
+export type OrderConfirmedBy = (typeof ORDER_CONFIRMED_BY_ACTORS)[number];
+
 export const FUNNEL_EVENT_TYPES = [
   "plan_viewed",
   "checkout_started",
@@ -271,6 +278,9 @@ export const orders = pgTable(
     rejectionReason: text("rejection_reason"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     inviteSentAt: timestamp("invite_sent_at", { withTimezone: true }),
+    inviteProofStoragePath: text("invite_proof_storage_path"),
+    ownerResponseMinutes: integer("owner_response_minutes"),
+    confirmedBy: text("confirmed_by", { enum: ORDER_CONFIRMED_BY_ACTORS }),
     activatedAt: timestamp("activated_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     rejectedAt: timestamp("rejected_at", { withTimezone: true }),
@@ -306,6 +316,11 @@ export const orders = pgTable(
     index("orders_customer_whatsapp_idx").on(t.customerWhatsappE164),
     index("orders_user_id_idx").on(t.userId),
     index("orders_owner_listing_idx").on(t.ownerListingId),
+    index("orders_owner_listing_status_idx").on(
+      t.ownerListingId,
+      t.status,
+      t.createdAt
+    ),
     index("orders_plan_id_idx").on(t.planId),
     index("orders_plan_tier_plan_idx").on(t.planTierId, t.planId),
     index("orders_renewal_of_order_idx").on(t.renewalOfOrderId),
@@ -328,6 +343,14 @@ export const orders = pgTable(
     check(
       "orders_unit_cost_non_negative_check",
       sql`${t.unitCostEgpSnapshot} IS NULL OR ${t.unitCostEgpSnapshot} >= 0`
+    ),
+    check(
+      "orders_owner_response_minutes_check",
+      sql`${t.ownerResponseMinutes} IS NULL OR ${t.ownerResponseMinutes} >= 0`
+    ),
+    check(
+      "orders_confirmed_by_check",
+      sql`${t.confirmedBy} IS NULL OR ${t.confirmedBy} IN ('subscriber', 'admin', 'auto_48h')`
     ),
     check(
       "orders_active_timestamps_check",

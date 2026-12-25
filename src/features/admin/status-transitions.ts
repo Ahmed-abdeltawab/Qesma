@@ -1,5 +1,5 @@
-import { addDays } from "date-fns";
 import type { OrderStatus } from "@/db/schema";
+import { computeSubscriptionExpiresAt } from "@/lib/formatters";
 
 export type OrderStatusTone = "pending" | "info" | "active" | "danger" | "muted";
 
@@ -79,5 +79,5 @@ export function computeDefaultExpiresAt(
   activatedAt: Date,
   durationDays: number
 ): Date {
-  return addDays(activatedAt, Math.max(1, durationDays));
+  return computeSubscriptionExpiresAt(activatedAt, durationDays);
 }

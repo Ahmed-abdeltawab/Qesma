@@ -1,12 +1,19 @@
 "use server";
 
 import { and, eq, gte } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getDb } from "@/db";
 import { funnelEvents, type TierKey } from "@/db/schema";
+import {
+  ensureUserProfile,
+  getVerifiedSupabaseUser,
+  mapSupabaseUserToAuthUser,
+} from "@/features/auth/session";
 import { extractClientRateLimitKey } from "@/lib/request-ip";
 import { getActivePlanAndTierForOrder } from "./queries";
 import { recordCheckoutStartedSchema } from "./schemas";
+import { OrderServiceError, confirmOrderInviteReceipt } from "./service";
 
 const ACTION_RATE_WINDOW_MS = 10 * 60 * 1000;
 const ACTION_RATE_MAX_CALLS = 15;
@@ -117,5 +124,73 @@ export async function recordCheckoutStartedAction(input: {
   } catch (err) {
     console.error("Failed to record checkout_started event:", err);
     return { ok: false };
+  }
+}
+
+export type ConfirmInviteReceiptResult =
+  | {
+      ok: true;
+      orderId: string;
+      activatedAt: string;
+      expiresAt: string;
+    }
+  | {
+      ok: false;
+      error: string;
+      code?: string;
+    };
+
+export async function confirmInviteReceiptAction(
+  orderId: string
+): Promise<ConfirmInviteReceiptResult> {
+  try {
+    const user = await getVerifiedSupabaseUser();
+    if (!user || !user.email) {
+      return {
+        ok: false,
+        code: "UNAUTHORIZED",
+        error: "يجب تسجيل الدخول بحساب Google أولاً لتأكيد استلام الدعوة.",
+      };
+    }
+
+    const authUser =
+      (await ensureUserProfile(user).catch(() => null)) ??
+      mapSupabaseUserToAuthUser(user);
+
+    if (!authUser) {
+      return {
+        ok: false,
+        code: "UNAUTHORIZED",
+        error: "تعذر التحقق من حسابك. يرجى تسجيل الدخول مجدداً.",
+      };
+    }
+
+    const result = await confirmOrderInviteReceipt(authUser, orderId);
+
+    revalidatePath("/account");
+    revalidatePath("/admin");
+    revalidatePath(`/track/${result.trackingToken}`);
+
+    return {
+      ok: true,
+      orderId: result.orderId,
+      activatedAt: result.activatedAt,
+      expiresAt: result.expiresAt,
+    };
+  } catch (err) {
+    if (err instanceof OrderServiceError) {
+      return {
+        ok: false,
+        code: err.code,
+        error: err.message,
+      };
+    }
+
+    console.error("confirmInviteReceiptAction failed:", err);
+    return {
+      ok: false,
+      code: "INTERNAL_ERROR",
+      error: "تعذر تأكيد استلام الدعوة حالياً. يرجى المحاولة مرة أخرى.",
+    };
   }
 }

@@ -62,7 +62,8 @@ export type OrderFieldErrors = Partial<
     | "customerEmail"
     | "customerPhone"
     | "paymentMethod"
-    | "receipt",
+    | "receipt"
+    | "restrictionsAccepted",
     string
   >
 >;

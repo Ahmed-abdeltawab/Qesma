@@ -1,32 +1,44 @@
 "use client";
 
 import * as React from "react";
-import { Check, Mail, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Check, Mail, RotateCcw, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getServiceRestrictionsForPlan } from "../service-restrictions";
 
 interface CheckoutStepDetailsProps {
+  planSlug: string;
   accountEmail: string;
   email: string;
   emailError?: string;
+  restrictionsAccepted: boolean;
+  restrictionsError?: string;
   isCompleted?: boolean;
   disabled?: boolean;
   emailInputRef: React.RefObject<HTMLInputElement | null>;
+  restrictionsCheckboxRef: React.RefObject<HTMLInputElement | null>;
   onEmailChange: (value: string) => void;
   onEmailBlur: () => void;
+  onRestrictionsAcceptedChange: (accepted: boolean) => void;
 }
 
 export function CheckoutStepDetails({
+  planSlug,
   accountEmail,
   email,
   emailError,
+  restrictionsAccepted,
+  restrictionsError,
   isCompleted = false,
   disabled = false,
   emailInputRef,
+  restrictionsCheckboxRef,
   onEmailChange,
   onEmailBlur,
+  onRestrictionsAcceptedChange,
 }: CheckoutStepDetailsProps) {
   const isCustomInviteEmail =
     email.trim().toLowerCase() !== accountEmail.trim().toLowerCase();
+  const restrictions = getServiceRestrictionsForPlan(planSlug);
 
   return (
     <section
@@ -155,6 +167,70 @@ export function CheckoutStepDetails({
           >
             {emailError}
           </p>
+        )}
+
+        {restrictions && (
+          <div
+            className={cn(
+              "mt-2 flex flex-col gap-2.5 rounded-(--qisma-radius-sm) border border-(--status-pending-border) bg-(--status-pending-bg) p-3.5 text-[0.82rem] leading-relaxed text-(--status-pending-ink)",
+              restrictionsError && "border-(--danger-border)"
+            )}
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 size-4 shrink-0"
+                strokeWidth={2.2}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <p className="m-0 font-bold text-(--ink-primary)">
+                  {restrictions.title}
+                </p>
+                <ul className="m-0 flex list-disc flex-col gap-1 ps-4 text-(--ink-secondary)">
+                  {restrictions.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {restrictions.requireAcknowledgement && (
+              <div className="border-t border-(--status-pending-border) pt-2.5">
+                <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-1 text-xs font-bold text-(--ink-primary) transition-colors hover:bg-black/5">
+                  <input
+                    ref={restrictionsCheckboxRef}
+                    id="restrictionsAccepted"
+                    name="restrictionsAccepted"
+                    type="checkbox"
+                    checked={restrictionsAccepted}
+                    disabled={disabled}
+                    aria-invalid={Boolean(restrictionsError)}
+                    aria-describedby={
+                      restrictionsError ? "restrictionsError" : undefined
+                    }
+                    onChange={(e) =>
+                      onRestrictionsAcceptedChange(e.target.checked)
+                    }
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-(--qisma-accent)"
+                  />
+                  <span>
+                    {restrictions.acknowledgementLabel ??
+                      "أقرّ بأن حسابي يستوفي هذه الشروط وجاهز لاستقبال الدعوة"}
+                  </span>
+                </label>
+
+                {restrictionsError && (
+                  <p
+                    id="restrictionsError"
+                    role="alert"
+                    className="mt-1 mb-0 ps-7 text-[0.78rem] font-semibold text-(--danger-ink)"
+                  >
+                    {restrictionsError}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>

@@ -1,15 +1,17 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { MessageCircle, Search, SearchX } from "lucide-react";
 import { MobileDock } from "@/components/shared/mobile-dock";
 import { SiteFooter } from "@/components/shared/site-footer";
+import { getVerifiedSupabaseUser } from "@/features/auth/session";
 import { OrderTrackingView } from "@/features/tracking/components/order-tracking-view";
 import { TrackingNav } from "@/features/tracking/components/tracking-nav";
 import { TrackingDetailSkeleton } from "@/features/tracking/components/tracking-skeleton";
 import {
   getPublicSupportWhatsappNumber,
-  getTrackedOrderByToken,
+  getTrackedOrderForPage,
 } from "@/features/tracking/queries";
 import { buildForgotCodeWhatsAppUrl } from "@/features/tracking/status-meta";
 
@@ -39,17 +41,28 @@ async function OrderTrackingLoader({
   params,
   searchParams,
 }: TrackOrderPageProps) {
-  const [{ token }, resolvedSearchParams] = await Promise.all([
+  await connection();
+  const [{ token }, resolvedSearchParams, authUser] = await Promise.all([
     params,
     searchParams,
+    getVerifiedSupabaseUser().catch(() => null),
   ]);
 
-  const [order, supportWhatsappNumber] = await Promise.all([
-    getTrackedOrderByToken(token),
+  const viewer =
+    authUser && authUser.email
+      ? {
+          id: authUser.id,
+          email: authUser.email,
+          emailConfirmed: Boolean(authUser.email_confirmed_at),
+        }
+      : null;
+
+  const [pageData, supportWhatsappNumber] = await Promise.all([
+    getTrackedOrderForPage(token, viewer),
     Promise.resolve(getPublicSupportWhatsappNumber()),
   ]);
 
-  if (!order) {
+  if (!pageData) {
     const whatsappUrl = buildForgotCodeWhatsAppUrl(supportWhatsappNumber);
 
     return (
@@ -102,10 +115,12 @@ async function OrderTrackingLoader({
 
   return (
     <OrderTrackingView
-      initialOrder={order}
+      initialOrder={pageData.order}
       supportWhatsappNumber={supportWhatsappNumber}
       justSubmitted={submitted === "1"}
       initialNowIso={nowIso}
+      confirmState={pageData.confirmState}
+      confirmableOrderId={pageData.confirmableOrderId}
     />
   );
 }
